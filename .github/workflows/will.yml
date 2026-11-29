@@ -10,149 +10,222 @@ concurrency:
   group: newsworld-playlist
   cancel-in-progress: false
 
+permissions:
+  contents: write
+
 jobs:
   opencode:
     runs-on: ubuntu-latest
     timeout-minutes: 90
 
-    permissions:
-      contents: write
-
     steps:
       # ==========================================
-      # CHECKOUT
+      # 1. CHECKOUT
       # ==========================================
 
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: true
 
       # ==========================================
-      # INSTALAR DEPENDÊNCIAS
+      # 2. INSTALAR DEPENDÊNCIAS
       # ==========================================
 
       - name: Install dependencies
+        shell: bash
         run: |
+          set -euo pipefail
+
           sudo apt-get update
+
           sudo apt-get install -y \
             ffmpeg \
             curl \
             jq \
             python3 \
-            git
+            git \
+            ca-certificates \
+            coreutils
+
+          ffmpeg -version
+          ffprobe -version
+          python3 --version
+          git --version
 
       # ==========================================
-      # INSTALAR OPENCODE
+      # 3. INSTALAR OPENCODE
       # ==========================================
 
       - name: Install OpenCode
         shell: bash
         run: |
           set -euo pipefail
+
           curl -fsSL https://opencode.ai/v2/install | bash
+
           echo "$HOME/.opencode/bin" >> "$GITHUB_PATH"
+
           export PATH="$HOME/.opencode/bin:$PATH"
+
           command -v opencode
           opencode --version
 
       # ==========================================
-      # CONFIGURAR OPENCODE
+      # 4. VERIFICAR ARQUIVOS DE ENTRADA
+      # ==========================================
+
+      - name: Check source playlist
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [ ! -s "MUNDO.m3u" ]; then
+            echo "::error::MUNDO.m3u não existe ou está vazio."
+            exit 1
+          fi
+
+          if ! head -n 1 MUNDO.m3u | grep -q '^#EXTM3U'; then
+            echo "::error::MUNDO.m3u não possui cabeçalho #EXTM3U."
+            exit 1
+          fi
+
+          echo "Playlist de origem encontrada."
+
+          echo "Entradas existentes:"
+          grep -c '^#EXTINF:' MUNDO.m3u || true
+
+      # ==========================================
+      # 5. CONFIGURAR OPENCODE
       # ==========================================
 
       - name: Configure OpenCode
+        shell: bash
         run: |
+          set -euo pipefail
+
           cat > opencode.json <<'CONFIG_EOF'
           {
             "$schema": "https://opencode.ai/config.json",
-            "websearch": false
+            "permission": {
+              "bash": "allow",
+              "edit": "allow",
+              "read": "allow",
+              "glob": "allow",
+              "grep": "allow",
+              "webfetch": "allow",
+              "websearch": "allow"
+            }
           }
           CONFIG_EOF
 
+          jq empty opencode.json
+
+          echo "Configuração criada."
+
       # ==========================================
-      # CRIAR PROMPT
+      # 6. CRIAR PROMPT
       # ==========================================
 
-      - name: Create prompt
+      - name: Create NEWSWORLD prompt
         shell: bash
         run: |
+          set -euo pipefail
+
           cat > prompt.txt <<'PROMPT_EOF'
           Sua missão é atualizar completamente MUNDO.m3u
-          e gerar lista5.m3u.
+          e gerar uma nova playlist chamada lista5.m3u.
 
           NÃO SE LIMITE A DAR SUGESTÕES.
           EXECUTE AS TAREFAS E EDITE OS ARQUIVOS.
 
-          ==============================
-          1. ANÁLISE DA PLAYLIST
-          ==============================
+          Trabalhe autonomamente até concluir todas as tarefas.
 
-          - Leia MUNDO.m3u.
+          Utilize ferramentas disponíveis no ambiente:
+          FFmpeg, FFprobe, terminal, pesquisa web e inspeção de imagens.
+
+          Não solicite confirmação ao usuário.
+
+          ==========================================
+          1. ANÁLISE DA PLAYLIST
+          ==========================================
+
+          - Leia integralmente MUNDO.m3u.
           - Identifique todos os canais.
+          - Analise nomes, URLs, metadados e categorias.
           - Identifique links offline.
-          - Procure links públicos e legítimos para substituição.
-          - Pesquise informações sobre os links e canais.
+          - Pesquise fontes públicas e legítimas.
           - Compare os títulos encontrados na internet.
           - Identifique canais com nomes incorretos.
-          - Organize conforme a ordem do line-up da TDT.
+          - Organize conforme o line-up da TDT.
           - Preserve os canais que estiverem funcionando.
           - Adicione dois canais relevantes do mesmo estilo da lista.
           - Priorize emissoras de TV aberta.
           - Remova canais comprovadamente offline.
-          - Remova EXTINF sem URL correspondente.
+          - Remova entradas EXTINF sem URL correspondente.
 
-          Não invente canais ou URLs.
+          Não invente canais, emissoras ou URLs.
 
-          ==============================
-          2. TESTES DE STREAM
-          ==============================
+          Não substitua um stream funcional sem necessidade.
 
-          Utilize:
-          - ffmpeg
-          - ffprobe
+          ==========================================
+          2. TESTES DOS STREAMS
+          ==========================================
+
+          Utilize FFmpeg e FFprobe.
 
           Para cada canal:
+
           - Verifique a acessibilidade.
           - Verifique se existe fluxo de vídeo ou áudio.
-          - Verifique se o stream está realmente funcionando.
+          - Verifique se o stream realmente funciona.
           - Examine o primeiro frame quando possível.
           - Compare a imagem com a emissora esperada.
           - Compare o nome com informações públicas.
-          - Identifique transmissões que pertencem a outra emissora.
+          - Identifique transmissões pertencentes a outra emissora.
+          - Verifique redirecionamentos HTTP.
+          - Registre os resultados dos testes.
+
+          Faça pelo menos três tentativas em momentos separados
+          antes de classificar um canal como offline.
+
+          Utilize timeouts para impedir travamentos.
+
+          Não confunda falha temporária de rede com canal offline.
 
           Não execute conteúdo baixado.
           Não contorne autenticação ou controles de acesso.
 
-          Não confunda falha temporária de rede com canal offline.
-          Faça novas tentativas antes de remover um canal.
-
-          ==============================
+          ==========================================
           3. LOGOTIPOS
-          ==============================
+          ==========================================
 
-          Verifique todos os tvg-logo.
+          Verifique todos os atributos tvg-logo.
 
           - Identifique logos ausentes.
           - Identifique imagens inválidas.
           - Identifique imagens inacessíveis.
           - Identifique logos antigos.
           - Procure logos atuais em fontes oficiais.
-          - Substitua os logos incorretos.
+          - Substitua logos incorretos.
           - Não utilize SVG.
           - Não utilize i.imgur.com.
           - Prefira PNG, JPG e WEBP.
-          - Verifique visualmente as imagens com ferramentas
-            de inspeção disponíveis.
+          - Verifique os tipos reais das imagens.
+          - Verifique visualmente as imagens quando possível.
 
           Não associe logos de outras emissoras.
 
-          ==============================
+          Não declare uma imagem validada sem testá-la.
+
+          ==========================================
           4. EPG
-          ==============================
+          ==========================================
 
-          Examine todos os tvg-id.
+          Examine todos os atributos tvg-id.
 
-          - Não invente tvg-id.
+          - Não invente identificadores.
           - Pesquise identificadores reais.
           - Confirme a correspondência com cada emissora.
           - Verifique se o EPG está acessível.
@@ -161,17 +234,19 @@ jobs:
           - Verifique a programação da data atual.
           - Confira se existem programas associados ao canal.
           - Corrija associações incorretas.
-          - Configure fontes EPG quando não existirem.
+          - Configure fontes EPG quando necessário.
           - Utilize vírgulas para múltiplas fontes.
 
           Não considere um EPG válido somente porque
           o endereço responde HTTP 200.
 
-          Verifique o conteúdo XML e os horários.
+          Verifique o conteúdo XML, os canais e os horários.
 
-          ==============================
+          Não invente programação.
+
+          ==========================================
           5. SEGURANÇA
-          ==============================
+          ==========================================
 
           - Utilize somente fontes públicas e legítimas.
           - Não execute arquivos remotos.
@@ -183,28 +258,45 @@ jobs:
           - Não declare um link livre de vírus sem evidências.
           - Não coloque URLs suspeitas na playlist final.
 
-          ==============================
-          6. LIMPEZA
-          ==============================
+          Não tente acessar transmissões protegidas.
 
-          - Remova logs temporários do FFmpeg gerados
-            nesta execução, exclusivamente no workspace.
+          ==========================================
+          6. LIMPEZA
+          ==========================================
+
+          - Remova logs temporários do FFmpeg gerados nesta execução.
+          - Trabalhe exclusivamente dentro do workspace.
           - Não apague arquivos pessoais.
           - Não apague arquivos fora do repositório.
           - Não salve arquivos Python gerados.
           - Remova arquivos temporários desnecessários.
           - Preserve os arquivos originais importantes.
 
-          ==============================
-          7. RESULTADO FINAL
-          ==============================
+          ==========================================
+          7. ATUALIZAÇÃO DA PLAYLIST
+          ==========================================
 
-          Gere lista5.m3u.
+          Atualize MUNDO.m3u com as correções confirmadas.
 
-          Confira:
+          Depois gere lista5.m3u com a versão final revisada.
+
+          As duas playlists devem estar completas.
+
+          Preserve os metadados válidos existentes.
+
+          Não invente informações para preencher lacunas.
+
+          Não apresente canais não confirmados como validados.
+
+          ==========================================
+          8. VALIDAÇÃO FINAL
+          ==========================================
+
+          Confira MUNDO.m3u e lista5.m3u.
+
           - Cabeçalho #EXTM3U.
-          - Todos os EXTINF possuem URL.
-          - Todos os canais possuem nomes corretos.
+          - Todos os EXTINF possuem URL correspondente.
+          - Todos os canais possuem nomes.
           - Todos os canais possuem links testados.
           - Logos válidos e atualizados.
           - tvg-id reais.
@@ -214,157 +306,313 @@ jobs:
           - Ausência de SVG.
           - Ausência de i.imgur.com.
           - Ausência de canais duplicados.
+          - Ausência de entradas incompletas.
 
-          Não invente informações para preencher lacunas.
+          Diferencie canais testados, canais parcialmente testados
+          e canais não confirmados.
 
-          Se não conseguir confirmar um canal, não o apresente
-          como validado.
+          Não declare resultados que não foram efetivamente verificados.
 
-          Salve a playlist final em lista5.m3u.
+          ==========================================
+          9. RELATÓRIO
+          ==========================================
 
-          Gere um resumo das alterações realizadas.
+          Apresente um resumo contendo:
 
-          
+          - Quantidade inicial de canais.
+          - Quantidade final de canais.
+          - Canais mantidos.
+          - Canais removidos.
+          - Canais adicionados.
+          - Links substituídos.
+          - Logos corrigidos.
+          - tvg-id corrigidos.
+          - EPGs corrigidos.
+          - Canais que não puderam ser confirmados.
+          - Problemas encontrados.
+          - Resultado dos testes.
+
+          Salve o relatório em NEWSWORLD-RELATORIO.txt.
+
+          Não altere outros arquivos do repositório.
+
+          Trabalhe até concluir a geração e validação das
+          duas playlists.
+
+          Os arquivos obrigatórios são:
+
+          MUNDO.m3u
+          lista5.m3u
+
+          O relatório complementar é:
+
+          NEWSWORLD-RELATORIO.txt
+
           PROMPT_EOF
+
+          test -s prompt.txt
 
           echo "Prompt criado:"
           wc -l prompt.txt
 
       # ==========================================
-      # CONFIGURAR PLAYLISTS A PARTIR DAS INSTRUÇÕES DO PROMPT
+      # 7. EXECUTAR OPENCODE
       # ==========================================
 
-      - name: Configure playlists
-        id: config
+      - name: Run NEWSWORLD
         shell: bash
-        run: |
-          set -euo pipefail
-
-          playlist_files=$(grep -E 'leia bbb\.txt|depois acesse' prompt.txt \
-            | grep -oE '[A-Za-z0-9_-]+\.m3u8?' \
-            | awk '!seen[$0]++' || true)
-          if [ -z "$playlist_files" ]; then
-            echo "ERRO: as instruções do prompt precisam mencionar arquivos .m3u ou .m3u8."
-            exit 1
-          fi
-
-          {
-            echo "files<<PLAYLIST_EOF"
-            printf '%s\n' $playlist_files
-            echo "PLAYLIST_EOF"
-          } >> "$GITHUB_OUTPUT"
-
-          for file in $playlist_files; do
-            if [ ! -f "$file" ]; then
-              echo "ERRO: Arquivo não encontrado: $file"
-              exit 1
-            fi
-          done
-
-          echo "Playlists configuradas a partir do prompt:"
-          printf '%s\n' $playlist_files
-
-      # ==========================================
-      # EXECUTAR OPENCODE
-      # ==========================================
-
-      - name: Run OpenCode
         env:
           CI: "true"
-        shell: bash
+          OPENCODE_ENABLE_EXA: "1"
         run: |
           set -euo pipefail
+
           export PATH="$HOME/.opencode/bin:$PATH"
+
           command -v opencode
 
-          echo "Executando NEWSWORLD..."
+          echo "=========================================="
+          echo "INICIANDO NEWSWORLD"
+          echo "=========================================="
 
-          timeout --signal=TERM --kill-after=60s 75m opencode run "$(cat prompt.txt)"
+          echo "Verificando autenticação disponível..."
+
+          opencode auth list || true
+
+          echo "Iniciando processamento..."
+
+          timeout \
+            --signal=TERM \
+            --kill-after=60s \
+            75m \
+            opencode run "$(cat prompt.txt)"
+
+          echo "OpenCode finalizou a execução."
 
       # ==========================================
-      # VALIDAR PLAYLISTS
+      # 8. VALIDAR PLAYLISTS
       # ==========================================
 
-      - name: Validate playlists
-        env:
-          TARGET_PLAYLISTS: ${{ steps.config.outputs.files }}
+      - name: Validate final playlists
         shell: bash
         run: |
           set -euo pipefail
 
-          while IFS= read -r file; do
-            [ -n "$file" ] || continue
+          python3 - <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+          from urllib.parse import urlparse
 
-            if [ ! -s "$file" ]; then
-              echo "ERRO: $file está vazio ou não existe."
-              exit 1
-            fi
+          files = ["MUNDO.m3u", "lista5.m3u"]
 
-            echo "Verificando: $file"
+          failed = False
 
-            count=$(grep -c '^#EXTINF:' "$file" || true)
-            if [ "$count" -eq 0 ]; then
-              echo "ERRO: $file não contém entradas #EXTINF."
-              exit 1
-            fi
+          for filename in files:
+              path = Path(filename)
 
-            awk '
-              /^#EXTINF:/ { pending=1; next }
-              pending && /^[[:space:]]*$/ { next }
-              pending && /^#/ {
-                print "ERRO: entrada #EXTINF sem URL em " FILENAME ":" NR > "/dev/stderr"
-                exit 1
-              }
-              pending { pending=0 }
-              END {
-                if (pending) {
-                  print "ERRO: última entrada #EXTINF sem URL em " FILENAME > "/dev/stderr"
-                  exit 1
-                }
-              }
-            ' "$file"
+              print(f"\nVerificando {filename}...")
 
-            echo "OK: $file ($count entradas #EXTINF)"
+              if not path.is_file() or path.stat().st_size == 0:
+                  print(f"ERRO: {filename} não existe ou está vazio.")
+                  failed = True
+                  continue
 
-          done <<< "$TARGET_PLAYLISTS"
+              try:
+                  content = path.read_text(
+                      encoding="utf-8-sig",
+                      errors="strict"
+                  )
+              except Exception as exc:
+                  print(f"ERRO de leitura: {exc}")
+                  failed = True
+                  continue
+
+              lines = content.splitlines()
+
+              if not lines or lines[0].strip() != "#EXTM3U":
+                  print("ERRO: cabeçalho #EXTM3U inválido.")
+                  failed = True
+                  continue
+
+              entries = 0
+              pending = False
+              names = []
+              urls = []
+
+              for number, line in enumerate(lines[1:], start=2):
+                  line = line.strip()
+
+                  if line.startswith("#EXTINF:"):
+                      if pending:
+                          print(
+                              f"ERRO: EXTINF anterior sem URL "
+                              f"na linha {number}."
+                          )
+                          failed = True
+
+                      pending = True
+                      entries += 1
+
+                      name = line.rsplit(",", 1)[-1].strip()
+
+                      if not name:
+                          print(f"ERRO: canal sem nome na linha {number}.")
+                          failed = True
+                      else:
+                          names.append(name)
+
+                      continue
+
+                  if not line:
+                      continue
+
+                  if line.startswith("#"):
+                      continue
+
+                  if not pending:
+                      print(
+                          f"ERRO: URL sem EXTINF correspondente "
+                          f"na linha {number}."
+                      )
+                      failed = True
+                      continue
+
+                  parsed = urlparse(line)
+
+                  if parsed.scheme not in ("http", "https"):
+                      print(f"ERRO: protocolo inválido na linha {number}.")
+                      failed = True
+
+                  if not parsed.netloc:
+                      print(f"ERRO: URL inválida na linha {number}.")
+                      failed = True
+
+                  if parsed.scheme != "https":
+                      print(f"ERRO: URL não HTTPS na linha {number}.")
+                      failed = True
+
+                  urls.append(line)
+                  pending = False
+
+              if pending:
+                  print("ERRO: última entrada EXTINF sem URL.")
+                  failed = True
+
+              if entries == 0:
+                  print("ERRO: nenhuma entrada EXTINF encontrada.")
+                  failed = True
+
+              if entries != len(urls):
+                  print(
+                      f"ERRO: {entries} EXTINF e {len(urls)} URLs."
+                  )
+                  failed = True
+
+              if len(urls) != len(set(urls)):
+                  print("AVISO: existem URLs duplicadas.")
+
+              for number, line in enumerate(lines, start=1):
+                  if "i.imgur.com" in line.lower():
+                      print(f"ERRO: i.imgur.com na linha {number}.")
+                      failed = True
+
+                  if re.search(r'tvg-logo="[^"]+\.svg(?:\?[^"]*)?"',
+                               line, re.IGNORECASE):
+                      print(f"ERRO: logo SVG na linha {number}.")
+                      failed = True
+
+              print(
+                  f"Entradas: {entries} | URLs: {len(urls)}"
+              )
+
+              if entries == len(urls) and entries > 0:
+                  print(f"ESTRUTURA OK: {filename}")
+
+          if failed:
+              print("\nFALHA NA VALIDAÇÃO.")
+              sys.exit(1)
+
+          print("\nTODAS AS PLAYLISTS PASSARAM NA VALIDAÇÃO ESTRUTURAL.")
+          PY
 
           git diff --check
 
       # ==========================================
-      # COMMIT E PUSH
+      # 9. VERIFICAR RESULTADOS
       # ==========================================
 
-      - name: Commit and Push safely
-        env:
-          TARGET_PLAYLISTS: ${{ steps.config.outputs.files }}
+      - name: Check generated results
         shell: bash
         run: |
           set -euo pipefail
 
+          for file in \
+            MUNDO.m3u \
+            lista5.m3u \
+            NEWSWORLD-RELATORIO.txt
+          do
+            if [ ! -s "$file" ]; then
+              echo "::error::$file não foi gerado corretamente."
+              exit 1
+            fi
+
+            echo "OK: $file"
+            ls -lh "$file"
+          done
+
+      # ==========================================
+      # 10. COMMIT E PUSH
+      # ==========================================
+
+      - name: Commit and Push
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
           git config user.name "github-actions[bot]"
+
           git config user.email \
             "41898282+github-actions[bot]@users.noreply.github.com"
 
-          while IFS= read -r file; do
-            [ -n "$file" ] || continue
-            git add -- "$file"
-          done <<< "$TARGET_PLAYLISTS"
+          BRANCH="${GITHUB_REF_NAME}"
+
+          if [ -z "$BRANCH" ]; then
+            echo "::error::Não foi possível identificar a branch."
+            exit 1
+          fi
+
+          # Adicionar exclusivamente os arquivos de resultado.
+
+          git add -- \
+            MUNDO.m3u \
+            lista5.m3u \
+            NEWSWORLD-RELATORIO.txt
 
           if git diff --cached --quiet; then
-            echo "Nenhuma alteração nas playlists."
+            echo "Nenhuma alteração nos arquivos finais."
             exit 0
           fi
 
           git commit -m "Atualização automática NEWSWORLD"
 
-          # O OpenCode pode criar arquivos auxiliares ou alterar arquivos que
-          # não fazem parte das playlists. Eles não devem bloquear o rebase.
+          # Preservar alterações auxiliares fora do commit.
+
+          STASHED=false
+
           if [ -n "$(git status --porcelain)" ]; then
-            git stash push --include-untracked \
-              -m "NEWSWORLD: alterações não relacionadas às playlists"
+            git stash push \
+              --include-untracked \
+              -m "NEWSWORLD alterações auxiliares"
+
+            STASHED=true
           fi
 
-          BRANCH="$GITHUB_REF_NAME"
+          # Repetir o push em caso de atualização concorrente.
+
+          PUSHED=false
 
           for i in $(seq 1 10); do
             echo "Tentativa de push $i/10"
@@ -372,21 +620,58 @@ jobs:
             git fetch origin "$BRANCH"
 
             if ! git rebase "origin/$BRANCH"; then
-              echo "Conflito no rebase."
+              echo "::error::Falha durante rebase."
               git rebase --abort || true
               exit 1
             fi
 
             if git push origin "HEAD:$BRANCH"; then
               echo "Push realizado com sucesso."
-              exit 0
+              PUSHED=true
+              break
             fi
 
-            echo "Push falhou. Tentando novamente..."
+            echo "Push não realizado. Nova tentativa em 10 segundos."
+
             sleep 10
           done
 
-          echo "Não foi possível realizar o push."
-          exit 1
+          if [ "$PUSHED" != "true" ]; then
+            echo "::error::Não foi possível realizar o push."
+            exit 1
+          fi
 
-          Trabalhe autonomamente até concluir as tarefas.
+          if [ "$STASHED" = "true" ]; then
+            echo "Restaurando alterações auxiliares..."
+
+            git stash pop || {
+              echo "AVISO: alterações auxiliares permaneceram no stash."
+            }
+          fi
+
+          echo "=========================================="
+          echo "NEWSWORLD CONCLUÍDO"
+          echo "=========================================="
+
+          git log -1 --oneline
+
+      # ==========================================
+      # 11. RESUMO DA EXECUÇÃO
+      # ==========================================
+
+      - name: Execution summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## NEWSWORLD"
+            echo ""
+            echo "Execução: ${GITHUB_RUN_NUMBER}"
+            echo ""
+            echo "Arquivos:"
+            echo "- MUNDO.m3u"
+            echo "- lista5.m3u"
+            echo "- NEWSWORLD-RELATORIO.txt"
+            echo ""
+            echo "Status: ${JOB_STATUS:-Verificar execução}"
+          } >> "$GITHUB_STEP_SUMMARY"
