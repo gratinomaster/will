@@ -1,4 +1,83 @@
-         Sua missão é atualizar completamente MUNDO.m3u
+
+name: NEWSWORLD
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 */8 * * *"
+
+concurrency:
+  group: newsworld-playlist
+  cancel-in-progress: false
+
+jobs:
+  opencode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    permissions:
+      contents: write
+
+    steps:
+      # ==========================================
+      # CHECKOUT
+      # ==========================================
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # ==========================================
+      # INSTALAR DEPENDÊNCIAS
+      # ==========================================
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            ffmpeg \
+            curl \
+            jq \
+            python3 \
+            git
+
+      # ==========================================
+      # INSTALAR OPENCODE
+      # ==========================================
+
+      - name: Install OpenCode
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL https://opencode.ai/v2/install | bash
+          echo "$HOME/.opencode/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.opencode/bin:$PATH"
+          command -v opencode
+          opencode --version
+
+      # ==========================================
+      # CONFIGURAR OPENCODE
+      # ==========================================
+
+      - name: Configure OpenCode
+        run: |
+          cat > opencode.json <<'CONFIG_EOF'
+          {
+            "$schema": "https://opencode.ai/config.json",
+            "websearch": false
+          }
+          CONFIG_EOF
+
+      # ==========================================
+      # CRIAR PROMPT
+      # ==========================================
+
+      - name: Create prompt
+        shell: bash
+        run: |
+          cat > prompt.txt <<'PROMPT_EOF'
+          Sua missão é atualizar completamente MUNDO.m3u
           e gerar lista5.m3u.
 
           NÃO SE LIMITE A DAR SUGESTÕES.
@@ -144,5 +223,170 @@
           Salve a playlist final em lista5.m3u.
 
           Gere um resumo das alterações realizadas.
+
+          
+          PROMPT_EOF
+
+          echo "Prompt criado:"
+          wc -l prompt.txt
+
+      # ==========================================
+      # CONFIGURAR PLAYLISTS A PARTIR DAS INSTRUÇÕES DO PROMPT
+      # ==========================================
+
+      - name: Configure playlists
+        id: config
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          playlist_files=$(grep -E 'leia bbb\.txt|depois acesse' prompt.txt \
+            | grep -oE '[A-Za-z0-9_-]+\.m3u8?' \
+            | awk '!seen[$0]++' || true)
+          if [ -z "$playlist_files" ]; then
+            echo "ERRO: as instruções do prompt precisam mencionar arquivos .m3u ou .m3u8."
+            exit 1
+          fi
+
+          {
+            echo "files<<PLAYLIST_EOF"
+            printf '%s\n' $playlist_files
+            echo "PLAYLIST_EOF"
+          } >> "$GITHUB_OUTPUT"
+
+          for file in $playlist_files; do
+            if [ ! -f "$file" ]; then
+              echo "ERRO: Arquivo não encontrado: $file"
+              exit 1
+            fi
+          done
+
+          echo "Playlists configuradas a partir do prompt:"
+          printf '%s\n' $playlist_files
+
+      # ==========================================
+      # EXECUTAR OPENCODE
+      # ==========================================
+
+      - name: Run OpenCode
+        env:
+          CI: "true"
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.opencode/bin:$PATH"
+          command -v opencode
+
+          echo "Executando NEWSWORLD..."
+
+          timeout --signal=TERM --kill-after=60s 75m opencode run "$(cat prompt.txt)"
+
+      # ==========================================
+      # VALIDAR PLAYLISTS
+      # ==========================================
+
+      - name: Validate playlists
+        env:
+          TARGET_PLAYLISTS: ${{ steps.config.outputs.files }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          while IFS= read -r file; do
+            [ -n "$file" ] || continue
+
+            if [ ! -s "$file" ]; then
+              echo "ERRO: $file está vazio ou não existe."
+              exit 1
+            fi
+
+            echo "Verificando: $file"
+
+            count=$(grep -c '^#EXTINF:' "$file" || true)
+            if [ "$count" -eq 0 ]; then
+              echo "ERRO: $file não contém entradas #EXTINF."
+              exit 1
+            fi
+
+            awk '
+              /^#EXTINF:/ { pending=1; next }
+              pending && /^[[:space:]]*$/ { next }
+              pending && /^#/ {
+                print "ERRO: entrada #EXTINF sem URL em " FILENAME ":" NR > "/dev/stderr"
+                exit 1
+              }
+              pending { pending=0 }
+              END {
+                if (pending) {
+                  print "ERRO: última entrada #EXTINF sem URL em " FILENAME > "/dev/stderr"
+                  exit 1
+                }
+              }
+            ' "$file"
+
+            echo "OK: $file ($count entradas #EXTINF)"
+
+          done <<< "$TARGET_PLAYLISTS"
+
+          git diff --check
+
+      # ==========================================
+      # COMMIT E PUSH
+      # ==========================================
+
+      - name: Commit and Push safely
+        env:
+          TARGET_PLAYLISTS: ${{ steps.config.outputs.files }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git config user.name "github-actions[bot]"
+          git config user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
+
+          while IFS= read -r file; do
+            [ -n "$file" ] || continue
+            git add -- "$file"
+          done <<< "$TARGET_PLAYLISTS"
+
+          if git diff --cached --quiet; then
+            echo "Nenhuma alteração nas playlists."
+            exit 0
+          fi
+
+          git commit -m "Atualização automática NEWSWORLD"
+
+          # O OpenCode pode criar arquivos auxiliares ou alterar arquivos que
+          # não fazem parte das playlists. Eles não devem bloquear o rebase.
+          if [ -n "$(git status --porcelain)" ]; then
+            git stash push --include-untracked \
+              -m "NEWSWORLD: alterações não relacionadas às playlists"
+          fi
+
+          BRANCH="$GITHUB_REF_NAME"
+
+          for i in $(seq 1 10); do
+            echo "Tentativa de push $i/10"
+
+            git fetch origin "$BRANCH"
+
+            if ! git rebase "origin/$BRANCH"; then
+              echo "Conflito no rebase."
+              git rebase --abort || true
+              exit 1
+            fi
+
+            if git push origin "HEAD:$BRANCH"; then
+              echo "Push realizado com sucesso."
+              exit 0
+            fi
+
+            echo "Push falhou. Tentando novamente..."
+            sleep 10
+          done
+
+          echo "Não foi possível realizar o push."
+          exit 1
 
           Trabalhe autonomamente até concluir as tarefas.
