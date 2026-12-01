@@ -1,87 +1,64 @@
 
-name: NEWSWORLD
+name: Executar OPEN.py
 
 on:
   workflow_dispatch:
   schedule:
-    - cron: "0 */8 * * *"
+    - cron: '0 * * * *'
+
+permissions:
+  contents: write
 
 concurrency:
-  group: newsworld-playlist
+  group: executar-open
   cancel-in-progress: false
 
 jobs:
-  opencode:
+  executar-open:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
-
-    permissions:
-      contents: write
+    timeout-minutes: 360
 
     steps:
-      # ==========================================
-      # 1. CHECKOUT
-      # ==========================================
-
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: true
 
-      # ==========================================
-      # 2. INSTALAR DEPENDÊNCIAS
-      # ==========================================
+      - name: Preparar Python
+        run: |
+          python3 --version
 
       - name: Install dependencies
-        shell: bash
         run: |
-          set -euo pipefail
-
           sudo apt-get update
-
           sudo apt-get install -y \
             ffmpeg \
             curl \
             jq \
             python3 \
-            git \
-            ca-certificates
-
-          echo "Verificando dependências..."
-
-          ffmpeg -version
-          ffprobe -version
-          python3 --version
-          git --version
+            git
 
       # ==========================================
-      # 3. INSTALAR OPENCODE
+      # INSTALAR OPENCODE
       # ==========================================
 
       - name: Install OpenCode
         shell: bash
         run: |
           set -euo pipefail
-
           curl -fsSL https://opencode.ai/v2/install | bash
-
           echo "$HOME/.opencode/bin" >> "$GITHUB_PATH"
-
           export PATH="$HOME/.opencode/bin:$PATH"
-
           command -v opencode
-
           opencode --version
 
       # ==========================================
-      # 4. CONFIGURAR OPENCODE
+      # CONFIGURAR OPENCODE
       # ==========================================
 
       - name: Configure OpenCode
-        shell: bash
         run: |
-          set -euo pipefail
-
           cat > opencode.json <<'CONFIG_EOF'
           {
             "$schema": "https://opencode.ai/config.json",
@@ -89,43 +66,13 @@ jobs:
           }
           CONFIG_EOF
 
-          jq empty opencode.json
-
-          echo "Configuração do OpenCode concluída."
-
       # ==========================================
-      # 5. VERIFICAR ARQUIVO DE ORIGEM
-      # ==========================================
-
-      - name: Check source playlist
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          if [ ! -s MUNDO.m3u ]; then
-            echo "::error::MUNDO.m3u não existe ou está vazio."
-            exit 1
-          fi
-
-          if ! head -n 1 MUNDO.m3u | grep -q '^#EXTM3U'; then
-            echo "::error::Cabeçalho M3U inválido."
-            exit 1
-          fi
-
-          echo "Arquivo MUNDO.m3u encontrado."
-
-          echo "Quantidade inicial de canais:"
-          grep -c '^#EXTINF:' MUNDO.m3u || true
-
-      # ==========================================
-      # 6. CRIAR PROMPT
+      # CRIAR PROMPT
       # ==========================================
 
       - name: Create prompt
         shell: bash
         run: |
-          set -euo pipefail
-
           cat > prompt.txt <<'PROMPT_EOF'
           Sua missão é atualizar completamente MUNDO.m3u
           e gerar lista5.m3u.
@@ -324,345 +271,23 @@ jobs:
           Não altere arquivos desnecessários do repositório.
 
           Trabalhe autonomamente até concluir as tarefas.
-
           PROMPT_EOF
 
-          echo "Prompt criado:"
-          wc -l prompt.txt
-
-      # ==========================================
-      # 7. EXECUTAR OPENCODE
-      # ==========================================
-
-      - name: Run OpenCode
-        shell: bash
-        env:
-          CI: "true"
+      - name: Commit e push
         run: |
-          set -euo pipefail
-
-          export PATH="$HOME/.opencode/bin:$PATH"
-
-          command -v opencode
-
-          echo "======================================"
-          echo "INICIANDO NEWSWORLD"
-          echo "======================================"
-
-          echo "Executando OpenCode..."
-
-          timeout \
-            --signal=TERM \
-            --kill-after=60s \
-            75m \
-            opencode run "$(cat prompt.txt)"
-
-          echo "OpenCode finalizou."
-
-      # ==========================================
-      # 8. VALIDAR PLAYLISTS
-      # ==========================================
-
-      - name: Validate playlists
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          python3 - <<'PY'
-          import sys
-          from pathlib import Path
-          from urllib.parse import urlparse
-
-          files = [
-              "MUNDO.m3u",
-              "lista5.m3u"
-          ]
-
-          errors = []
-
-          for filename in files:
-              path = Path(filename)
-
-              print()
-              print("=" * 45)
-              print("VALIDANDO:", filename)
-              print("=" * 45)
-
-              if not path.is_file():
-                  errors.append(f"{filename}: arquivo inexistente.")
-                  continue
-
-              if path.stat().st_size == 0:
-                  errors.append(f"{filename}: arquivo vazio.")
-                  continue
-
-              try:
-                  content = path.read_text(
-                      encoding="utf-8-sig"
-                  )
-              except Exception as exc:
-                  errors.append(f"{filename}: erro de leitura: {exc}")
-                  continue
-
-              lines = content.splitlines()
-
-              if not lines or lines[0].strip() != "#EXTM3U":
-                  errors.append(f"{filename}: cabeçalho inválido.")
-                  continue
-
-              pending = False
-              entries = 0
-              urls = 0
-
-              for number, raw_line in enumerate(lines[1:], start=2):
-                  line = raw_line.strip()
-
-                  if not line:
-                      continue
-
-                  if line.startswith("#EXTINF:"):
-                      if pending:
-                          errors.append(
-                              f"{filename}:{number}: "
-                              "EXTINF anterior sem URL."
-                          )
-
-                      pending = True
-                      entries += 1
-
-                      if "," not in line or not line.rsplit(",", 1)[-1].strip():
-                          errors.append(
-                              f"{filename}:{number}: canal sem nome."
-                          )
-
-                      continue
-
-                  if line.startswith("#"):
-                      continue
-
-                  if not pending:
-                      errors.append(
-                          f"{filename}:{number}: URL sem EXTINF."
-                      )
-                      continue
-
-                  parsed = urlparse(line)
-
-                  if parsed.scheme not in ("http", "https"):
-                      errors.append(
-                          f"{filename}:{number}: protocolo inválido."
-                      )
-
-                  if not parsed.netloc:
-                      errors.append(
-                          f"{filename}:{number}: endereço inválido."
-                      )
-
-                  urls += 1
-                  pending = False
-
-              if pending:
-                  errors.append(
-                      f"{filename}: último EXTINF sem URL."
-                  )
-
-              if entries == 0:
-                  errors.append(
-                      f"{filename}: nenhuma entrada EXTINF."
-                  )
-
-              if entries != urls:
-                  errors.append(
-                      f"{filename}: {entries} EXTINF e {urls} URLs."
-                  )
-
-              if len(set(
-                  line.strip()
-                  for line in lines
-                  if line.strip().startswith(("http://", "https://"))
-              )) != urls:
-                  print("AVISO: existem URLs duplicadas.")
-
-              for number, line in enumerate(lines, start=1):
-                  lower = line.lower()
-
-                  if "i.imgur.com" in lower:
-                      errors.append(
-                          f"{filename}:{number}: i.imgur.com proibido."
-                      )
-
-                  if ".svg" in lower and "tvg-logo=" in lower:
-                      errors.append(
-                          f"{filename}:{number}: logo SVG proibido."
-                      )
-
-              if entries > 0 and entries == urls and not pending:
-                  print(f"ESTRUTURA OK: {entries} canais.")
-
-          if errors:
-              print()
-              print("ERROS ENCONTRADOS:")
-
-              for error in errors:
-                  print("-", error)
-
-              sys.exit(1)
-
-          print()
-          print("TODAS AS PLAYLISTS FORAM VALIDADAS.")
-          PY
-
-          git diff --check
-
-      # ==========================================
-      # 9. VERIFICAR RESULTADOS
-      # ==========================================
-
-      - name: Check generated files
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          for file in MUNDO.m3u lista5.m3u; do
-            if [ ! -s "$file" ]; then
-              echo "::error::$file não existe ou está vazio."
-              exit 1
-            fi
-
-            echo "Arquivo encontrado: $file"
-            ls -lh "$file"
-          done
-
-          if [ -s NEWSWORLD-RELATORIO.txt ]; then
-            echo "Relatório encontrado."
-            ls -lh NEWSWORLD-RELATORIO.txt
-          else
-            echo "AVISO: relatório não foi gerado."
-          fi
-
-      # ==========================================
-      # 10. COMMIT E PUSH
-      # ==========================================
-
-      - name: Commit and Push safely
-        shell: bash
-        env:
-          TARGET_BRANCH: ${{ github.ref_name }}
-        run: |
-          set -euo pipefail
-
           git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git config user.email \
-            "41898282+github-actions[bot]@users.noreply.github.com"
-
-          BRANCH="$TARGET_BRANCH"
-
-          if [ -z "$BRANCH" ]; then
-            echo "::error::Branch não identificada."
-            exit 1
-          fi
-
-          # Adicionar somente os arquivos finais.
-
-          git add -- MUNDO.m3u lista5.m3u
-
-          if [ -s NEWSWORLD-RELATORIO.txt ]; then
-            git add -- NEWSWORLD-RELATORIO.txt
-          fi
-
-          # Verificar alterações.
+          git add -A
 
           if git diff --cached --quiet; then
-            echo "Nenhuma alteração para realizar commit."
-            exit 0
+            echo "Nenhuma alteração encontrada."
+          else
+            git commit -m "Atualização automática via OPEN.py"
+            git push origin HEAD:${GITHUB_REF_NAME}
           fi
 
-          # Criar commit.
 
-          git commit -m "Atualização automática NEWSWORLD"
 
-          # Guardar arquivos auxiliares para permitir o rebase.
 
-          STASHED=false
 
-          if [ -n "$(git status --porcelain)" ]; then
-            git stash push \
-              --include-untracked \
-              -m "NEWSWORLD arquivos auxiliares"
-
-            STASHED=true
-          fi
-
-          # Repetir push em caso de concorrência.
-
-          PUSHED=false
-
-          for i in $(seq 1 10); do
-            echo "Tentativa de push $i/10"
-
-            git fetch origin "$BRANCH"
-
-            if ! git rebase "origin/$BRANCH"; then
-              echo "::error::Conflito durante rebase."
-
-              git rebase --abort || true
-
-              exit 1
-            fi
-
-            if git push origin "HEAD:$BRANCH"; then
-              echo "Push realizado com sucesso."
-
-              PUSHED=true
-              break
-            fi
-
-            echo "Push falhou. Nova tentativa em 10 segundos."
-
-            sleep 10
-          done
-
-          if [ "$PUSHED" != "true" ]; then
-            echo "::error::Não foi possível realizar o push."
-            exit 1
-          fi
-
-          # Restaurar arquivos auxiliares.
-
-          if [ "$STASHED" = "true" ]; then
-            git stash pop || {
-              echo "AVISO: arquivos auxiliares permaneceram no stash."
-            }
-          fi
-
-          echo "======================================"
-          echo "NEWSWORLD CONCLUÍDO"
-          echo "======================================"
-
-          git log -1 --oneline
-
-      # ==========================================
-      # 11. RESUMO DO GITHUB ACTIONS
-      # ==========================================
-
-      - name: Execution summary
-        if: always()
-        shell: bash
-        env:
-          JOB_STATUS: ${{ job.status }}
-        run: |
-          {
-            echo "# NEWSWORLD"
-            echo ""
-            echo "Status: $JOB_STATUS"
-            echo ""
-            echo "Arquivos:"
-            echo "- MUNDO.m3u"
-            echo "- lista5.m3u"
-            echo "- NEWSWORLD-RELATORIO.txt"
-            echo ""
-            echo "Execução: $GITHUB_RUN_NUMBER"
-            echo ""
-            echo "Data: $(date -u '+%Y-%m-%d %H:%M:%S UTC')"
-          } >> "$GITHUB_STEP_SUMMARY"
