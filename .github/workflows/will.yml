@@ -1,5 +1,5 @@
 
-name: Executar OPEN.py
+name: Executar MUNDO
 
 on:
   workflow_dispatch:
