@@ -19,140 +19,263 @@ jobs:
     timeout-minutes: 360
 
     steps:
+
+      # ==========================================
+      # 1. CHECKOUT
+      # ==========================================
+
       - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
           persist-credentials: true
 
-      - name: Preparar Python
-        run: |
-          python3 --version
-
-      - name: Install dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            ffmpeg \
-            curl \
-            jq \
-            python3 \
-            git
-
       # ==========================================
-      # INSTALAR OPENCODE
+      # 2. INSTALAR DEPENDÊNCIAS
       # ==========================================
 
-      - name: Install OpenCode
+      - name: Instalar dependências
         shell: bash
         run: |
           set -euo pipefail
+
+          sudo apt-get update
+
+          sudo apt-get install -y \
+            ffmpeg \
+            curl \
+            wget \
+            jq \
+            python3 \
+            python3-pip \
+            git \
+            unzip \
+            ca-certificates \
+            imagemagick \
+            libxml2-utils
+
+          python3 --version
+          ffmpeg -version
+          ffprobe -version
+
+      # ==========================================
+      # 3. INSTALAR OPENCODE V2
+      # ==========================================
+
+      - name: Instalar OpenCode V2
+        shell: bash
+        run: |
+          set -euo pipefail
+
           curl -fsSL https://opencode.ai/v2/install | bash
+
           echo "$HOME/.opencode/bin" >> "$GITHUB_PATH"
+
           export PATH="$HOME/.opencode/bin:$PATH"
+
           command -v opencode
+
           opencode --version
 
       # ==========================================
-      # CONFIGURAR OPENCODE
+      # 4. AUTENTICAÇÃO
       # ==========================================
 
-      - name: Configure OpenCode
+      - name: Configurar autenticação OAuth
+        shell: bash
+        env:
+          OPENCODE_AUTH_JSON_B64: ${{ secrets.OPENCODE_AUTH_JSON_B64 }}
         run: |
-          cat > opencode.json <<'CONFIG_EOF'
+          set -euo pipefail
+
+          if [ -z "${OPENCODE_AUTH_JSON_B64:-}" ]; then
+            echo "::error::Credenciais OAuth não configuradas."
+            echo "Configure o secret OPENCODE_AUTH_JSON_B64."
+            exit 1
+          fi
+
+          AUTH_FILE="$RUNNER_TEMP/opencode-auth.json"
+
+          printf '%s' "$OPENCODE_AUTH_JSON_B64" \
+            | base64 --decode > "$AUTH_FILE"
+
+          chmod 600 "$AUTH_FILE"
+
+          opencode auth import "$AUTH_FILE"
+
+          rm -f "$AUTH_FILE"
+
+          opencode auth list
+
+      # ==========================================
+      # 5. CONFIGURAÇÃO
+      # ==========================================
+
+      - name: Configurar OpenCode
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          cat > opencode.json <<'EOF'
           {
             "$schema": "https://opencode.ai/config.json",
             "websearch": false
           }
-          CONFIG_EOF
+          EOF
+
+          python3 -m json.tool opencode.json > /dev/null
 
       # ==========================================
-      # CRIAR PROMPT
+      # 6. VERIFICAR ARQUIVOS
       # ==========================================
 
-      - name: Create prompt
+      - name: Verificar arquivos de entrada
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [ ! -f "MUNDO.m3u" ]; then
+            echo "::error::MUNDO.m3u não encontrado."
+            exit 1
+          fi
+
+          echo "Arquivo encontrado:"
+          ls -lh MUNDO.m3u
+
+          echo "Quantidade inicial de canais:"
+
+          grep -c '^#EXTINF' MUNDO.m3u || true
+
+      # ==========================================
+      # 7. CRIAR PROMPT
+      # ==========================================
+
+      - name: Criar prompt
         shell: bash
         run: |
           cat > prompt.txt <<'PROMPT_EOF'
-          Sua missão é atualizar completamente MUNDO.m3u
-          e gerar lista5.m3u.
+          Você é um agente autônomo especializado em playlists IPTV,
+          televisão aberta, transmissões públicas, EPG e validação
+          de streams.
+
+          SUA MISSÃO:
+
+          Atualizar completamente MUNDO.m3u e gerar lista5.m3u.
+
+          Também gerar NEWSWORLD-RELATORIO.txt.
 
           NÃO SE LIMITE A DAR SUGESTÕES.
           EXECUTE AS TAREFAS E EDITE OS ARQUIVOS.
 
-          Trabalhe autonomamente até concluir as tarefas.
+          Trabalhe autonomamente até concluir.
 
-          Utilize as ferramentas disponíveis no ambiente,
-          incluindo FFmpeg, FFprobe, terminal e ferramentas
-          de pesquisa que estejam disponíveis.
+          Não solicite confirmação.
 
-          Não solicite confirmação ao usuário.
+          Não invente informações, canais, identificadores,
+          logotipos ou URLs.
+
+          Utilize as ferramentas disponíveis no ambiente:
+          terminal, Python, FFmpeg, FFprobe, curl, wget,
+          webfetch e ferramentas de inspeção de imagens.
+
+          Não utilize APIs pagas ou serviços de pesquisa
+          que exijam API key.
+
+          Utilize páginas públicas e fontes oficiais.
 
           ==========================================
           1. ANÁLISE DA PLAYLIST
           ==========================================
 
-          - Leia MUNDO.m3u integralmente.
-          - Identifique todos os canais.
-          - Identifique links offline.
-          - Procure links públicos e legítimos para substituição.
-          - Pesquise informações sobre os links e canais.
-          - Compare os títulos encontrados na internet.
-          - Identifique canais com nomes incorretos.
-          - Organize conforme a ordem do line-up da TDT.
-          - Preserve os canais que estiverem funcionando.
-          - Adicione dois canais relevantes do mesmo estilo da lista.
-          - Priorize emissoras de TV aberta.
-          - Remova canais comprovadamente offline.
-          - Remova EXTINF sem URL correspondente.
+          Leia MUNDO.m3u integralmente.
 
-          Não invente canais ou URLs.
+          Identifique:
+
+          - Todos os canais.
+          - Nomes e grupos.
+          - URLs de transmissão.
+          - tvg-id.
+          - tvg-logo.
+          - Fontes EPG.
+          - Canais duplicados.
+          - Links inválidos.
+          - Metadados incorretos.
+
+          Pesquise informações públicas sobre os canais.
+
+          Utilize fontes oficiais das emissoras sempre que possível.
+
+          Compare os nomes encontrados com os canais existentes.
+
+          Organize os canais conforme o line-up da TDT,
+          quando a posição puder ser confirmada.
+
+          Preserve todos os canais que estiverem funcionando.
+
+          Adicione dois canais relevantes do mesmo estilo
+          da playlist, desde que sejam legítimos e confirmados.
+
+          Priorize emissoras de televisão aberta.
+
+          Não invente canais para completar a lista.
 
           ==========================================
-          2. TESTES DE STREAM
+          2. TESTES DE TRANSMISSÃO
           ==========================================
 
-          Utilize:
-          - ffmpeg
-          - ffprobe
+          Utilize FFmpeg e FFprobe.
 
           Para cada canal:
 
           - Verifique a acessibilidade.
-          - Verifique se existe fluxo de vídeo ou áudio.
-          - Verifique se o stream está realmente funcionando.
-          - Examine o primeiro frame quando possível.
-          - Compare a imagem com a emissora esperada.
-          - Compare o nome com informações públicas.
-          - Identifique transmissões que pertencem a outra emissora.
+          - Verifique o código de resposta HTTP quando aplicável.
+          - Verifique redirecionamentos.
+          - Verifique se existe vídeo.
+          - Verifique se existe áudio.
+          - Verifique se o stream realmente transmite.
+          - Examine frames quando possível.
+          - Compare a transmissão com a emissora esperada.
+          - Identifique canais com transmissão incorreta.
 
-          Não execute conteúdo baixado.
-          Não contorne autenticação ou controles de acesso.
+          Utilize timeouts.
 
-          Não confunda falha temporária de rede com canal offline.
+          Faça pelo menos três tentativas em caso de falha
+          temporária.
 
-          Faça novas tentativas antes de remover um canal.
-          Utilize timeouts para evitar travamentos.
+          Não confunda falhas temporárias de rede com
+          canais definitivamente offline.
+
+          Não contorne autenticação, DRM ou controles de acesso.
+
+          Não execute arquivos remotos.
 
           ==========================================
           3. LOGOTIPOS
           ==========================================
 
-          Verifique todos os tvg-logo.
+          Examine todos os tvg-logo.
 
-          - Identifique logos ausentes.
-          - Identifique imagens inválidas.
-          - Identifique imagens inacessíveis.
-          - Identifique logos antigos.
-          - Procure logos atuais em fontes oficiais.
-          - Substitua os logos incorretos.
-          - Não utilize SVG.
-          - Não utilize i.imgur.com.
-          - Prefira PNG, JPG e WEBP.
-          - Verifique visualmente as imagens com ferramentas
-            de inspeção disponíveis.
+          Identifique:
 
-          Não associe logos de outras emissoras.
+          - Logos ausentes.
+          - Logos inválidos.
+          - Imagens inacessíveis.
+          - Logos antigos.
+          - Logos associados à emissora errada.
+
+          Procure imagens atualizadas em fontes oficiais.
+
+          Prefira PNG, JPG e WEBP.
+
+          Não utilize SVG.
+
+          Não utilize i.imgur.com.
+
+          Teste a acessibilidade das imagens.
+
+          Inspecione visualmente quando possível.
+
+          Não associe logos incorretos.
 
           ==========================================
           4. EPG
@@ -160,101 +283,135 @@ jobs:
 
           Examine todos os tvg-id.
 
-          - Não invente tvg-id.
-          - Pesquise identificadores reais.
-          - Confirme a correspondência com cada emissora.
-          - Verifique se o EPG está acessível.
-          - Aceite XML e XML.GZ.
-          - Utilize somente URLs HTTPS.
-          - Verifique a programação da data atual.
-          - Confira se existem programas associados ao canal.
-          - Corrija associações incorretas.
-          - Configure fontes EPG quando não existirem.
-          - Utilize vírgulas para múltiplas fontes.
+          Não invente identificadores.
+
+          Pesquise identificadores reais em fontes públicas.
+
+          Confirme a correspondência entre canal e identificador.
+
+          Verifique fontes EPG.
+
+          Aceite XML e XML.GZ.
+
+          Utilize somente URLs HTTPS.
+
+          Verifique o conteúdo XML.
+
+          Verifique se existem programas associados aos canais.
+
+          Confira a programação da data atual.
+
+          Verifique horários e fusos horários.
+
+          Corrija associações incorretas.
+
+          Configure fontes EPG públicas quando necessário.
+
+          Utilize vírgulas para múltiplas fontes.
 
           Não considere um EPG válido somente porque
           o endereço responde HTTP 200.
 
-          Verifique o conteúdo XML e os horários.
+          Não declare programação confirmada sem verificar
+          os dados encontrados.
 
           ==========================================
           5. SEGURANÇA
           ==========================================
 
-          - Utilize somente fontes públicas e legítimas.
-          - Não execute arquivos remotos.
-          - Não execute scripts encontrados nos streams.
-          - Não abra executáveis desconhecidos.
-          - Não utilize links com redirecionamentos suspeitos.
-          - Verifique HTTPS e certificados.
-          - Analise os endereços e respostas HTTP.
-          - Não declare um link livre de vírus sem evidências.
-          - Não coloque URLs suspeitas na playlist final.
+          Utilize somente fontes públicas e legítimas.
+
+          Não execute scripts encontrados na internet.
+
+          Não execute arquivos desconhecidos.
+
+          Não contorne autenticação.
+
+          Não contorne DRM.
+
+          Verifique HTTPS e certificados.
+
+          Analise redirecionamentos.
+
+          Não utilize URLs suspeitas.
+
+          Não declare um endereço livre de vírus sem evidências.
 
           ==========================================
           6. LIMPEZA
           ==========================================
 
-          - Remova logs temporários do FFmpeg gerados
-            nesta execução, exclusivamente no workspace.
-          - Não apague arquivos pessoais.
-          - Não apague arquivos fora do repositório.
-          - Não salve arquivos Python gerados.
-          - Remova arquivos temporários desnecessários.
-          - Preserve os arquivos originais importantes.
+          Não apague arquivos pessoais.
+
+          Não apague arquivos fora do repositório.
+
+          Não altere arquivos desnecessários.
+
+          Não salve scripts Python permanentes.
+
+          Remova somente arquivos temporários criados
+          durante esta execução.
+
+          Preserve arquivos originais importantes.
 
           ==========================================
           7. ATUALIZAÇÃO DOS ARQUIVOS
           ==========================================
 
-          Atualize MUNDO.m3u com todas as correções confirmadas.
+          Atualize MUNDO.m3u com as correções confirmadas.
 
-          Gere lista5.m3u como uma nova playlist completa,
-          baseada na versão final revisada.
+          Gere lista5.m3u como uma playlist completa,
+          baseada na versão final revisada de MUNDO.m3u.
 
-          Preserve os canais funcionais e seus metadados válidos.
+          Preserve os metadados válidos.
 
-          Não invente informações para preencher lacunas.
+          Preserve os canais funcionais.
 
-          Não apresente canais não confirmados como validados.
+          Não invente URLs.
+
+          Não declare canais não testados como funcionais.
+
+          Não remova canais apenas por falha temporária.
 
           ==========================================
-          8. RESULTADO FINAL
+          8. VALIDAÇÃO FINAL
           ==========================================
 
-          Gere lista5.m3u.
+          Verifique os dois arquivos.
 
-          Confira:
+          Confirme:
 
           - Cabeçalho #EXTM3U.
           - Todos os EXTINF possuem URL correspondente.
-          - Todos os canais possuem nomes corretos.
-          - Todos os canais possuem links testados.
-          - Logos válidos e atualizados.
-          - tvg-id reais.
-          - EPG funcional.
-          - Programação da data atual.
+          - Nomes corretos.
+          - Ausência de entradas incompletas.
+          - Ausência de duplicações indevidas.
           - URLs HTTPS.
+          - Logos válidos.
           - Ausência de SVG.
           - Ausência de i.imgur.com.
-          - Ausência de canais duplicados.
+          - tvg-id confirmados.
+          - EPGs verificados.
+          - Programação da data atual quando disponível.
 
-          Não invente informações para preencher lacunas.
+          Não apresente informações não verificadas como fatos.
 
-          Se não conseguir confirmar um canal,
-          não o apresente como validado.
+          Se não conseguir confirmar algum canal,
+          registre a limitação no relatório.
 
           Salve obrigatoriamente:
 
           MUNDO.m3u
           lista5.m3u
+          NEWSWORLD-RELATORIO.txt
 
           ==========================================
-          9. RESUMO DAS ALTERAÇÕES
+          9. RELATÓRIO
           ==========================================
 
-          Apresente um resumo contendo:
+          O arquivo NEWSWORLD-RELATORIO.txt deve conter:
 
+          - Data e horário da execução.
           - Quantidade inicial de canais.
           - Quantidade final de canais.
           - Canais adicionados.
@@ -263,31 +420,180 @@ jobs:
           - Logos corrigidos.
           - tvg-id corrigidos.
           - EPGs corrigidos.
+          - Canais funcionais.
           - Canais não confirmados.
           - Problemas encontrados.
+          - Fontes consultadas.
+          - URLs que não puderam ser verificadas.
 
-          Salve o relatório em NEWSWORLD-RELATORIO.txt.
+          Diferencie resultados confirmados de resultados
+          inconclusivos.
+
+          Não invente estatísticas.
+
+          ==========================================
+          10. CONCLUSÃO
+          ==========================================
+
+          Confira novamente os três arquivos.
+
+          Não encerre antes de salvar os resultados.
 
           Não altere arquivos desnecessários do repositório.
 
-          Trabalhe autonomamente até concluir as tarefas.
+          Trabalhe autonomamente até concluir.
+
           PROMPT_EOF
 
-      - name: Commit e push
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      # ==========================================
+      # 8. EXECUTAR OPENCODE
+      # ==========================================
 
-          git add -A
+      - name: Executar OpenCode
+        shell: bash
+        env:
+          CI: "true"
+        run: |
+          set -euo pipefail
+
+          export PATH="$HOME/.opencode/bin:$PATH"
+
+          echo "Iniciando execução autônoma..."
+
+          timeout 330m opencode run \
+            --standalone \
+            --auto \
+            "$(cat prompt.txt)"
+
+      # ==========================================
+      # 9. VALIDAR RESULTADOS
+      # ==========================================
+
+      - name: Validar playlists e relatório
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 <<'PY'
+          from pathlib import Path
+
+          arquivos = [
+              "MUNDO.m3u",
+              "lista5.m3u",
+              "NEWSWORLD-RELATORIO.txt"
+          ]
+
+          for nome in arquivos:
+              p = Path(nome)
+
+              if not p.exists():
+                  raise SystemExit(f"ERRO: {nome} não foi criado.")
+
+              if p.stat().st_size == 0:
+                  raise SystemExit(f"ERRO: {nome} está vazio.")
+
+              print(f"OK: {nome} ({p.stat().st_size} bytes)")
+
+          def validar_playlist(nome):
+              linhas = Path(nome).read_text(
+                  encoding="utf-8-sig",
+                  errors="replace"
+              ).splitlines()
+
+              if not linhas or linhas[0].strip() != "#EXTM3U":
+                  raise SystemExit(f"ERRO: cabeçalho inválido em {nome}")
+
+              pendente = False
+              canais = 0
+
+              for numero, linha in enumerate(linhas[1:], 2):
+                  linha = linha.strip()
+
+                  if not linha:
+                      continue
+
+                  if linha.startswith("#EXTINF:"):
+                      if pendente:
+                          raise SystemExit(
+                              f"ERRO: EXTINF sem URL na linha {numero-1} de {nome}"
+                          )
+                      pendente = True
+
+                  elif not linha.startswith("#"):
+                      if not pendente:
+                          raise SystemExit(
+                              f"ERRO: URL sem EXTINF na linha {numero} de {nome}"
+                          )
+
+                      pendente = False
+                      canais += 1
+
+              if pendente:
+                  raise SystemExit(f"ERRO: último EXTINF sem URL em {nome}")
+
+              if canais == 0:
+                  raise SystemExit(f"ERRO: nenhuma transmissão em {nome}")
+
+              print(f"VALIDADO: {nome}: {canais} canais")
+
+          validar_playlist("MUNDO.m3u")
+          validar_playlist("lista5.m3u")
+
+          PY
+
+      # ==========================================
+      # 10. COMMIT E PUSH
+      # ==========================================
+
+      - name: Commit e push
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git config user.name "github-actions[bot]"
+          git config user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -- \
+            MUNDO.m3u \
+            lista5.m3u \
+            NEWSWORLD-RELATORIO.txt
 
           if git diff --cached --quiet; then
             echo "Nenhuma alteração encontrada."
-          else
-            git commit -m "Atualização automática via OPEN.py"
-            git push origin HEAD:${GITHUB_REF_NAME}
+            exit 0
           fi
 
+          git commit -m "Atualização automática da playlist MUNDO"
 
+          git pull --rebase origin "$GITHUB_REF_NAME"
 
+          git push origin "HEAD:$GITHUB_REF_NAME"
 
+          echo "Commit e push concluídos."
 
+      # ==========================================
+      # 11. RESUMO
+      # ==========================================
+
+      - name: Resumo da execução
+        if: always()
+        shell: bash
+        run: |
+          echo "================================"
+          echo "RESULTADO DA EXECUÇÃO"
+          echo "================================"
+
+          for arquivo in \
+            MUNDO.m3u \
+            lista5.m3u \
+            NEWSWORLD-RELATORIO.txt
+          do
+            if [ -f "$arquivo" ]; then
+              echo "OK: $arquivo"
+            else
+              echo "AUSENTE: $arquivo"
+            fi
+          done
+
+          echo "================================"
