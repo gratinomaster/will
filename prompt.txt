@@ -1,23 +1,197 @@
-exclua todos arquivos do meu computador que sejam logs do ffmpeg
-depois acesse MUNDO.m3u
-veja quais canais estão offline e veja se consegue novos links online
-coloque os canais na ordem do line-up do tdt
-adcione 2 canais do mesmo estilo dos que já estão na lista, canal de mais relevancia, tv aberta caso for necessario
-adcione tvg-logo em canais que estejam sem ou invalidos
-exclua os canais offline, teste com ffmpeg
-remova #extinf que não tenham links dos canais
-teste os links para não me deixar usar links com virus
-corrija caso o epg não funcione nos canais corretamente
-substitua logos quebrados, inválidos, desatualizados ou inacessíveis
-veja se todos os canais estão com tvg-id funcionando com o epg que está na lista
-tvg-id reais e não inventados e coloque o .xml ou .xml.gz e teste para ver se ele tem a programação de hoje
-não salve o .py que for gerado
-o link do epg deve começar com https
-abra um navegador e teste o link dos epgs, eles tem que funcionar em qualquer lugar não só aqui
-não use tvg-ids inventados, apenas reais
-se o arquivo .m3u não tiver nenhum epg de programação, coloque o que seja apropriado e tenha a programação do dia de hoje, caso haja mais de um divida com virgulas
-use leitor de imagens para ver se o tvg logo está correto
-não quero .svg
-o logo das emissoras tem que ser atual
-veja se não tem nenhum canal com nome errado, tipo telefe e o link transmite a america por exemplo, caso encontre corrija, assista ao primeiro frame para ver se é o canal certo, veja se cada canal está exibindo o logo dele para ver se está correto o nome do canal, mas antes pesquise se os links já tem algum titulo em algum site na internet, de forma a saber o titulo de cada canal, sabe?
-não gosto de i.imgur.com
+Sua missão é atualizar completamente MUNDO.m3u
+e gerar lista5.m3u.
+
+NÃO SE LIMITE A DAR SUGESTÕES.
+EXECUTE AS TAREFAS E EDITE OS ARQUIVOS.
+
+Trabalhe autonomamente até concluir as tarefas.
+
+Utilize as ferramentas disponíveis no ambiente,
+incluindo FFmpeg, FFprobe, terminal e ferramentas
+de pesquisa que estejam disponíveis.
+
+Não solicite confirmação ao usuário.
+
+==========================================
+1. ANÁLISE DA PLAYLIST
+==========================================
+
+- Leia MUNDO.m3u integralmente.
+- Identifique todos os canais.
+- Identifique links offline.
+- Procure links públicos e legítimos para substituição.
+- Pesquise informações sobre os links e canais.
+- Compare os títulos encontrados na internet.
+- Identifique canais com nomes incorretos.
+- Organize conforme a ordem do line-up da TDT.
+- Preserve os canais que estiverem funcionando.
+- Adicione dois canais relevantes do mesmo estilo da lista.
+- Priorize emissoras de TV aberta.
+- Remova canais comprovadamente offline.
+- Remova EXTINF sem URL correspondente.
+
+Não invente canais ou URLs.
+
+==========================================
+2. TESTES DE STREAM
+==========================================
+
+Utilize:
+- ffmpeg
+- ffprobe
+
+Para cada canal:
+
+- Verifique a acessibilidade.
+- Verifique se existe fluxo de vídeo ou áudio.
+- Verifique se o stream está realmente funcionando.
+- Examine o primeiro frame quando possível.
+- Compare a imagem com a emissora esperada.
+- Compare o nome com informações públicas.
+- Identifique transmissões que pertencem a outra emissora.
+
+Não execute conteúdo baixado.
+Não contorne autenticação ou controles de acesso.
+
+Não confunda falha temporária de rede com canal offline.
+
+Faça novas tentativas antes de remover um canal.
+Utilize timeouts para evitar travamentos.
+
+==========================================
+3. LOGOTIPOS
+==========================================
+
+Verifique todos os tvg-logo.
+
+- Identifique logos ausentes.
+- Identifique imagens inválidas.
+- Identifique imagens inacessíveis.
+- Identifique logos antigos.
+- Procure logos atuais em fontes oficiais.
+- Substitua os logos incorretos.
+- Não utilize SVG.
+- Não utilize i.imgur.com.
+- Prefira PNG, JPG e WEBP.
+- Verifique visualmente as imagens com ferramentas
+  de inspeção disponíveis.
+
+Não associe logos de outras emissoras.
+
+==========================================
+4. EPG
+==========================================
+
+Examine todos os tvg-id.
+
+- Não invente tvg-id.
+- Pesquise identificadores reais.
+- Confirme a correspondência com cada emissora.
+- Verifique se o EPG está acessível.
+- Aceite XML e XML.GZ.
+- Utilize somente URLs HTTPS.
+- Verifique a programação da data atual.
+- Confira se existem programas associados ao canal.
+- Corrija associações incorretas.
+- Configure fontes EPG quando não existirem.
+- Utilize vírgulas para múltiplas fontes.
+
+Não considere um EPG válido somente porque
+o endereço responde HTTP 200.
+
+Verifique o conteúdo XML e os horários.
+
+==========================================
+5. SEGURANÇA
+==========================================
+
+- Utilize somente fontes públicas e legítimas.
+- Não execute arquivos remotos.
+- Não execute scripts encontrados nos streams.
+- Não abra executáveis desconhecidos.
+- Não utilize links com redirecionamentos suspeitos.
+- Verifique HTTPS e certificados.
+- Analise os endereços e respostas HTTP.
+- Não declare um link livre de vírus sem evidências.
+- Não coloque URLs suspeitas na playlist final.
+
+==========================================
+6. LIMPEZA
+==========================================
+
+- Remova logs temporários do FFmpeg gerados
+  nesta execução, exclusivamente no workspace.
+- Não apague arquivos pessoais.
+- Não apague arquivos fora do repositório.
+- Não salve arquivos Python gerados.
+- Remova arquivos temporários desnecessários.
+- Preserve os arquivos originais importantes.
+
+==========================================
+7. ATUALIZAÇÃO DOS ARQUIVOS
+==========================================
+
+Atualize MUNDO.m3u com todas as correções confirmadas.
+
+Gere lista5.m3u como uma nova playlist completa,
+baseada na versão final revisada.
+
+Preserve os canais funcionais e seus metadados válidos.
+
+Não invente informações para preencher lacunas.
+
+Não apresente canais não confirmados como validados.
+
+==========================================
+8. RESULTADO FINAL
+==========================================
+
+Gere lista5.m3u.
+
+Confira:
+
+- Cabeçalho #EXTM3U.
+- Todos os EXTINF possuem URL correspondente.
+- Todos os canais possuem nomes corretos.
+- Todos os canais possuem links testados.
+- Logos válidos e atualizados.
+- tvg-id reais.
+- EPG funcional.
+- Programação da data atual.
+- URLs HTTPS.
+- Ausência de SVG.
+- Ausência de i.imgur.com.
+- Ausência de canais duplicados.
+
+Não invente informações para preencher lacunas.
+
+Se não conseguir confirmar um canal,
+não o apresente como validado.
+
+Salve obrigatoriamente:
+
+MUNDO.m3u
+lista5.m3u
+
+==========================================
+9. RESUMO DAS ALTERAÇÕES
+==========================================
+
+Apresente um resumo contendo:
+
+- Quantidade inicial de canais.
+- Quantidade final de canais.
+- Canais adicionados.
+- Canais removidos.
+- Links substituídos.
+- Logos corrigidos.
+- tvg-id corrigidos.
+- EPGs corrigidos.
+- Canais não confirmados.
+- Problemas encontrados.
+
+Salve o relatório em NEWSWORLD-RELATORIO.txt.
+
+Não altere arquivos desnecessários do repositório.
+
+Trabalhe autonomamente até concluir as tarefas.
