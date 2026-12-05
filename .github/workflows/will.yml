@@ -31,30 +31,51 @@ jobs:
       OPENCODE_MODEL: opencode/deepseek-v4.1-flash-free
 
     steps:
+      # Checkout
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Preparar ferramentas
-        uses: ./.github/actions/setup-tools
-        with:
-          opencode: 'true'
-          crawl: 'false'
+      # Instalar ferramentas diretamente
+      - name: Instalar ferramentas
+        shell: bash
+        run: |
+          set -euo pipefail
 
+          sudo apt-get update
+
+          sudo apt-get install -y \
+            python3 \
+            python3-pip \
+            python3-venv \
+            ffmpeg \
+            curl \
+            jq \
+            git
+
+          python3 --version
+          ffmpeg -version | head -n 1
+
+          # Instalar OpenCode
+          curl -fsSL https://opencode.ai/install | bash
+
+          echo "$HOME/.opencode/bin" >> "$GITHUB_PATH"
+
+          export PATH="$HOME/.opencode/bin:$PATH"
+
+          command -v opencode
+          opencode --version
+
+      # Preparar prompt
       - name: Create prompt
         shell: bash
         run: |
           cat > "$RUNNER_TEMP/jctv-prompt.txt" <<'PROMPT_EOF'
           Atualize exclusivamente as seguintes playlists:
 
-
-
-
           Atualize MUNDO.m3u seguindo os mesmos critérios de qualidade.
-
-          
 
           - Veja quais canais estão offline e procure novos links online.
           - Organize os canais conforme o line-up do TDT, quando aplicável.
@@ -84,14 +105,13 @@ jobs:
           echo "Prompt criado:"
           cat "$RUNNER_TEMP/jctv-prompt.txt"
 
+      # Identificar playlists
       - name: Configure playlists
         id: config
         shell: bash
         run: |
           set -euo pipefail
 
-          # Extrair automaticamente os arquivos .m3u/.m3u8
-          # mencionados no prompt.
           playlist_files=$(
             grep -oE '[A-Za-z0-9_.-]+\.m3u8?' "$RUNNER_TEMP/jctv-prompt.txt" \
               | awk '!seen[$0]++'
@@ -102,12 +122,11 @@ jobs:
             exit 1
           fi
 
-          # Validar nomes e existência dos arquivos.
           while IFS= read -r file; do
             [ -n "$file" ] || continue
 
             if [[ ! "$file" =~ ^[A-Za-z0-9_.-]+\.m3u8?$ ]]; then
-              echo "ERRO: nome de playlist inválido: $file"
+              echo "ERRO: nome inválido: $file"
               exit 1
             fi
 
@@ -123,7 +142,6 @@ jobs:
             echo "PLAYLIST_EOF"
           } >> "$GITHUB_OUTPUT"
 
-          # Disponibilizar os alvos para os scripts seguintes.
           {
             echo "CI_TARGETS<<TARGETS_EOF"
             printf '%s\n' "$playlist_files"
@@ -133,15 +151,22 @@ jobs:
           echo "Playlists identificadas:"
           printf '%s\n' "$playlist_files"
 
+      # Registrar escopo
       - name: Registrar escopo e arquivos protegidos
-        run: python3 .github/scripts/ci_guard.py snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
 
+          python3 .github/scripts/ci_guard.py snapshot
+
+      # Executar OpenCode
       - name: Run OpenCode
         shell: bash
         run: |
           set -euo pipefail
 
           export PATH="$HOME/.opencode/bin:$PATH"
+
           command -v opencode
 
           echo "Executando OpenCode com $OPENCODE_MODEL..."
@@ -149,6 +174,7 @@ jobs:
           output_log="$RUNNER_TEMP/newsworld-opencode.log"
 
           set +e
+
           timeout --signal=TERM --kill-after=60s 75m \
             python3 .github/scripts/run_opencode.py \
               --model "$OPENCODE_MODEL" \
@@ -156,6 +182,7 @@ jobs:
               > "$output_log" 2>&1
 
           status=$?
+
           set -e
 
           echo "Últimas linhas da saída:"
@@ -171,22 +198,33 @@ jobs:
             exit 1
           fi
 
+      # Validar resultados
       - name: Validar saídas, escopo, YT e EPG
-        run: python3 .github/scripts/ci_guard.py validate
+        shell: bash
+        run: |
+          set -euo pipefail
 
+          python3 .github/scripts/ci_guard.py validate
+
+      # Publicar alterações
       - name: Publicar somente saídas validadas
+        if: success()
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 .github/scripts/publish_outputs.py
+        shell: bash
+        run: |
+          set -euo pipefail
 
+          python3 .github/scripts/publish_outputs.py
+
+      # Salvar diagnóstico
       - name: Salvar diagnóstico e saídas do teste
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: jctv-${{ github.workflow_sha }}-${{ github.run_id }}
+          name: jctv-${{ github.run_id }}
           path: |
             ${{ runner.temp }}/jctv-diagnostics/
-            UMA.m3u
-            NEWSWORLDNOVOS.m3u
+            MUNDO.m3u
           if-no-files-found: warn
           retention-days: 7
