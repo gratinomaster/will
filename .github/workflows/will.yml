@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: Executar sem publicar alterações de conteúdo
+        description: Executar sem publicar alterações
         type: boolean
         required: false
         default: false
@@ -29,16 +29,15 @@ jobs:
       CI: 'true'
       CI_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
       OPENCODE_MODEL: opencode/deepseek-v4.1-flash-free
+      TARGET_PLAYLIST: MUNDO.m3u
 
     steps:
-      # Checkout
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
           persist-credentials: false
 
-      # Instalar ferramentas diretamente
       - name: Instalar ferramentas
         shell: bash
         run: |
@@ -47,45 +46,66 @@ jobs:
           sudo apt-get update
 
           sudo apt-get install -y \
-            python3 \
-            python3-pip \
-            python3-venv \
             ffmpeg \
             curl \
             jq \
-            git
+            git \
+            python3
 
-          python3 --version
-          ffmpeg -version | head -n 1
-
-          # Instalar OpenCode
           curl -fsSL https://opencode.ai/install | bash
 
           echo "$HOME/.opencode/bin" >> "$GITHUB_PATH"
 
           export PATH="$HOME/.opencode/bin:$PATH"
 
-          command -v opencode
           opencode --version
+          ffmpeg -version | head -n 1
 
-      # Preparar prompt
-      - name: Create prompt
+      - name: Verificar playlist e criar backup
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          FILE="$TARGET_PLAYLIST"
+
+          if [ ! -f "$FILE" ]; then
+            echo "ERRO: $FILE não encontrado."
+            exit 1
+          fi
+
+          if ! grep -q '^#EXTM3U' "$FILE"; then
+            echo "ERRO: playlist M3U inválida."
+            exit 1
+          fi
+
+          mkdir -p "$RUNNER_TEMP/jctv-diagnostics"
+
+          cp "$FILE" "$RUNNER_TEMP/jctv-diagnostics/MUNDO-original.m3u"
+
+          sha256sum "$FILE"
+
+          echo "Playlist encontrada e backup realizado."
+
+      - name: Criar prompt
         shell: bash
         run: |
           cat > "$RUNNER_TEMP/jctv-prompt.txt" <<'PROMPT_EOF'
-          Atualize exclusivamente as seguintes playlists:
+          Atualize exclusivamente MUNDO.m3u.
 
-          Atualize MUNDO.m3u seguindo os mesmos critérios de qualidade.
+          Objetivo: melhorar a qualidade, disponibilidade e organização da playlist.
 
-          - Veja quais canais estão offline e procure novos links online.
+          Regras obrigatórias:
+
+          - Analise todos os canais existentes.
+          - Identifique canais offline e procure fontes alternativas legítimas e públicas.
           - Organize os canais conforme o line-up do TDT, quando aplicável.
           - Adicione 2 canais relevantes do mesmo estilo dos existentes, priorizando TV aberta.
           - Adicione tvg-logo aos canais sem logo ou com logos inválidos.
           - Remova canais comprovadamente offline após testes com FFmpeg.
-          - Remova #EXTINF sem links correspondentes.
+          - Remova entradas EXTINF sem links correspondentes.
           - Verifique se os links são seguros e acessíveis.
           - Corrija o EPG quando necessário.
-          - Substitua logos quebrados, inválidos, desatualizados ou inacessíveis.
+          - Substitua logos quebrados, inválidos ou inacessíveis.
           - Utilize somente tvg-id reais e compatíveis com o EPG.
           - Não invente identificadores, links ou informações.
           - Verifique se o EPG possui programação de hoje.
@@ -93,138 +113,207 @@ jobs:
           - Quando houver várias fontes EPG, separe-as com vírgulas.
           - Não utilize imagens SVG.
           - Não utilize i.imgur.com.
-          - Verifique se os nomes dos canais correspondem às emissoras.
+          - Verifique se os nomes correspondem às emissoras.
           - Pesquise títulos e identificações dos links na internet.
           - Preserve os canais que estejam funcionando corretamente.
-          - Não salve arquivos .py gerados durante a execução.
-          - Não modifique nenhuma playlist além das mencionadas acima.
-          - Ao terminar, valide as playlists.
-
+          - Não modifique outras playlists.
+          - Não crie arquivos Python.
+          - Não modifique arquivos de configuração ou workflows.
+          - Salve somente as alterações em MUNDO.m3u.
+          - Valide a playlist antes de terminar.
           PROMPT_EOF
 
-          echo "Prompt criado:"
-          cat "$RUNNER_TEMP/jctv-prompt.txt"
-
-      # Identificar playlists
-      - name: Configure playlists
-        id: config
+      - name: Registrar estado inicial
+        id: snapshot
         shell: bash
         run: |
           set -euo pipefail
 
-          playlist_files=$(
-            grep -oE '[A-Za-z0-9_.-]+\.m3u8?' "$RUNNER_TEMP/jctv-prompt.txt" \
-              | awk '!seen[$0]++'
-          )
+          git status --porcelain > "$RUNNER_TEMP/git-before.txt"
 
-          if [ -z "$playlist_files" ]; then
-            echo "ERRO: nenhuma playlist encontrada no prompt."
-            exit 1
-          fi
+          sha256sum MUNDO.m3u | awk '{print $1}' \
+            > "$RUNNER_TEMP/mundo-before.sha256"
 
-          while IFS= read -r file; do
-            [ -n "$file" ] || continue
-
-            if [[ ! "$file" =~ ^[A-Za-z0-9_.-]+\.m3u8?$ ]]; then
-              echo "ERRO: nome inválido: $file"
-              exit 1
-            fi
-
-            if [ ! -f "$file" ]; then
-              echo "ERRO: arquivo não encontrado: $file"
-              exit 1
-            fi
-          done <<< "$playlist_files"
-
-          {
-            echo "files<<PLAYLIST_EOF"
-            printf '%s\n' "$playlist_files"
-            echo "PLAYLIST_EOF"
-          } >> "$GITHUB_OUTPUT"
-
-          {
-            echo "CI_TARGETS<<TARGETS_EOF"
-            printf '%s\n' "$playlist_files"
-            echo "TARGETS_EOF"
-          } >> "$GITHUB_ENV"
-
-          echo "Playlists identificadas:"
-          printf '%s\n' "$playlist_files"
-
-      # Registrar escopo
-      - name: Registrar escopo e arquivos protegidos
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          python3 .github/scripts/ci_guard.py snapshot
-
-      # Executar OpenCode
-      - name: Run OpenCode
+      - name: Executar OpenCode
         shell: bash
         run: |
           set -euo pipefail
 
           export PATH="$HOME/.opencode/bin:$PATH"
 
-          command -v opencode
-
-          echo "Executando OpenCode com $OPENCODE_MODEL..."
-
-          output_log="$RUNNER_TEMP/newsworld-opencode.log"
+          LOG="$RUNNER_TEMP/opencode.log"
 
           set +e
 
           timeout --signal=TERM --kill-after=60s 75m \
-            python3 .github/scripts/run_opencode.py \
+            opencode run \
               --model "$OPENCODE_MODEL" \
               "$(cat "$RUNNER_TEMP/jctv-prompt.txt")" \
-              > "$output_log" 2>&1
+              > "$LOG" 2>&1
 
-          status=$?
+          STATUS=$?
 
           set -e
 
-          echo "Últimas linhas da saída:"
-          tail -n 200 "$output_log" || true
+          tail -n 200 "$LOG" || true
 
-          if [ "$status" -ne 0 ]; then
-            echo "ERRO: OpenCode terminou com status $status"
-            exit "$status"
+          if [ "$STATUS" -ne 0 ]; then
+            echo "ERRO: OpenCode terminou com código $STATUS."
+            exit "$STATUS"
           fi
 
-          if [ ! -s "$output_log" ]; then
-            echo "ERRO: OpenCode terminou sem saída."
+          if [ ! -s "$LOG" ]; then
+            echo "ERRO: OpenCode não produziu saída."
             exit 1
           fi
 
-      # Validar resultados
-      - name: Validar saídas, escopo, YT e EPG
+      - name: Validar playlist e proteger arquivos
         shell: bash
         run: |
           set -euo pipefail
 
-          python3 .github/scripts/ci_guard.py validate
+          FILE="MUNDO.m3u"
 
-      # Publicar alterações
-      - name: Publicar somente saídas validadas
-        if: success()
+          if [ ! -f "$FILE" ]; then
+            echo "ERRO: playlist não encontrada."
+            exit 1
+          fi
+
+          if ! grep -q '^#EXTM3U' "$FILE"; then
+            echo "ERRO: cabeçalho M3U inválido."
+            exit 1
+          fi
+
+          if [ ! -s "$FILE" ]; then
+            echo "ERRO: playlist vazia."
+            exit 1
+          fi
+
+          # Verificar estrutura EXTINF e respectivos links.
+          awk '
+            /^#EXTINF:/ {
+              if (pending) {
+                print "ERRO: EXTINF sem link correspondente."
+                exit 1
+              }
+              pending=1
+              next
+            }
+
+            /^#/ { next }
+
+            /^[[:space:]]*$/ { next }
+
+            {
+              if (pending) {
+                pending=0
+                next
+              }
+            }
+
+            END {
+              if (pending) {
+                print "ERRO: último EXTINF sem link."
+                exit 1
+              }
+            }
+          ' "$FILE"
+
+          # Rejeitar alterações fora da playlist autorizada.
+          git status --porcelain | while IFS= read -r line; do
+            path="${line:3}"
+
+            case "$path" in
+              MUNDO.m3u)
+                ;;
+              *)
+                echo "ERRO: arquivo fora do escopo modificado: $path"
+                exit 1
+                ;;
+            esac
+          done
+
+          echo "Playlist validada."
+
+      - name: Testar links com FFmpeg
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p "$RUNNER_TEMP/jctv-diagnostics"
+
+          awk '
+            /^#EXTINF:/ {
+              name=$0
+              next
+            }
+
+            /^https?:\/\// {
+              print name "\t" $0
+            }
+          ' MUNDO.m3u > "$RUNNER_TEMP/jctv-diagnostics/links.tsv"
+
+          total=0
+          failed=0
+
+          while IFS=$'\t' read -r name url; do
+            [ -n "$url" ] || continue
+
+            total=$((total + 1))
+
+            echo "Verificando: $name"
+
+            if ! timeout 20s ffmpeg \
+              -nostdin \
+              -v error \
+              -rw_timeout 10000000 \
+              -i "$url" \
+              -t 3 \
+              -f null - \
+              >/dev/null 2>&1; then
+
+              failed=$((failed + 1))
+              echo "AVISO: falha no teste: $name"
+            fi
+
+          done < "$RUNNER_TEMP/jctv-diagnostics/links.tsv"
+
+          echo "Links testados: $total"
+          echo "Falhas: $failed"
+
+          echo "$total" > "$RUNNER_TEMP/jctv-diagnostics/total.txt"
+          echo "$failed" > "$RUNNER_TEMP/jctv-diagnostics/falhas.txt"
+
+      - name: Publicar alterações
+        if: success() && env.CI_DRY_RUN != 'true'
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        shell: bash
         run: |
           set -euo pipefail
 
-          python3 .github/scripts/publish_outputs.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-      # Salvar diagnóstico
-      - name: Salvar diagnóstico e saídas do teste
+          git add -- MUNDO.m3u
+
+          if git diff --cached --quiet; then
+            echo "Nenhuma alteração para publicar."
+            exit 0
+          fi
+
+          git commit -m "Atualizar playlist MUNDO.m3u"
+
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" \
+            push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: Salvar diagnóstico
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: jctv-${{ github.run_id }}
+          name: jctv-diagnostics-${{ github.run_id }}
           path: |
             ${{ runner.temp }}/jctv-diagnostics/
-            MUNDO.m3u
+            ${{ runner.temp }}/opencode.log
           if-no-files-found: warn
           retention-days: 7
