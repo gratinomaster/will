@@ -1,27 +1,31 @@
-#EXTM3U url-tvg="https://i.mjh.nz/PlutoTV/br.xml.gz,https://vinnyoliveira.github.io/epg-br/epg.xml.gz"
-#EXTINF:-1 tvg-id="TVBrasil.br" tvg-name="TV Brasil" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/TvBrasil2023.png/960px-TvBrasil2023.png" group-title="TV ABERTA",TV Brasil
+#EXTM3U url-tvg="https://vinnyoliveira.github.io/epg-br/epg.xml.gz,https://i.mjh.nz/PlutoTV/br.xml.gz"
+#EXTINF:-1 tvg-id="TVBrasil.br" tvg-name="TV Brasil" tvg-logo="https://vinnyoliveira.github.io/epg-br-logos/logos/TVBrasil.br.webp" group-title="TV ABERTA",TV Brasil
 https://tvbrasil-stream.ebc.com.br/index.m3u8
 #EXTINF:-1 tvg-id="TVCultura.br" tvg-name="TV Cultura" tvg-logo="https://vinnyoliveira.github.io/epg-br-logos/logos/TVCultura.br.webp" group-title="TV ABERTA",TV Cultura
 https://player-tvcultura.stream.uol.com.br/live/tvcultura.m3u8
-#EXTINF:-1 tvg-id="SBTNacional.br" tvg-name="SBT" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/d/d0/SBT-Logotipo-2021.png" group-title="TV ABERTA",SBT
-https://cdn.live.br1.jmvstream.com/w/LVW-10801/LVW10801_Xvg4R0u57n/chunklist.m3u8
+#EXTINF:-1 tvg-id="SBTNacional.br" tvg-name="SBT" tvg-logo="https://vinnyoliveira.github.io/epg-br-logos/logos/SBTNacional.br.webp" group-title="TV ABERTA",SBT
+https://sbt.cdnsimba.com.br/bpk-tv/SBTrj/default/index.m3u8
+#EXTINF:-1 tvg-id="Record.br" tvg-name="Record" tvg-logo="https://vinnyoliveira.github.io/epg-br-logos/logos/Record.br.webp" group-title="TV ABERTA",Record
+https://cdn.jmvstream.com/w/LVW-10842/LVW10842_513N26MDBL/playlist.m3u8
 #EXTINF:-1 tvg-id="RedeTV.br" tvg-name="RedeTV!" tvg-logo="https://vinnyoliveira.github.io/epg-br-logos/logos/RedeTV.br.webp" group-title="TV ABERTA",RedeTV!
 https://cdn.vialuxinternet.com.br/rede_tv/index.m3u8
-#EXTINF:-1 tvg-id="TVAparecida.br" tvg-name="TV Aparecida" tvg-logo="https://upload.wikimedia.org/wikipedia/pt/1/1e/Logotipo_da_TV_Aparecida.png" group-title="TV ABERTA",TV Aparecida
+#EXTINF:-1 tvg-id="TVAparecida.br" tvg-name="TV Aparecida" tvg-logo="https://vinnyoliveira.github.io/epg-br-logos/logos/TVAparecida.br.webp" group-title="TV ABERTA",TV Aparecida
 https://cdn.jmvstream.com/w/LVW-9716/LVW9716_HbtQtezcaw/playlist.m3u8
-#EXTINF:-1 tvg-id="6102e04e9ab1db0007a980a1" tvg-name="Record News" tvg-logo="https://images.pluto.tv/channels/6102e04e9ab1db0007a980a1/colorLogoPNG.png" group-title="TV ABERTA",Record News
-https://jmp2.uk/plu-6102e04e9ab1db0007a980a1.m3u8
-#EXTINF:-1 tvg-id="6317ba014d4d040007227f72" tvg-name="Jovem Pan News" tvg-logo="https://images.pluto.tv/channels/6317ba014d4d040007227f72/colorLogoPNG.png" group-title="TV ABERTA",Jovem Pan News
-https://jmp2.uk/plu-6317ba014d4d040007227f72.m3u8
 #EXTINF:-1 tvg-id="CanalGov.br" tvg-name="Canal Gov" tvg-logo="https://vinnyoliveira.github.io/epg-br-logos/logos/CanalGov.br.webp" group-title="TV ABERTA",Canal Gov
 https://canalgov-stream.ebc.com.br/index.m3u8
 #EXTINF:-1 tvg-id="TVCamara.br" tvg-name="TV Câmara" tvg-logo="https://vinnyoliveira.github.io/epg-br-logos/logos/TVCamara.br.webp" group-title="TV ABERTA",TV Câmara
 https://stream3.camara.gov.br/tv1/manifest.m3u8
+#EXTINF:-1 tvg-id="JovemPanNews.br" tvg-name="Jovem Pan News" tvg-logo="https://vinnyoliveira.github.io/epg-br-logos/logos/JovemPanNews.br.webp" group-title="TV ABERTA",Jovem Pan News
+https://jmp2.uk/plu-6317ba014d4d040007227f72.m3u8
+#EXTINF:-1 tvg-id="SBTNews.br" tvg-name="SBT News" tvg-logo="https://vinnyoliveira.github.io/epg-br-logos/logos/SBTNews.br.webp" group-title="TV ABERTA",SBT News
+https://dai.google.com/linear/hls/event/1XSOdtQ0SH2G8OEmEfGgjQ/master.m3u8
+#EXTINF:-1 tvg-id="PlutoTvRecordNews.br" tvg-name="Pluto TV Record News" tvg-logo="https://vinnyoliveira.github.io/epg-br-logos/logos/PlutoTvRecordNews.br.webp" group-title="TV ABERTA",Pluto TV Record News
+https://jmp2.uk/plu-6102e04e9ab1db0007a980a1.m3u8
 #EXTINF:-1 tvg-id="Futura.br" tvg-name="Canal Futura" tvg-logo="https://vinnyoliveira.github.io/epg-br-logos/logos/Futura.br.webp" group-title="DOCUMENTÁRIOS",Canal Futura
 https://origin-08.bariguitelecom.com.br/FUTURA/index.m3u8
-#EXTINF:-1 tvg-id="6298bd10d88ef000073f16b7" tvg-name="Smithsonian Channel" tvg-logo="https://images.pluto.tv/channels/6298bd10d88ef000073f16b7/colorLogoPNG.png" group-title="DOCUMENTÁRIOS",Smithsonian Channel
+#EXTINF:-1 tvg-id="SmithsonianChannelPlutoTv.br" tvg-name="Smithsonian Channel" tvg-logo="https://vinnyoliveira.github.io/epg-br-logos/logos/SmithsonianChannelPlutoTv.br.webp" group-title="DOCUMENTÁRIOS",Smithsonian Channel
 https://jmp2.uk/plu-6298bd10d88ef000073f16b7.m3u8
-#EXTINF:-1 tvg-id="5f1213ba0ecebc00070e170f" tvg-name="Pluto TV Natureza" tvg-logo="https://images.pluto.tv/channels/5f1213ba0ecebc00070e170f/colorLogoPNG.png" group-title="DOCUMENTÁRIOS",Pluto TV Natureza
+#EXTINF:-1 tvg-id="PlutoNatureza.br" tvg-name="Pluto TV Natureza" tvg-logo="https://vinnyoliveira.github.io/epg-br-logos/logos/PlutoNatureza.br.webp" group-title="DOCUMENTÁRIOS",Pluto TV Natureza
 https://jmp2.uk/plu-5f1213ba0ecebc00070e170f.m3u8
-#EXTINF:-1 tvg-id="5f1ef1a8cec6be00072a7ac9" tvg-name="Pluto TV História" tvg-logo="https://images.pluto.tv/channels/5f1ef1a8cec6be00072a7ac9/colorLogoPNG.png" group-title="DOCUMENTÁRIOS",Pluto TV História
+#EXTINF:-1 tvg-id="PlutoHistoria.br" tvg-name="Pluto TV História" tvg-logo="https://vinnyoliveira.github.io/epg-br-logos/logos/PlutoHistoria.br.webp" group-title="DOCUMENTÁRIOS",Pluto TV História
 https://jmp2.uk/plu-5f1ef1a8cec6be00072a7ac9.m3u8
