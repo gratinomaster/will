@@ -1,20 +1,19 @@
-#EXTM3U
-#EXTINF:-1,Rai 1 HD
-http://star-tv.ddns.me:25461/live/Colitti/QnCkxFf9DM/2.ts
-#EXTINF:-1,Rai 2 HD
-http://star-tv.ddns.me:25461/live/Colitti/QnCkxFf9DM/4.ts
-#EXTINF:-1,Rai 3 HD
-http://star-tv.ddns.me:25461/live/Colitti/QnCkxFf9DM/6.ts
-#EXTINF:-1,Rete 4 HD
-http://star-tv.ddns.me:25461/live/Colitti/QnCkxFf9DM/8.ts
-#EXTINF:-1,Canale 5 HD
-http://star-tv.ddns.me:25461/live/Colitti/QnCkxFf9DM/8717.ts
-#EXTINF:-1,Canale 5  +1 HD
-http://star-tv.ddns.me:25461/live/Colitti/QnCkxFf9DM/20059.ts
-#EXTINF:-1,Italia 1 HD
-http://star-tv.ddns.me:25461/live/Colitti/QnCkxFf9DM/12.ts
-#EXTINF:-1,Grande Fratello Vip Diretta
-http://star-tv.ddns.me:25461/live/Colitti/QnCkxFf9DM/20224.ts
-#EXTINF:-1,Smithsonian Channel tvg-logo="https://vinnyoliveira.github.io/epg-br-logos/logos/SmithsonianChannelPlutoTv.br.webp" group-title="DOCUMENTÁRIOS",Smithsonian Channel
+#EXTM3U x-tvg-url="https://epgshare01.online/epgshare01/epg_ripper_IT1.xml.gz,https://i.mjh.nz/PlutoTV/br.xml.gz"
+#EXTINF:-1 tvg-id="Rai1.it" tvg-logo="https://static.epg.best/it/RaiUno.it.png" group-title="TV ABERTA",Rai 1 HD
+http://team-tv.co:81/rai1/index.m3u8
+#EXTINF:-1 tvg-id="Rai2.it" tvg-logo="https://static.epg.best/it/Rai2.it.png" group-title="TV ABERTA",Rai 2 HD
+http://team-tv.co:81/rai2/index.m3u8
+#EXTINF:-1 tvg-id="Rai3.it" tvg-logo="https://static.epg.best/it/RaiTre.it.png" group-title="TV ABERTA",Rai 3 HD
+http://team-tv.co:81/rai3/index.m3u8
+#EXTINF:-1 tvg-id="Rete.4.it" tvg-logo="https://static.epg.best/it/ReteQuattro.it.png" group-title="TV ABERTA",Rete 4 HD
+https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/rete_4/live.livx/playlist.m3u8
+#EXTINF:-1 tvg-id="Canale.5.it" tvg-logo="https://static.epg.best/it/Canale5.it.png" group-title="TV ABERTA",Canale 5 HD
+https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/canale_5/live.livx/playlist.m3u8
+#EXTINF:-1 tvg-id="Italia.1.it" tvg-logo="https://static.epg.best/it/Italia1.it.png" group-title="TV ABERTA",Italia 1 HD
+https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/italia_1/live.livx/playlist.m3u8
+#EXTINF:-1 tvg-id="LA7.HD.it" tvg-logo="https://static.epg.best/it/La7.it.png" group-title="TV ABERTA",La7 HD
+https://d3k8wzt41aflvx.cloudfront.net/LA7HD/Live.m3u8
+#EXTINF:-1 tvg-id="Nove.it" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/6/6f/Novehd.png" group-title="TV ABERTA",Nove HD
+https://streaming.aurora.enhanced.live/live/mpc/enl0eG1mLmVncmVzcy5mZDJ2eHI=/out/v1/IT_SIMULCAST/NOVE/CMAF/index.m3u8
+#EXTINF:-1 tvg-id="6298bd10d88ef000073f16b7" tvg-logo="https://vinnyoliveira.github.io/epg-br-logos/logos/SmithsonianChannelPlutoTv.br.webp" group-title="DOCUMENTÁRIOS",Smithsonian Channel
 https://jmp2.uk/plu-6298bd10d88ef000073f16b7.m3u8
-
