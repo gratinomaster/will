@@ -7,13 +7,17 @@ http://team-tv.co:81/rai2/index.m3u8
 http://team-tv.co:81/rai3/index.m3u8
 #EXTINF:-1 tvg-id="Rete.4.it" tvg-logo="https://static.epg.best/it/ReteQuattro.it.png" group-title="TV ABERTA",Rete 4 HD
 https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/rete_4/live.livx/playlist.m3u8
-#EXTINF:-1 tvg-id="Canale.5.it" tvg-logo="https://static.epg.best/it/Canale5.it.png" group-title="TV ABERTA",Canale 5 HD
+#EXTINF:-1 tvg-id="Canale.5.it" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/f/f9/Canale5.png" group-title="TV ABERTA",Canale 5 HD
 https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/canale_5/live.livx/playlist.m3u8
-#EXTINF:-1 tvg-id="Italia.1.it" tvg-logo="https://static.epg.best/it/Italia1.it.png" group-title="TV ABERTA",Italia 1 HD
+#EXTINF:-1 tvg-id="Italia.1.it" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/2/22/Italia_1_logo.jpg" group-title="TV ABERTA",Italia 1 HD
 https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/italia_1/live.livx/playlist.m3u8
 #EXTINF:-1 tvg-id="LA7.HD.it" tvg-logo="https://static.epg.best/it/La7.it.png" group-title="TV ABERTA",La7 HD
 https://d3k8wzt41aflvx.cloudfront.net/LA7HD/Live.m3u8
+#EXTINF:-1 tvg-id="TV8.HD.it" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/italy/tv8-it.png" group-title="TV ABERTA",TV8 HD
+http://team-tv.co:81/tv8/index.m3u8
 #EXTINF:-1 tvg-id="Nove.it" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/6/6f/Novehd.png" group-title="TV ABERTA",Nove HD
 https://streaming.aurora.enhanced.live/live/mpc/enl0eG1mLmVncmVzcy5mZDJ2eHI=/out/v1/IT_SIMULCAST/NOVE/CMAF/index.m3u8
+#EXTINF:-1 tvg-id="Rai4.it" tvg-logo="https://static.epg.best/it/Rai4.it.png" group-title="TV ABERTA",Rai 4 HD
+http://team-tv.co:81/rai4/index.m3u8
 #EXTINF:-1 tvg-id="6298bd10d88ef000073f16b7" tvg-logo="https://vinnyoliveira.github.io/epg-br-logos/logos/SmithsonianChannelPlutoTv.br.webp" group-title="DOCUMENTÁRIOS",Smithsonian Channel
 https://jmp2.uk/plu-6298bd10d88ef000073f16b7.m3u8
