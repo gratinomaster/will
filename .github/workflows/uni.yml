@@ -1,3 +1,4 @@
+
 name: Univervideo
 
 on:
@@ -19,90 +20,166 @@ jobs:
     timeout-minutes: 60
 
     steps:
-      # ================================
-      # 1. Baixar repositório
-      # ================================
+      # =================================
+      # 1. Checkout
+      # =================================
       - name: Checkout do repositório
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
           persist-credentials: true
 
-      # ================================
-      # 2. Instalar OpenCode V2
-      # ================================
-      - name: Instalar OpenCode V2
+      # =================================
+      # 2. Instalar dependências
+      # =================================
+      - name: Instalar dependências
         run: |
+          sudo apt-get update
+          sudo apt-get install -y curl jq python3
+
+      # =================================
+      # 3. Instalar OpenCode V2
+      # =================================
+      - name: Instalar OpenCode V2
+        shell: bash
+        run: |
+          set -euo pipefail
+
           curl -fsSL https://opencode.ai/v2/install | bash
 
           echo "$HOME/.opencode/bin" >> "$GITHUB_PATH"
 
-      # ================================
-      # 3. Verificar instalação
-      # ================================
+          echo "$HOME/.opencode/bin" >> "$GITHUB_ENV"
+
+      # =================================
+      # 4. Verificar instalação
+      # =================================
       - name: Verificar OpenCode
-        run: |
-          OPENCODE="$HOME/.opencode/bin/opencode"
-
-          if [ ! -x "$OPENCODE" ]; then
-            echo "ERRO: OpenCode não foi instalado."
-            exit 1
-          fi
-
-          "$OPENCODE" --version
-
-      # ================================
-      # 4. Consultar Univervideo
-      # ================================
-      - name: Consultar Univervideo
         shell: bash
         run: |
           set -euo pipefail
 
           OPCODE="$HOME/.opencode/bin/opencode"
 
+          if [ ! -x "$OPCODE" ]; then
+            echo "::error::OpenCode não foi instalado."
+            exit 1
+          fi
+
+          "$OPCODE" --version
+
+      # =================================
+      # 5. Criar estrutura inicial
+      # =================================
+      - name: Preparar arquivos
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [ ! -f "Univervideo.m3u" ]; then
+            printf '#EXTM3U\n' > Univervideo.m3u
+            echo "Playlist inicial criada."
+          else
+            echo "Playlist existente preservada."
+          fi
+
+      # =================================
+      # 6. Consultar Univervideo
+      # =================================
+      - name: Consultar Univervideo
+        shell: bash
+        env:
+          OPENCODE: ${{ github.workspace }}/../.opencode/bin/opencode
+        run: |
+          set -euo pipefail
+
+          OPCODE="$HOME/.opencode/bin/opencode"
+
           QUESTION=$(cat <<'PROMPT'
-          ACESSE:
+          OBJETIVO: criar e manter uma playlist M3U funcional
+          com todos os canais ao vivo disponíveis na Univervideo.
+
+          SITE:
           https://www.univervideo.com/pt/br-ao-vivo
 
-          Utilize também a API:
+          API:
           https://prodapi.univervideo.com/streamingview/api/v1/live/watch-stream/
 
-          Os endpoints finais seguem este padrão:
-
+          EXEMPLO DE ENDPOINT:
           https://prodapi.univervideo.com/streamingview/api/v1/live/watch-stream/tv-templo
 
-          OBJETIVOS:
+          INSTRUÇÕES:
 
-          1. Analise a página da Univervideo.
-          2. Identifique todos os canais disponíveis na transmissão ao vivo.
-          3. Consulte os endpoints da API para cada canal.
-          4. Extraia os links reais de reprodução M3U8.
-          5. Verifique se os links são válidos.
-          6. Identifique o nome correto de cada canal.
-          7. Gere uma playlist no formato M3U utilizando #EXTINF.
-          8. Não invente links nem inclua canais sem URL válida.
-          9. Preserve os canais que já existirem no projeto quando
-             ainda estiverem disponíveis.
-          10. Atualize os arquivos existentes ou crie os arquivos
-              necessários caso ainda não existam.
+          1. Analise o site e identifique todos os canais ao vivo.
 
-          FORMATO DA PLAYLIST:
+          2. Investigue a API e seus endpoints para descobrir
+             os identificadores de cada canal.
+
+          3. Consulte individualmente os endpoints disponíveis.
+
+          4. Extraia os endereços reais de reprodução M3U8.
+
+          5. Não invente URLs, identificadores ou canais.
+
+          6. Verifique cada endereço de reprodução.
+             Considere redirecionamentos, respostas HTTP e
+             possíveis restrições de autenticação.
+
+          7. Identifique o nome correto de cada canal.
+
+          8. Gere uma playlist M3U com o seguinte formato:
 
           #EXTM3U
           #EXTINF:-1,TV Templo
           https://servidor/exemplo.m3u8
 
-          Salve a playlist como Univervideo.m3u na raiz do repositório.
+          9. Salve obrigatoriamente em:
 
-          Se necessário, crie scripts auxiliares para automatizar
-          a consulta da API e a extração dos links.
+          Univervideo.m3u
 
-          O resultado deve ser uma playlist funcional, não apenas
-          uma lista de URLs encontradas.
+          10. Preserve os canais existentes que continuarem
+              disponíveis.
 
-          Ao terminar, informe quantos canais foram encontrados,
-          quantos links foram validados e onde salvou a playlist.
+          11. Remova canais comprovadamente indisponíveis,
+              mas não remova canais apenas porque uma
+              verificação temporária falhou.
+
+          12. Não duplique canais.
+
+          13. Se a playlist não existir, crie-a.
+
+          14. Se necessário, crie scripts Python ou Bash
+              para automatizar a consulta da API.
+
+          15. Os scripts auxiliares devem ser salvos no
+              repositório e funcionar em execuções futuras.
+
+          16. Não substitua a playlist por uma lista vazia
+              em caso de falha na API.
+
+          17. Não considere uma URL válida apenas porque
+              ela retornou HTTP 200. Verifique se a resposta
+              corresponde efetivamente a um fluxo HLS.
+
+          18. Respeite autenticação, autorização e restrições
+              de acesso do serviço.
+
+          19. Atualize os arquivos existentes sempre que
+              necessário.
+
+          RESULTADO:
+
+          - Playlist Univervideo.m3u funcional.
+          - Nomes corretos dos canais.
+          - URLs M3U8 verificadas.
+          - Nenhum canal duplicado.
+          - Scripts auxiliares reutilizáveis.
+
+          Ao finalizar, informe:
+          - Quantidade de canais encontrados.
+          - Quantidade de URLs verificadas.
+          - Quantidade de canais preservados.
+          - Arquivos criados ou modificados.
           PROMPT
           )
 
@@ -112,7 +189,9 @@ jobs:
 
           "$OPCODE" run \
             -m opencode/deepseek-v4.1-flash-free \
-            "$QUESTION"
+            "$QUESTION" || {
+              echo "::warning::DeepSeek encontrou um erro."
+            }
 
           echo "================================"
           echo "MODELO 2: Mimo V2.6 Flash Free"
@@ -120,18 +199,88 @@ jobs:
 
           "$OPCODE" run \
             -m opencode/mimo-v2.6-flash-free \
-            "$QUESTION"
+            "$QUESTION" || {
+              echo "::warning::Mimo encontrou um erro."
+            }
 
-      # ================================
-      # 5. Commit e Push
-      # ================================
+      # =================================
+      # 7. Validar playlist
+      # =================================
+      - name: Validar playlist
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          FILE="Univervideo.m3u"
+
+          if [ ! -f "$FILE" ]; then
+            echo "::error::Playlist não encontrada."
+            exit 1
+          fi
+
+          if ! head -n 1 "$FILE" | grep -q '^#EXTM3U'; then
+            echo "::error::Cabeçalho M3U inválido."
+            exit 1
+          fi
+
+          python3 - <<'PY'
+          from pathlib import Path
+
+          file = Path("Univervideo.m3u")
+          lines = [
+              line.strip()
+              for line in file.read_text(encoding="utf-8-sig").splitlines()
+              if line.strip()
+          ]
+
+          channels = 0
+          urls = 0
+          pending = False
+
+          for line in lines[1:]:
+              if line.startswith("#EXTINF:"):
+                  if pending:
+                      raise SystemExit("ERRO: EXTINF sem URL.")
+                  pending = True
+                  channels += 1
+
+              elif line.startswith("#"):
+                  continue
+
+              elif line.startswith(("http://", "https://")):
+                  if not pending:
+                      raise SystemExit("ERRO: URL sem EXTINF.")
+                  pending = False
+                  urls += 1
+
+              else:
+                  raise SystemExit(f"ERRO: linha inválida: {line}")
+
+          if pending:
+              raise SystemExit("ERRO: último canal sem URL.")
+
+          if channels == 0 or urls == 0:
+              raise SystemExit("ERRO: playlist sem canais.")
+
+          if channels != urls:
+              raise SystemExit("ERRO: quantidade de canais e URLs diferente.")
+
+          print(f"Canais encontrados: {channels}")
+          print(f"URLs na playlist: {urls}")
+          print("Playlist estruturalmente válida.")
+          PY
+
+      # =================================
+      # 8. Commit e Push
+      # =================================
       - name: Commit e Push
         shell: bash
         run: |
           set -euo pipefail
 
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
 
           git add -A
 
@@ -139,7 +288,8 @@ jobs:
             git commit -m "Atualizar playlist Univervideo"
 
             git push origin "HEAD:${GITHUB_REF_NAME}"
+
+            echo "Alterações publicadas com sucesso."
           else
             echo "Nenhuma alteração encontrada."
           fi
-```
