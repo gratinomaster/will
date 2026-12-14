@@ -1,9 +1,9 @@
 #EXTM3U
-#EXTINF:-1,Canal Jejum
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/11-12-2026/1797012035018-blob.jpg",Canal Jejum
 https://index.akamaized.net/hls/live/2098925/canaldojejum/playlist.m3u8
-#EXTINF:-1,TV Templo
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/30-10-2026/1793389960378-blob.jpg",TV Templo
 https://644398c.ha.azioncdn.net/primary/tvtemplo_480p.sdp/playlist.m3u8
-#EXTINF:-1,TV Universal
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/30-10-2026/1793388388069-blob.jpg",TV Universal
 https://644398c.ha.azioncdn.net/primary/tvuniversal_480p.sdp/playlist.m3u8
-#EXTINF:-1,Rede Aleluia (Rádio)
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/30-10-2026/1793387847793-blob.jpg",Rede Aleluia (Rádio)
 https://cdn-redealeluia.azrmcsoftbroadcast.com.br/live/redealeluia.m3u8
