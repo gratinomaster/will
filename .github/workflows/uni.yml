@@ -1,3 +1,4 @@
+```yaml
 name: Univervideo
 
 on:
@@ -9,66 +10,136 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: univervideo-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   opencode:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
 
     steps:
       # ================================
-      # 1. Instalar OpenCode V2
+      # 1. Baixar repositório
+      # ================================
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+
+      # ================================
+      # 2. Instalar OpenCode V2
       # ================================
       - name: Instalar OpenCode V2
         run: |
           curl -fsSL https://opencode.ai/v2/install | bash
 
+          echo "$HOME/.opencode/bin" >> "$GITHUB_PATH"
+
       # ================================
-      # 2. Verificar instalação
+      # 3. Verificar instalação
       # ================================
       - name: Verificar OpenCode
         run: |
-          /root/.opencode/bin/opencode --version
+          OPENCODE="$HOME/.opencode/bin/opencode"
+
+          if [ ! -x "$OPENCODE" ]; then
+            echo "ERRO: OpenCode não foi instalado."
+            exit 1
+          fi
+
+          "$OPENCODE" --version
 
       # ================================
-      # 3. Fazer pergunta aos modelos
+      # 4. Consultar Univervideo
       # ================================
       - name: Consultar Univervideo
-        env:
-          QUESTION: |
-            ACESSE https://www.univervideo.com/pt/br-ao-vivo E USE https://prodapi.univervideo.com/streamingview/api/v1/live/watch-stream/
-
-            Os links finais vão ficar tipo:
-            https://prodapi.univervideo.com/streamingview/api/v1/live/watch-stream/tv-templo
-
-            Com os links finais encontrados, pegue os m3u8 e salve em estilo #EXTINF.
-
+        shell: bash
         run: |
-          OPCODE="/root/.opencode/bin/opencode"
+          set -euo pipefail
+
+          OPCODE="$HOME/.opencode/bin/opencode"
+
+          QUESTION=$(cat <<'PROMPT'
+          ACESSE:
+          https://www.univervideo.com/pt/br-ao-vivo
+
+          Utilize também a API:
+          https://prodapi.univervideo.com/streamingview/api/v1/live/watch-stream/
+
+          Os endpoints finais seguem este padrão:
+
+          https://prodapi.univervideo.com/streamingview/api/v1/live/watch-stream/tv-templo
+
+          OBJETIVOS:
+
+          1. Analise a página da Univervideo.
+          2. Identifique todos os canais disponíveis na transmissão ao vivo.
+          3. Consulte os endpoints da API para cada canal.
+          4. Extraia os links reais de reprodução M3U8.
+          5. Verifique se os links são válidos.
+          6. Identifique o nome correto de cada canal.
+          7. Gere uma playlist no formato M3U utilizando #EXTINF.
+          8. Não invente links nem inclua canais sem URL válida.
+          9. Preserve os canais que já existirem no projeto quando
+             ainda estiverem disponíveis.
+          10. Atualize os arquivos existentes ou crie os arquivos
+              necessários caso ainda não existam.
+
+          FORMATO DA PLAYLIST:
+
+          #EXTM3U
+          #EXTINF:-1,TV Templo
+          https://servidor/exemplo.m3u8
+
+          Salve a playlist como Univervideo.m3u na raiz do repositório.
+
+          Se necessário, crie scripts auxiliares para automatizar
+          a consulta da API e a extração dos links.
+
+          O resultado deve ser uma playlist funcional, não apenas
+          uma lista de URLs encontradas.
+
+          Ao terminar, informe quantos canais foram encontrados,
+          quantos links foram validados e onde salvou a playlist.
+          PROMPT
+          )
 
           echo "================================"
           echo "MODELO 1: DeepSeek V4.1 Flash Free"
           echo "================================"
 
-          "$OPCODE" run -m opencode/deepseek-v4.1-flash-free "$QUESTION"
+          "$OPCODE" run \
+            -m opencode/deepseek-v4.1-flash-free \
+            "$QUESTION"
 
           echo "================================"
           echo "MODELO 2: Mimo V2.6 Flash Free"
           echo "================================"
 
-          "$OPCODE" run -m opencode/mimo-v2.6-flash-free "$QUESTION"
+          "$OPCODE" run \
+            -m opencode/mimo-v2.6-flash-free \
+            "$QUESTION"
 
       # ================================
-      # 4. Salvar alterações no GitHub
+      # 5. Commit e Push
       # ================================
       - name: Commit e Push
+        shell: bash
         run: |
+          set -euo pipefail
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           git add -A
 
           if ! git diff --cached --quiet; then
-            git commit -m "Atualizar links Univervideo"
-            git push
+            git commit -m "Atualizar playlist Univervideo"
+
+            git push origin "HEAD:${GITHUB_REF_NAME}"
           else
             echo "Nenhuma alteração encontrada."
           fi
