@@ -152,13 +152,13 @@ jobs:
           12. Gere uma playlist com o seguinte formato:
 
           #EXTM3U
-          #EXTINF:-1,TV Templo
+          #EXTINF:-1 tvg-logo"",TV Templo
           https://servidor/exemplo.m3u8
 
           13. Salve obrigatoriamente em:
 
           Univervideo.m3u
-
+          quero tvg-logo correto e real
           14. Preserve os canais existentes que continuarem disponíveis.
 
           15. Não duplique canais.
