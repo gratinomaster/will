@@ -104,7 +104,7 @@ jobs:
 
           QUESTION=$(cat <<'PROMPT'
           OBJETIVO:
-          execute .py
+          execute update_univervideo.py
           PROMPT
           )
 
