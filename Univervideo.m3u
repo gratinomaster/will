@@ -1,0 +1,9 @@
+#EXTM3U
+#EXTINF:-1,Canal Jejum
+https://index.akamaized.net/hls/live/2098925/canaldojejum/playlist.m3u8
+#EXTINF:-1,TV Templo
+https://644398c.ha.azioncdn.net/primary/tvtemplo_480p.sdp/playlist.m3u8
+#EXTINF:-1,TV Universal
+https://644398c.ha.azioncdn.net/primary/tvuniversal_480p.sdp/playlist.m3u8
+#EXTINF:-1,Rede Aleluia (Rádio)
+https://cdn-redealeluia.azrmcsoftbroadcast.com.br/live/redealeluia.m3u8
