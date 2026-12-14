@@ -1,0 +1,857 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Atualiza a playlist Univervideo.m3u com os canais ao vivo da Univervideo.
+
+Fontes oficiais usadas (nenhum link é inventado):
+  1. Lista contínua      -> /streamingview/api/v1/live/stream/list?type=1
+  2. Lista programada    -> /streamingview/api/v1/live/stream/list
+  3. Detalhe do canal    -> /streamingview/api/v1/live/watch-stream/<slug>
+  4. Página "Ao Vivo"    -> /mediaview/api/v1/pagebuilder/menu
+                            /mediaview/api/v1/pagebuilder/pages/<id>/rows
+  5. Scripts do site     -> www.univervideo.com (bundle principal) usados apenas
+                            para confirmar as bases de API acima.
+
+Comportamento (regras obrigatórias):
+  * Nunca grava uma playlist vazia.
+  * Se a API falhar, mantém a playlist atual intacta.
+  * Canais existentes nunca são removidos por falha temporária.
+  * Nada é duplicado (nem por URL nem por nome normalizado).
+  * Todo link gravado é verificado como fluxo HLS de transmissão ao vivo
+    (manifesto + playlist de mídia com segmentos e sem #EXT-X-ENDLIST).
+  * Escrito apenas com a biblioteca padrão do Python (roda no GitHub Actions).
+
+Uso:
+  python3 scripts/update_univervideo.py                # atualiza a playlist
+  python3 scripts/update_univervideo.py --dry-run      # só mostra o resultado
+  python3 scripts/update_univervideo.py --verbose      # detalha cada canal
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import socket
+import ssl
+import sys
+import time
+import unicodedata
+import urllib.error
+import urllib.parse
+import urllib.request
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Iterable
+
+API_BASE = "https://prodapi.univervideo.com"
+STREAM_LIST_URL = f"{API_BASE}/streamingview/api/v1/live/stream/list"
+WATCH_STREAM_URL = f"{API_BASE}/streamingview/api/v1/live/watch-stream/{{slug}}"
+MEDIA_BASE = f"{API_BASE}/mediaview/api/v1"
+
+SITE_URL = "https://www.univervideo.com"
+DEFAULT_PLAYLIST = Path(__file__).resolve().parent.parent / "Univervideo.m3u"
+
+MAX_BODY_BYTES = 2 * 1024 * 1024
+RETRYABLE_STATUS = {408, 425, 429, 500, 502, 503, 504}
+
+DEFAULT_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/131.0.0.0 Safari/537.36"
+    ),
+    "Accept": "application/json, text/plain, */*",
+    "Accept-Language": "pt-BR,pt;q=0.9,en;q=0.8",
+    "Referer": f"{SITE_URL}/",
+    "Origin": SITE_URL,
+}
+
+
+# ---------------------------------------------------------------------------
+# Modelos
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class HttpResponse:
+    status: int
+    headers: dict[str, str]
+    body: bytes
+
+
+@dataclass
+class ValidationResult:
+    ok: bool            # é um manifesto HLS?
+    live: bool          # é transmissão ao vivo (playlist aberta)?
+    detail: str
+    definitive: bool = False
+    url_checked: str = ""
+
+
+@dataclass
+class Channel:
+    title: str
+    url: str
+    slug: str = ""
+    source: str = "api"          # api | pagebuilder | scheduled | preserved
+    scheduled: bool = False
+    order: int = 10**9
+    verified: bool = False
+    live: bool = False
+    validation_detail: str = ""
+    extra: dict[str, Any] = field(default_factory=dict)
+
+    def key(self) -> str:
+        return normalize_name(self.title)
+
+
+class FetchError(RuntimeError):
+    pass
+
+
+# ---------------------------------------------------------------------------
+# Utilidades
+# ---------------------------------------------------------------------------
+
+
+def log(message: str) -> None:
+    print(message, flush=True)
+
+
+def normalize_name(value: str) -> str:
+    value = unicodedata.normalize("NFKD", value or "")
+    value = "".join(ch for ch in value if not unicodedata.combining(ch))
+    value = value.casefold()
+    value = re.sub(r"[^a-z0-9]+", " ", value)
+    return re.sub(r"\s+", " ", value).strip()
+
+
+def normalize_url(value: str) -> str:
+    value = (value or "").strip()
+    if not value:
+        return ""
+    try:
+        parts = urllib.parse.urlsplit(value)
+        if not parts.scheme or not parts.netloc:
+            return value.casefold()
+        return urllib.parse.urlunsplit(
+            (
+                parts.scheme.casefold(),
+                parts.netloc.casefold(),
+                parts.path,
+                parts.query,
+                "",
+            )
+        )
+    except ValueError:
+        return value.casefold()
+
+
+def clean_text(value: Any) -> str:
+    if not isinstance(value, str):
+        return ""
+    return " ".join(value.replace("\ufeff", "").split()).strip()
+
+
+def decode_body(body: bytes) -> str:
+    for encoding in ("utf-8-sig", "utf-8", "latin-1"):
+        try:
+            return body.decode(encoding)
+        except UnicodeDecodeError:
+            continue
+    return body.decode("utf-8", "replace")
+
+
+# ---------------------------------------------------------------------------
+# HTTP
+# ---------------------------------------------------------------------------
+
+
+def http_get(
+    url: str,
+    timeout: float = 20.0,
+    retries: int = 2,
+    headers: dict[str, str] | None = None,
+) -> HttpResponse:
+    request_headers = dict(DEFAULT_HEADERS)
+    if headers:
+        request_headers.update(headers)
+    # Evita respostas comprimidas que o urllib não descompactaria sozinho.
+    request_headers.setdefault("Accept-Encoding", "identity")
+
+    last_error: Exception | None = None
+
+    for attempt in range(retries + 1):
+        try:
+            request = urllib.request.Request(url, headers=request_headers)
+            context = ssl.create_default_context()
+            with urllib.request.urlopen(request, timeout=timeout, context=context) as response:
+                body = response.read(MAX_BODY_BYTES)
+                return HttpResponse(
+                    status=int(response.status),
+                    headers={k.lower(): v for k, v in response.headers.items()},
+                    body=body,
+                )
+        except urllib.error.HTTPError as exc:
+            body = b""
+            try:
+                body = exc.read(MAX_BODY_BYTES)
+            except Exception:
+                pass
+            if exc.code in RETRYABLE_STATUS and attempt < retries:
+                time.sleep(1.0 * (attempt + 1))
+                continue
+            return HttpResponse(
+                status=int(exc.code),
+                headers={k.lower(): v for k, v in (exc.headers or {}).items()},
+                body=body,
+            )
+        except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError, OSError) as exc:
+            last_error = exc
+            if attempt < retries:
+                time.sleep(1.0 * (attempt + 1))
+                continue
+
+    raise FetchError(f"falha de rede em {url}: {last_error}")
+
+
+def get_json(
+    url: str,
+    timeout: float = 20.0,
+    retries: int = 2,
+    headers: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    response = http_get(url, timeout=timeout, retries=retries, headers=headers)
+    if response.status != 200:
+        raise FetchError(f"HTTP {response.status} em {url}")
+    text = decode_body(response.body)
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise FetchError(f"JSON inválido em {url}: {exc}") from exc
+    if not isinstance(data, dict):
+        raise FetchError(f"resposta inesperada em {url}")
+    return data
+
+
+API_HEADERS = {"x-language-code": "pt", "x-request-type": "web"}
+
+
+# ---------------------------------------------------------------------------
+# Descoberta de canais
+# ---------------------------------------------------------------------------
+
+
+def fetch_stream_list(stream_type: int | None, timeout: float, max_pages: int = 20) -> list[dict[str, Any]]:
+    """Percorre /live/stream/list (com ou sem o parâmetro type)."""
+    items: list[dict[str, Any]] = []
+    page = 1
+    seen_pages: set[int] = set()
+
+    while page and page not in seen_pages and len(seen_pages) < max_pages:
+        seen_pages.add(page)
+        url = f"{STREAM_LIST_URL}?page={page}&limit=100"
+        if stream_type is not None:
+            url += f"&type={stream_type}"
+        data = get_json(url, timeout=timeout, headers=API_HEADERS)
+        response = data.get("response")
+        if not isinstance(response, dict):
+            raise FetchError("resposta da API sem o objeto 'response'")
+
+        page_items = response.get("data")
+        if not isinstance(page_items, list):
+            page_items = []
+        items.extend(item for item in page_items if isinstance(item, dict))
+
+        next_page = response.get("next")
+        if next_page in (None, "", 0, "0"):
+            break
+        try:
+            page = int(next_page)
+        except (TypeError, ValueError):
+            break
+
+    return items
+
+
+def fetch_watch_stream(slug: str, timeout: float) -> dict[str, Any]:
+    """Fonte mais confiável de título e URL de um canal individual."""
+    url = WATCH_STREAM_URL.format(slug=urllib.parse.quote(slug, safe=""))
+    data = get_json(url, timeout=timeout, headers=API_HEADERS)
+    response = data.get("response")
+    if not isinstance(response, dict):
+        raise FetchError(f"resposta inválida em {url}")
+    return response
+
+
+def fetch_pagebuilder(timeout: float) -> tuple[list[Channel], dict[str, int]]:
+    """Lê a página oficial "Ao Vivo" (br-ao-vivo).
+
+    Retorna (canais na ordem exibida no site, ordem por slug).
+    Falhas aqui nunca impedem a atualização.
+    """
+    channels: list[Channel] = []
+    order_by_slug: dict[str, int] = {}
+    try:
+        menu = get_json(f"{MEDIA_BASE}/pagebuilder/menu?country=BR&lang=pt", timeout=timeout)
+        labels = (menu.get("response") or {}).get("labels") or []
+        page_id = ""
+        for label in labels:
+            if not isinstance(label, dict):
+                continue
+            page = label.get("page") or {}
+            slug = clean_text(page.get("slug"))
+            name = clean_text(label.get("name")).casefold()
+            if slug == "br-ao-vivo" or name in {"ao vivo", "live"}:
+                page_id = clean_text(page.get("pageId"))
+                break
+
+        if not page_id:
+            log("AVISO: página Ao Vivo não encontrada no page builder.")
+            return channels, order_by_slug
+
+        rows_url = (
+            f"{MEDIA_BASE}/pagebuilder/pages/{urllib.parse.quote(page_id)}/rows"
+            "?page=1&limit=50&inside_page=1&inside_limit=50&country=BR"
+        )
+        rows_data = get_json(rows_url, timeout=timeout, headers=API_HEADERS)
+        rows = (rows_data.get("response") or {}).get("data") or []
+
+        position = 0
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            for item in row.get("data") or []:
+                if not isinstance(item, dict):
+                    continue
+                slug = clean_text(item.get("slug"))
+                title = clean_text(item.get("title"))
+                stream_url = clean_text(item.get("hls_url") or item.get("hls_playlist_url"))
+                if not slug or not title:
+                    continue
+                channel = Channel(
+                    title=title,
+                    url=stream_url,
+                    slug=slug,
+                    source="pagebuilder",
+                    scheduled=bool(item.get("is_scheduled")),
+                    order=position,
+                )
+                channel.extra["row"] = clean_text(row.get("title"))
+                channels.append(channel)
+                order_by_slug[slug] = position
+                position += 1
+    except (FetchError, ValueError, TypeError) as exc:
+        log(f"AVISO: não foi possível ler a página Ao Vivo: {exc}")
+
+    return channels, order_by_slug
+
+
+def discover_channels(timeout: float) -> list[Channel]:
+    """Reúne canais contínuos e programas programados das fontes oficiais."""
+    pagebuilder, order_by_slug = fetch_pagebuilder(timeout)
+
+    # 1) Canais contínuos (type=1): estão no ar 24h.
+    continuous: list[Channel] = []
+    try:
+        for item in fetch_stream_list(1, timeout):
+            slug = clean_text(item.get("slug"))
+            if not slug:
+                continue
+            title = clean_text(item.get("title")) or slug
+            stream_url = clean_text(item.get("hls_url") or item.get("hls_playlist_url"))
+            try:
+                details = fetch_watch_stream(slug, timeout)
+                api_title = clean_text(details.get("title"))
+                if api_title:
+                    title = api_title
+                details_url = clean_text(
+                    details.get("hls_url") or details.get("hls_playlist_url")
+                )
+                if details_url:
+                    stream_url = details_url
+            except FetchError as exc:
+                log(f"AVISO: detalhe de {slug} indisponível: {exc}")
+            if not stream_url:
+                log(f"AVISO: canal contínuo {slug} sem URL HLS.")
+                continue
+            continuous.append(
+                Channel(
+                    title=title,
+                    url=stream_url,
+                    slug=slug,
+                    source="api",
+                    order=order_by_slug.get(slug, 10**6),
+                )
+            )
+    except FetchError as exc:
+        log(f"AVISO: lista de canais contínuos indisponível: {exc}")
+
+    # 2) Programas agendados: aparecem na página Ao Vivo mas só têm sinal
+    #    durante o horário de exibição. Continuam sendo candidatos: entram na
+    #    playlist quando o fluxo estiver de fato no ar.
+    scheduled: list[Channel] = []
+    known = {channel.slug for channel in continuous}
+    try:
+        for item in fetch_stream_list(None, timeout):
+            slug = clean_text(item.get("slug"))
+            if not slug or slug in known:
+                continue
+            if item.get("is_scheduled") is not True:
+                continue
+            known.add(slug)
+            title = clean_text(item.get("title")) or slug
+            stream_url = clean_text(item.get("hls_url") or item.get("hls_playlist_url"))
+            if not stream_url:
+                # A lista programada não traz o HLS; tenta o detalhe individual.
+                try:
+                    details = fetch_watch_stream(slug, timeout)
+                    stream_url = clean_text(
+                        details.get("hls_url") or details.get("hls_playlist_url")
+                    )
+                    api_title = clean_text(details.get("title"))
+                    if api_title:
+                        title = api_title
+                except FetchError:
+                    stream_url = ""
+            local = next((c for c in pagebuilder if c.slug == slug), None)
+            if local:
+                title = local.title
+                if not stream_url:
+                    stream_url = local.url
+            if not stream_url:
+                continue
+            scheduled.append(
+                Channel(
+                    title=title,
+                    url=stream_url,
+                    slug=slug,
+                    source="scheduled",
+                    scheduled=True,
+                    order=1000 + order_by_slug.get(slug, len(scheduled)),
+                )
+            )
+    except FetchError as exc:
+        log(f"AVISO: lista de programas agendados indisponível: {exc}")
+
+    # 3) Itens da página Ao Vivo que não apareceram nas listas acima.
+    for local in pagebuilder:
+        if local.slug in known:
+            continue
+        if not local.url:
+            continue
+        known.add(local.slug)
+        local.order = 1000 + local.order
+        scheduled.append(local)
+
+    # Canais contínuos primeiro (são os que ficam no ar 24h), depois os
+    # programas agendados, ambos na ordem exibida no site.
+    continuous.sort(key=lambda c: (c.order, c.title.casefold()))
+    scheduled.sort(key=lambda c: (c.order, c.title.casefold()))
+    return continuous + scheduled
+
+
+# ---------------------------------------------------------------------------
+# Validação HLS
+# ---------------------------------------------------------------------------
+
+
+def extract_variant_urls(manifest: str) -> list[str]:
+    variants: list[str] = []
+    expect_variant = False
+    for raw_line in manifest.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        if line.startswith("#EXT-X-STREAM-INF"):
+            expect_variant = True
+            continue
+        if expect_variant and not line.startswith("#"):
+            variants.append(line)
+            expect_variant = False
+    return variants
+
+
+def _is_media_playlist(text: str) -> bool:
+    return "#EXTINF" in text or "#EXT-X-TARGETDURATION" in text or "#EXT-X-MEDIA-SEQUENCE" in text
+
+
+def _has_segments(text: str) -> bool:
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if line and not line.startswith("#"):
+            return True
+    return False
+
+
+def validate_live_hls(url: str, timeout: float) -> ValidationResult:
+    """Confirma que a URL entrega um fluxo HLS de transmissão ao vivo.
+
+    Um manifesto válido que termina com #EXT-X-ENDLIST é uma playlist fechada
+    (gravada/VOD), portanto não é transmissão ao vivo.
+    """
+    if not url.casefold().startswith(("http://", "https://")):
+        return ValidationResult(False, False, "URL não HTTP(S)", definitive=True)
+
+    try:
+        response = http_get(url, timeout=timeout, retries=1)
+    except FetchError as exc:
+        return ValidationResult(False, False, f"erro de rede: {exc}")
+
+    if response.status in (404, 410):
+        return ValidationResult(False, False, f"HTTP {response.status}", definitive=True)
+    if response.status != 200:
+        return ValidationResult(False, False, f"HTTP {response.status}")
+
+    text = decode_body(response.body).lstrip("\ufeff \t\r\n")
+    if not text.upper().startswith("#EXTM3U"):
+        content_type = response.headers.get("content-type", "desconhecido")
+        return ValidationResult(
+            False,
+            False,
+            f"conteúdo não é HLS (content-type: {content_type})",
+            definitive=True,
+        )
+
+    variants = extract_variant_urls(text)
+    if variants:
+        # O master sozinho não basta: é preciso confirmar a playlist de mídia.
+        problems: list[str] = []
+        for variant in variants[:3]:
+            variant_url = urllib.parse.urljoin(url, variant.strip())
+            try:
+                variant_response = http_get(variant_url, timeout=timeout, retries=1)
+            except FetchError as exc:
+                problems.append(f"variante: {exc}")
+                continue
+            if variant_response.status != 200:
+                problems.append(f"variante HTTP {variant_response.status}")
+                continue
+            variant_text = decode_body(variant_response.body).lstrip("\ufeff \t\r\n")
+            if not variant_text.upper().startswith("#EXTM3U"):
+                problems.append("variante sem manifesto HLS")
+                continue
+            if not _is_media_playlist(variant_text):
+                problems.append("variante não é playlist de mídia")
+                continue
+            if not _has_segments(variant_text):
+                problems.append("variante sem segmentos")
+                continue
+            if "#EXT-X-ENDLIST" in variant_text:
+                return ValidationResult(
+                    False,
+                    False,
+                    f"playlist fechada (gravada), não é transmissão ao vivo: {variant_url}",
+                    url_checked=variant_url,
+                )
+            return ValidationResult(
+                True,
+                True,
+                f"master + playlist de mídia ao vivo ({variant_url})",
+                url_checked=variant_url,
+            )
+        return ValidationResult(
+            False,
+            False,
+            "master HLS sem playlist de mídia utilizável: " + "; ".join(problems),
+            url_checked=url,
+        )
+
+    if not _is_media_playlist(text):
+        return ValidationResult(False, False, "manifesto HLS sem playlist de mídia")
+    if not _has_segments(text):
+        return ValidationResult(False, False, "playlist de mídia sem segmentos")
+    if "#EXT-X-ENDLIST" in text:
+        return ValidationResult(
+            False,
+            False,
+            "playlist fechada (gravada), não é transmissão ao vivo",
+            url_checked=url,
+        )
+    return ValidationResult(True, True, "playlist de mídia ao vivo", url_checked=url)
+
+
+# ---------------------------------------------------------------------------
+# Playlist existente
+# ---------------------------------------------------------------------------
+
+
+def read_existing_playlist(path: Path) -> list[Channel]:
+    if not path.exists():
+        return []
+
+    try:
+        raw = path.read_text(encoding="utf-8-sig", errors="replace")
+    except OSError as exc:
+        log(f"AVISO: não foi possível ler {path}: {exc}")
+        return []
+
+    channels: list[Channel] = []
+    pending_title = ""
+
+    for raw_line in raw.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        if line.upper().startswith("#EXTM3U"):
+            continue
+        if line.startswith("#EXTINF:"):
+            value = line[len("#EXTINF:"):]
+            pending_title = value.split(",", 1)[1].strip() if "," in value else ""
+            continue
+        if line.startswith("#"):
+            continue
+        if line.casefold().startswith(("http://", "https://")):
+            title = pending_title.strip() or urllib.parse.urlsplit(line).path.rsplit("/", 1)[-1]
+            channels.append(
+                Channel(
+                    title=title,
+                    url=line,
+                    source="preserved",
+                    order=10**9 + len(channels),
+                    validation_detail="entrada existente",
+                )
+            )
+            pending_title = ""
+            continue
+        # Linha desconhecida: ignora, mas não interrompe a leitura.
+        if pending_title:
+            pending_title = ""
+
+    return channels
+
+
+# ---------------------------------------------------------------------------
+# Mesclagem
+# ---------------------------------------------------------------------------
+
+
+def merge_channels(
+    fresh: list[Channel],
+    existing: list[Channel],
+) -> list[Channel]:
+    by_url: dict[str, Channel] = {}
+    by_name: dict[str, Channel] = {}
+
+    def add(channel: Channel) -> bool:
+        url_key = normalize_url(channel.url)
+        name_key = channel.key()
+        if not url_key or not name_key:
+            return False
+        if url_key in by_url or name_key in by_name:
+            return False
+        by_url[url_key] = channel
+        by_name[name_key] = channel
+        return True
+
+    # 1) Canais confirmados nesta execução.
+    for channel in fresh:
+        add(channel)
+
+    # 2) Canais antigos que não foram confirmados agora. Nunca são removidos
+    #    por falha temporária de conexão ou da API (regra obrigatória).
+    for channel in existing:
+        url_key = normalize_url(channel.url)
+        name_key = channel.key()
+        if url_key in by_url or name_key in by_name:
+            continue
+        add(channel)
+
+    ordered = list(by_url.values())
+    ordered.sort(key=lambda item: (item.order, item.title.casefold()))
+    return ordered
+
+
+# ---------------------------------------------------------------------------
+# Gravação
+# ---------------------------------------------------------------------------
+
+
+def render_playlist(channels: Iterable[Channel]) -> str:
+    lines = ["#EXTM3U"]
+    for channel in channels:
+        title = clean_text(channel.title) or channel.slug or "Canal"
+        # Evita vírgulas/quebras que quebrem o formato EXTINF.
+        title = title.replace("\r", " ").replace("\n", " ").replace(",", " -")
+        lines.append(f"#EXTINF:-1,{title}")
+        lines.append(channel.url.strip())
+    return "\n".join(lines) + "\n"
+
+
+def write_atomic(path: Path, content: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(f".{path.name}.tmp")
+    temporary.write_text(content, encoding="utf-8", newline="\n")
+    os.replace(temporary, path)
+
+
+# ---------------------------------------------------------------------------
+# Programa principal
+# ---------------------------------------------------------------------------
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Atualiza a playlist Univervideo.m3u com os canais ao vivo."
+    )
+    parser.add_argument(
+        "--playlist",
+        type=Path,
+        default=DEFAULT_PLAYLIST,
+        help="Caminho da playlist (padrão: Univervideo.m3u na raiz do projeto).",
+    )
+    parser.add_argument("--timeout", type=float, default=20.0, help="Timeout HTTP em segundos.")
+    parser.add_argument(
+        "--no-validate",
+        action="store_true",
+        help="Não testa os manifestos HLS (não recomendado).",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Mostra o resultado sem gravar a playlist.",
+    )
+    parser.add_argument("--verbose", action="store_true", help="Exibe detalhes de cada canal.")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    playlist_path: Path = args.playlist.resolve()
+
+    log("=" * 60)
+    log("Univervideo — atualização da playlist")
+    log(f"Playlist: {playlist_path}")
+    log("=" * 60)
+
+    existing = read_existing_playlist(playlist_path)
+    log(f"Entradas existentes: {len(existing)}")
+
+    # ------------------------------------------------------------------
+    # Descoberta
+    # ------------------------------------------------------------------
+    discovered: list[Channel] = []
+    discovery_ok = True
+    try:
+        discovered = discover_channels(timeout=args.timeout)
+    except FetchError as exc:
+        discovery_ok = False
+        log(f"AVISO: API indisponível: {exc}")
+        log("A playlist existente será mantida sem alterações.")
+
+    # ------------------------------------------------------------------
+    # Validação HLS
+    # ------------------------------------------------------------------
+    checked_urls: set[str] = set()
+    validated: list[Channel] = []
+
+    def check(channel: Channel, url: str | None = None) -> ValidationResult:
+        target = url or channel.url
+        result = validate_live_hls(target, timeout=args.timeout)
+        checked_urls.add(normalize_url(target))
+        if url is None:
+            channel.verified = result.ok
+            channel.live = result.live
+            channel.validation_detail = result.detail
+        if args.verbose or not result.ok:
+            status = "OK" if result.ok and result.live else "FALHA"
+            log(f"  [{status}] {channel.title}: {target} — {result.detail}")
+        return result
+
+    existing_by_name = {item.key(): item for item in existing}
+    existing_by_url = {normalize_url(item.url): item for item in existing}
+
+    if not args.no_validate:
+        for channel in discovered:
+            result = check(channel)
+            if result.ok and result.live:
+                validated.append(channel)
+                continue
+
+            # Link novo indisponível: se já existir o mesmo canal na playlist,
+            # tenta reutilizar o link antigo (que continua funcionando).
+            previous = existing_by_name.get(channel.key()) or existing_by_url.get(
+                normalize_url(channel.url)
+            )
+            if previous is None or normalize_url(previous.url) == normalize_url(channel.url):
+                log(f"  [MANTER] {channel.title}: fora do ar agora; não incluída.")
+                continue
+            old_result = check(channel, previous.url)
+            if old_result.ok and old_result.live:
+                channel.url = previous.url
+                channel.verified = True
+                channel.live = True
+                channel.validation_detail = f"link anterior preservado; {old_result.detail}"
+                validated.append(channel)
+                log(f"  [MANTER] {channel.title}: usando o link anterior.")
+            else:
+                log(f"  [MANTER] {channel.title}: fora do ar agora; não incluída.")
+    else:
+        validated = list(discovered)
+
+    # ------------------------------------------------------------------
+    # Nunca substitui uma playlist não vazia por uma lista vazia
+    # ------------------------------------------------------------------
+    if not discovery_ok or not validated:
+        if existing:
+            log("Nenhum canal ao vivo confirmado. Playlist existente preservada.")
+            return 0
+        log("ERRO: nenhum canal encontrado e a playlist está vazia.")
+        return 1
+
+    merged = merge_channels(validated, existing)
+
+    if not merged:
+        if existing:
+            log("Nenhum canal válido para gravar. Playlist existente preservada.")
+            return 0
+        log("ERRO: playlist resultante vazia.")
+        return 1
+
+    preserved = sum(1 for channel in merged if channel.source == "preserved")
+
+    if not args.no_validate:
+        for channel in merged:
+            if channel.source == "preserved" and channel.validation_detail == "entrada existente":
+                check(channel)
+
+    invalid = [] if args.no_validate else [c for c in merged if not c.verified]
+    valid_urls = (
+        set()
+        if args.no_validate
+        else {normalize_url(channel.url) for channel in merged if channel.verified}
+    )
+
+    content = render_playlist(merged)
+
+    log("-" * 60)
+    log(f"Canais descobertos: {len(discovered)}")
+    log(f"Canais ao vivo confirmados: {len(validated)}")
+    log(f"Canais na playlist final: {len(merged)}")
+    log(f"Links verificados: {len(checked_urls)}")
+    log(f"Links válidos: {len(valid_urls)}")
+    log(f"Canais preservados: {preserved}")
+    if invalid:
+        log(f"AVISOS de validação: {len(invalid)}")
+        for channel in invalid:
+            log(f"  - {channel.title}: {channel.validation_detail}")
+    log("-" * 60)
+
+    if args.dry_run:
+        log("DRY-RUN: conteúdo que seria gravado:")
+        log(content)
+        return 0
+
+    try:
+        write_atomic(playlist_path, content)
+    except OSError as exc:
+        log(f"ERRO: não foi possível gravar {playlist_path}: {exc}")
+        return 1
+
+    log(f"Playlist gravada: {playlist_path}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
