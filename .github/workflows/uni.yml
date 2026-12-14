@@ -47,9 +47,12 @@ jobs:
 
           curl -fsSL https://opencode.ai/v2/install | bash
 
-          echo "$HOME/.opencode/bin" >> "$GITHUB_PATH"
+          if [ ! -x "$HOME/.opencode/bin/opencode" ]; then
+            echo "::error::OpenCode não foi instalado."
+            exit 1
+          fi
 
-          echo "$HOME/.opencode/bin" >> "$GITHUB_ENV"
+          echo "$HOME/.opencode/bin" >> "$GITHUB_PATH"
 
       # =================================
       # 4. Verificar instalação
@@ -59,17 +62,15 @@ jobs:
         run: |
           set -euo pipefail
 
-          OPCODE="$HOME/.opencode/bin/opencode"
-
-          if [ ! -x "$OPCODE" ]; then
-            echo "::error::OpenCode não foi instalado."
+          if ! command -v opencode >/dev/null 2>&1; then
+            echo "::error::OpenCode não foi encontrado."
             exit 1
           fi
 
-          "$OPCODE" --version
+          opencode --version
 
       # =================================
-      # 5. Criar estrutura inicial
+      # 5. Preparar arquivos
       # =================================
       - name: Preparar arquivos
         shell: bash
@@ -88,12 +89,8 @@ jobs:
       # =================================
       - name: Consultar Univervideo
         shell: bash
-        env:
-          OPENCODE: ${{ github.workspace }}/../.opencode/bin/opencode
         run: |
           set -euo pipefail
-
-          OPCODE="$HOME/.opencode/bin/opencode"
 
           QUESTION=$(cat <<'PROMPT'
           OBJETIVO: criar e manter uma playlist M3U funcional
@@ -187,7 +184,7 @@ jobs:
           echo "MODELO 1: DeepSeek V4.1 Flash Free"
           echo "================================"
 
-          "$OPCODE" run \
+          opencode run \
             -m opencode/deepseek-v4.1-flash-free \
             "$QUESTION" || {
               echo "::warning::DeepSeek encontrou um erro."
@@ -197,7 +194,7 @@ jobs:
           echo "MODELO 2: Mimo V2.6 Flash Free"
           echo "================================"
 
-          "$OPCODE" run \
+          opencode run \
             -m opencode/mimo-v2.6-flash-free \
             "$QUESTION" || {
               echo "::warning::Mimo encontrou um erro."
@@ -218,29 +215,32 @@ jobs:
             exit 1
           fi
 
-          if ! head -n 1 "$FILE" | grep -q '^#EXTM3U'; then
-            echo "::error::Cabeçalho M3U inválido."
-            exit 1
-          fi
-
           python3 - <<'PY'
           from pathlib import Path
 
           file = Path("Univervideo.m3u")
+
           lines = [
               line.strip()
-              for line in file.read_text(encoding="utf-8-sig").splitlines()
+              for line in file.read_text(
+                  encoding="utf-8-sig"
+              ).splitlines()
               if line.strip()
           ]
+
+          if not lines or lines[0] != "#EXTM3U":
+              raise SystemExit("ERRO: cabeçalho M3U inválido.")
 
           channels = 0
           urls = 0
           pending = False
 
           for line in lines[1:]:
+
               if line.startswith("#EXTINF:"):
                   if pending:
                       raise SystemExit("ERRO: EXTINF sem URL.")
+
                   pending = True
                   channels += 1
 
@@ -250,20 +250,25 @@ jobs:
               elif line.startswith(("http://", "https://")):
                   if not pending:
                       raise SystemExit("ERRO: URL sem EXTINF.")
+
                   pending = False
                   urls += 1
 
               else:
-                  raise SystemExit(f"ERRO: linha inválida: {line}")
+                  raise SystemExit(
+                      f"ERRO: linha inválida: {line}"
+                  )
 
           if pending:
               raise SystemExit("ERRO: último canal sem URL.")
 
-          if channels == 0 or urls == 0:
+          if channels == 0:
               raise SystemExit("ERRO: playlist sem canais.")
 
           if channels != urls:
-              raise SystemExit("ERRO: quantidade de canais e URLs diferente.")
+              raise SystemExit(
+                  "ERRO: quantidade de canais e URLs diferente."
+              )
 
           print(f"Canais encontrados: {channels}")
           print(f"URLs na playlist: {urls}")
@@ -279,17 +284,20 @@ jobs:
           set -euo pipefail
 
           git config user.name "github-actions[bot]"
+
           git config user.email \
             "41898282+github-actions[bot]@users.noreply.github.com"
 
           git add -A
 
           if ! git diff --cached --quiet; then
+
             git commit -m "Atualizar playlist Univervideo"
 
             git push origin "HEAD:${GITHUB_REF_NAME}"
 
             echo "Alterações publicadas com sucesso."
+
           else
             echo "Nenhuma alteração encontrada."
           fi
