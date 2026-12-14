@@ -29,15 +29,21 @@ jobs:
       CI: 'true'
       CI_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
       OPENCODE_MODEL: opencode/deepseek-v4.1-flash-free
-      TARGET_PLAYLIST: MUNDO.m3u
+      TARGET_PLAYLIST: UNI.m3u
 
     steps:
+      # ==========================================
+      # CHECKOUT
+      # ==========================================
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
           persist-credentials: false
 
+      # ==========================================
+      # INSTALAR FERRAMENTAS
+      # ==========================================
       - name: Instalar ferramentas
         shell: bash
         run: |
@@ -50,7 +56,9 @@ jobs:
             curl \
             jq \
             git \
-            python3
+            python3 \
+            python3-pip \
+            coreutils
 
           curl -fsSL https://opencode.ai/install | bash
 
@@ -60,7 +68,11 @@ jobs:
 
           opencode --version
           ffmpeg -version | head -n 1
+          python3 --version
 
+      # ==========================================
+      # VERIFICAR PLAYLIST E CRIAR BACKUP
+      # ==========================================
       - name: Verificar playlist e criar backup
         shell: bash
         run: |
@@ -80,34 +92,109 @@ jobs:
 
           mkdir -p "$RUNNER_TEMP/jctv-diagnostics"
 
-          cp "$FILE" "$RUNNER_TEMP/jctv-diagnostics/MUNDO-original.m3u"
+          cp "$FILE" "$RUNNER_TEMP/jctv-diagnostics/UNI-original.m3u"
 
           sha256sum "$FILE"
 
           echo "Playlist encontrada e backup realizado."
 
+      # ==========================================
+      # CRIAR PROMPT DO OPENCODE
+      # ==========================================
       - name: Criar prompt
         shell: bash
         run: |
           cat > "$RUNNER_TEMP/jctv-prompt.txt" <<'PROMPT_EOF'
-          Atualize exclusivamente UNI.m3u
+          SUA TAREFA É ATUALIZAR EXCLUSIVAMENTE UNI.m3u.
 
-          ACESSE https://www.univervideo.com/pt/br-ao-vivo E USE https://prodapi.univervideo.com/streamingview/api/v1/live/watch-stream/          
-          os links finais vão ficar tipo https://prodapi.univervideo.com/streamingview/api/v1/live/watch-stream/tv-templo
-          com os links finais encontrados pegue os m3u8 e salve em estilo #EXTINF
+          OBJETIVO:
+
+          Acessar o site:
+
+          https://www.univervideo.com/pt/br-ao-vivo
+
+          Investigar como o site carrega os canais ao vivo e utilizar a API:
+
+          https://prodapi.univervideo.com/streamingview/api/v1/live/watch-stream/
+
+          Os endpoints finais seguem este padrão:
+
+          https://prodapi.univervideo.com/streamingview/api/v1/live/watch-stream/tv-templo
+
+          INSTRUÇÕES:
+
+          1. Investigue o funcionamento do site da Univer Vídeo.
+
+          2. Identifique os canais ao vivo disponíveis.
+
+          3. Descubra como a API é utilizada pelo site.
+
+          4. Consulte os endpoints individuais dos canais encontrados.
+
+          5. Utilize curl, Python ou outras ferramentas disponíveis no ambiente para investigar as respostas HTTP e JSON.
+
+          6. Identifique os endereços finais dos streams M3U8 retornados pela API.
+
+          7. Se necessário, identifique os headers HTTP exigidos para consultar a API e acessar os streams.
+
+          8. Não invente URLs, canais ou endereços M3U8.
+
+          9. Não utilize endereços de páginas HTML como se fossem streams.
+
+          10. Gere ou atualize UNI.m3u com os canais encontrados.
+
+          FORMATO OBRIGATÓRIO:
+
+          #EXTM3U
+          #EXTINF:-1 tvg-name="TV Templo" group-title="Univer Vídeo",TV Templo
+          https://endereco-real-do-stream.m3u8
+
+          REGRAS DA PLAYLIST:
+
+          - Preservar o cabeçalho #EXTM3U.
+          - Cada canal deve possuir uma linha #EXTINF.
+          - Cada #EXTINF deve ser seguido pelo respectivo endereço do stream.
+          - Utilizar os nomes reais dos canais.
+          - Evitar canais duplicados.
+          - Não adicionar canais sem stream válido identificado.
+          - Preservar os canais existentes quando ainda forem válidos e não houver evidência de que devam ser removidos.
+          - Atualizar os endereços quando encontrar novos links.
+          - Não modificar MUNDO.m3u nem qualquer outro arquivo.
+          - Não criar arquivos auxiliares no repositório.
+          - Não apagar ou substituir a playlist por conteúdo vazio.
+
+          IMPORTANTE:
+
+          A API pode retornar informações adicionais, exigir headers ou utilizar mecanismos de autenticação.
+
+          Investigue as respostas reais antes de montar a playlist.
+
+          Não considere que o endpoint de watch-stream é necessariamente o próprio endereço M3U8.
+
+          O resultado final deverá ser gravado exclusivamente em UNI.m3u.
+
+          Ao terminar, informe quantos canais foram encontrados, quantos foram adicionados, quantos foram atualizados e quantos streams foram identificados.
           PROMPT_EOF
 
+      # ==========================================
+      # REGISTRAR ESTADO INICIAL
+      # ==========================================
       - name: Registrar estado inicial
         id: snapshot
         shell: bash
         run: |
           set -euo pipefail
 
-          git status --porcelain > "$RUNNER_TEMP/git-before.txt"
+          git status --porcelain --untracked-files=all \
+            > "$RUNNER_TEMP/git-before.txt"
 
-          sha256sum UNI.m3u | awk '{print $1}' \
+          sha256sum "$TARGET_PLAYLIST" |
+            awk '{print $1}' \
             > "$RUNNER_TEMP/uni-before.sha256"
 
+      # ==========================================
+      # EXECUTAR OPENCODE
+      # ==========================================
       - name: Executar OpenCode
         shell: bash
         run: |
@@ -141,74 +228,120 @@ jobs:
             exit 1
           fi
 
+          if [ ! -f "$TARGET_PLAYLIST" ]; then
+            echo "ERRO: OpenCode não encontrou ou não criou UNI.m3u."
+            exit 1
+          fi
+
+      # ==========================================
+      # VALIDAR PLAYLIST
+      # ==========================================
       - name: Validar playlist e proteger arquivos
         shell: bash
         run: |
           set -euo pipefail
 
-          FILE="UNI.m3u"
+          FILE="$TARGET_PLAYLIST"
 
-          if [ ! -f "$FILE" ]; then
-            echo "ERRO: playlist não encontrada."
+          if [ ! -f "$FILE" ] || [ ! -s "$FILE" ]; then
+            echo "ERRO: playlist inexistente ou vazia."
             exit 1
           fi
 
-          if ! grep -q '^#EXTM3U' "$FILE"; then
-            echo "ERRO: cabeçalho M3U inválido."
-            exit 1
-          fi
-
-          if [ ! -s "$FILE" ]; then
-            echo "ERRO: playlist vazia."
-            exit 1
-          fi
-
-          # Verificar estrutura EXTINF e respectivos links.
           awk '
-            /^#EXTINF:/ {
-              if (pending) {
-                print "ERRO: EXTINF sem link correspondente."
-                exit 1
-              }
-              pending=1
+            BEGIN {
+              pending=0
+              entries=0
+              links=0
+              headers=0
+              bad=0
+            }
+
+            /^#EXTM3U$/ {
+              headers++
               next
             }
 
-            /^#/ { next }
+            /^#EXTINF:/ {
+              if (pending) {
+                print "ERRO: EXTINF anterior sem link."
+                bad=1
+              }
 
-            /^[[:space:]]*$/ { next }
+              pending=1
+              entries++
+              next
+            }
+
+            /^#/ {
+              next
+            }
+
+            /^[[:space:]]*$/ {
+              next
+            }
 
             {
-              if (pending) {
-                pending=0
+              if (!pending) {
+                print "ERRO: link sem EXTINF correspondente."
+                bad=1
                 next
               }
+
+              if ($0 !~ /^https?:\/\//) {
+                print "ERRO: endereço de stream inválido: " $0
+                bad=1
+                next
+              }
+
+              pending=0
+              links++
             }
 
             END {
+              if (headers != 1) {
+                print "ERRO: cabeçalho M3U inválido."
+                bad=1
+              }
+
               if (pending) {
                 print "ERRO: último EXTINF sem link."
+                bad=1
+              }
+
+              if (entries == 0 || links == 0) {
+                print "ERRO: nenhum canal válido encontrado."
+                bad=1
+              }
+
+              print "Canais: " entries
+              print "Links: " links
+
+              if (bad) {
                 exit 1
               }
             }
           ' "$FILE"
 
-          # Rejeitar alterações fora da playlist autorizada.
-          git status --porcelain | while IFS= read -r line; do
+          # Proteger todos os arquivos fora do escopo.
+          while IFS= read -r line; do
             path="${line:3}"
 
             case "$path" in
-              MUNDO.m3u)
+              "$TARGET_PLAYLIST")
                 ;;
               *)
                 echo "ERRO: arquivo fora do escopo modificado: $path"
                 exit 1
                 ;;
             esac
-          done
+          done < <(git status --porcelain --untracked-files=all)
 
-          echo "Playlist validada."
+          echo "Playlist validada com sucesso."
 
+      # ==========================================
+      # TESTAR STREAMS COM FFMPEG
+      # ==========================================
       - name: Testar links com FFmpeg
         shell: bash
         run: |
@@ -225,7 +358,8 @@ jobs:
             /^https?:\/\// {
               print name "\t" $0
             }
-          ' MUNDO.m3u > "$RUNNER_TEMP/jctv-diagnostics/links.tsv"
+          ' "$TARGET_PLAYLIST" \
+            > "$RUNNER_TEMP/jctv-diagnostics/links.tsv"
 
           total=0
           failed=0
@@ -235,7 +369,9 @@ jobs:
 
             total=$((total + 1))
 
+            echo "=================================="
             echo "Verificando: $name"
+            echo "$url"
 
             if ! timeout 20s ffmpeg \
               -nostdin \
@@ -247,17 +383,34 @@ jobs:
               >/dev/null 2>&1; then
 
               failed=$((failed + 1))
+
               echo "AVISO: falha no teste: $name"
+            else
+              echo "STREAM OK: $name"
             fi
 
           done < "$RUNNER_TEMP/jctv-diagnostics/links.tsv"
 
+          echo "=================================="
           echo "Links testados: $total"
           echo "Falhas: $failed"
 
-          echo "$total" > "$RUNNER_TEMP/jctv-diagnostics/total.txt"
-          echo "$failed" > "$RUNNER_TEMP/jctv-diagnostics/falhas.txt"
+          echo "$total" \
+            > "$RUNNER_TEMP/jctv-diagnostics/total.txt"
 
+          echo "$failed" \
+            > "$RUNNER_TEMP/jctv-diagnostics/falhas.txt"
+
+          if [ "$total" -eq 0 ]; then
+            echo "ERRO: nenhum link foi encontrado para teste."
+            exit 1
+          fi
+
+          echo "Verificação de streams concluída."
+
+      # ==========================================
+      # PUBLICAR ALTERAÇÕES
+      # ==========================================
       - name: Publicar alterações
         if: success() && env.CI_DRY_RUN != 'true'
         shell: bash
@@ -267,9 +420,11 @@ jobs:
           set -euo pipefail
 
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add -- UNI.m3u
+          git config user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -- "$TARGET_PLAYLIST"
 
           if git diff --cached --quiet; then
             echo "Nenhuma alteração para publicar."
@@ -281,6 +436,11 @@ jobs:
           git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" \
             push origin "HEAD:${GITHUB_REF_NAME}"
 
+          echo "Playlist publicada com sucesso."
+
+      # ==========================================
+      # SALVAR DIAGNÓSTICOS
+      # ==========================================
       - name: Salvar diagnóstico
         if: always()
         uses: actions/upload-artifact@v4
@@ -289,5 +449,7 @@ jobs:
           path: |
             ${{ runner.temp }}/jctv-diagnostics/
             ${{ runner.temp }}/opencode.log
+            ${{ runner.temp }}/git-before.txt
+            ${{ runner.temp }}/uni-before.sha256
           if-no-files-found: warn
           retention-days: 7
