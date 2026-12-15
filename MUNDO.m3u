@@ -1,15 +1,15 @@
 #EXTM3U x-tvg-url="https://epgshare01.online/epgshare01/epg_ripper_IT1.xml.gz,https://i.mjh.nz/PlutoTV/br.xml.gz"
 #EXTINF:-1 tvg-id="Rai1.it" tvg-logo="https://static.epg.best/it/RaiUno.it.png" group-title="TV ABERTA",Rai 1 HD
-http://team-tv.co:81/rai1/index.m3u8
+https://d3k8wzt41aflvx.cloudfront.net/RAI1/Live.m3u8
 #EXTINF:-1 tvg-id="Rai2.it" tvg-logo="https://static.epg.best/it/Rai2.it.png" group-title="TV ABERTA",Rai 2 HD
-http://team-tv.co:81/rai2/index.m3u8
+https://d3k8wzt41aflvx.cloudfront.net/RAI2/Live.m3u8
 #EXTINF:-1 tvg-id="Rai3.it" tvg-logo="https://static.epg.best/it/RaiTre.it.png" group-title="TV ABERTA",Rai 3 HD
-http://team-tv.co:81/rai3/index.m3u8
+https://d3k8wzt41aflvx.cloudfront.net/RAI3/Live.m3u8
 #EXTINF:-1 tvg-id="Rete.4.it" tvg-logo="https://static.epg.best/it/ReteQuattro.it.png" group-title="TV ABERTA",Rete 4 HD
 https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/rete_4/live.livx/playlist.m3u8
 #EXTINF:-1 tvg-id="Canale.5.it" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/f/f9/Canale5.png" group-title="TV ABERTA",Canale 5 HD
 https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/canale_5/live.livx/playlist.m3u8
-#EXTINF:-1 tvg-id="Italia.1.it" tvg-logo="https://static2.mediasetplay.mediaset.it/Mediaset_Italia_Production_-_Main/i1.png" group-title="TV ABERTA",Italia 1 HD
+#EXTINF:-1 tvg-id="Italia.1.it" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/italy/italia1-it.png" group-title="TV ABERTA",Italia 1 HD
 https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/italia_1/live.livx/playlist.m3u8
 #EXTINF:-1 tvg-id="LA7.HD.it" tvg-logo="https://static.epg.best/it/La7.it.png" group-title="TV ABERTA",La7 HD
 https://d3k8wzt41aflvx.cloudfront.net/LA7HD/Live.m3u8
@@ -23,8 +23,12 @@ http://team-tv.co:81/rai4/index.m3u8
 http://team-tv.co:81/rai5/index.m3u8
 #EXTINF:-1 tvg-id="RaiMovie.it" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/italy/rai-movie-it.png" group-title="TV ABERTA",Rai Movie HD
 http://team-tv.co:81/raimovie/index.m3u8
+#EXTINF:-1 tvg-id="Mediaset.Extra.it" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/italy/mediaset-extra-it.png" group-title="TV ABERTA",Mediaset Extra HD
+https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/mediaset_extra/live.livx/playlist.m3u8
 #EXTINF:-1 tvg-id="RaiNews24.it" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/italy/rai-news-24-it.png" group-title="TV ABERTA",Rai News 24 HD
 https://d3k8wzt41aflvx.cloudfront.net/RAINEWS24/Live.m3u8
+#EXTINF:-1 tvg-id="TGCom.it" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/italy/tgcom24-it.png" group-title="TV ABERTA",Tgcom24 HD
+https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/tgcom24/live.livx/playlist.m3u8
 #EXTINF:-1 tvg-id="RaiStoria.it" tvg-logo="https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/italy/rai-storia-it.png" group-title="TV ABERTA",Rai Storia HD
 http://team-tv.co:81/raistoria/index.m3u8
 #EXTINF:-1 tvg-id="6298bd10d88ef000073f16b7" tvg-logo="https://vinnyoliveira.github.io/epg-br-logos/logos/SmithsonianChannelPlutoTv.br.webp" group-title="DOCUMENTÁRIOS",Smithsonian Channel
