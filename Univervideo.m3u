@@ -1,4 +1,6 @@
 #EXTM3U
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/15-12-2026/1797345421095-blob.jpg",Fogo & Poder (11h)
+https://index.akamaized.net/hls/live/2098925/tvtemplouniver15121/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/11-12-2026/1797012035018-blob.jpg",Canal Jejum
 https://index.akamaized.net/hls/live/2098925/canaldojejum/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/30-10-2026/1793389960378-blob.jpg",TV Templo
@@ -7,5 +9,7 @@ https://644398c.ha.azioncdn.net/primary/tvtemplo_480p.sdp/playlist.m3u8
 https://644398c.ha.azioncdn.net/primary/tvuniversal_480p.sdp/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/30-10-2026/1793387847793-blob.jpg",Rede Aleluia (Rádio)
 https://cdn-redealeluia.azrmcsoftbroadcast.com.br/live/redealeluia.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/14-12-2026/1797273172538-blob.jpg",Palavra Amiga (12h)
+https://index.akamaized.net/hls/live/2098925/programas15121/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/13-12-2026/1797145922292-blob.jpg",Live FJU (16h)
 https://bramd.akamaized.net/hls/live/20005656/podcast/playlist.m3u8
