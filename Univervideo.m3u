@@ -5,12 +5,8 @@ https://index.akamaized.net/hls/live/2098925/canaldojejum/playlist.m3u8
 https://644398c.ha.azioncdn.net/primary/tvtemplo_480p.sdp/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/30-10-2026/1793388388069-blob.jpg",TV Universal
 https://644398c.ha.azioncdn.net/primary/tvuniversal_480p.sdp/playlist.m3u8
-#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/30-10-2026/1793387847793-blob.jpg",Rede Aleluia (Rádio)
-https://cdn-redealeluia.azrmcsoftbroadcast.com.br/live/redealeluia.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/15-12-2026/1797356990549-blob.jpg",Estudo da Palavra de Deus (20h)
 https://index.akamaized.net/hls/live/2098925/templo1612/master.m3u8
-#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/14-12-2026/1797273779349-blob.jpg",Fala Que Eu Te Escuto (0h45)
-https://index.akamaized.net/hls/live/2098925/programas1612/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/15-12-2026/1797356282532-blob.jpg",Morning Show (7h)
 https://index.akamaized.net/hls/live/2098925/tvtemplouniver1612/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/15-12-2026/1797356513416-blob.jpg",Inteligência e Fé com Renato Cardoso (8h)
@@ -37,3 +33,5 @@ https://reinounido.akamaized.net/hls/live/2099176/reinounido/playlist.m3u8
 https://index.akamaized.net/hls/live/2098925/tsespanhol1612/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/15-12-2026/1797358039849-blob.jpg",Estudo da Palavra de Deus | Argentina (20h)
 https://index.akamaized.net/hls/live/2098925/argentina/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/30-10-2026/1793387847793-blob.jpg",Rede Aleluia (Rádio)
+https://cdn-redealeluia.azrmcsoftbroadcast.com.br/live/redealeluia.m3u8
