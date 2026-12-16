@@ -19,9 +19,17 @@ Comportamento (regras obrigatórias):
   * Canais existentes nunca são removidos por falha temporária.
   * Falhas aparentemente transitórias (rede, 5xx, 429) recebem uma nova
     tentativa antes de o canal ficar fora da playlist.
-  * Nada é duplicado (nem por URL nem por nome normalizado).
-  * Todo link gravado é verificado como fluxo HLS de transmissão ao vivo
-    (manifesto + playlist de mídia com segmentos e sem #EXT-X-ENDLIST).
+  * Nada é duplicado: uma entrada por URL e uma por canal (slug). Quando a
+    API devolve o mesmo nome oficial para streams diferentes (slug
+    diferente), ambos são mantidos — os nomes nunca são inventados.
+  * Todo link vem de fonte oficial da Univervideo (watch-stream ou página
+    "Ao Vivo") e é testado no servidor: manifesto, playlist de mídia com
+    segmentos e ausência de #EXT-X-ENDLIST (transmissão ao vivo).
+  * Programas agendados ainda fora do horário (HTTP 404/410 ou master sem
+    playlist de mídia) continuam na playlist com o endereço oficial do site,
+    para funcionarem na hora da exibição.
+  * URLs antigas de canais já existentes são atualizadas para o endereço
+    oficial atual quando a antiga deixa de responder (ex.: URLs com data).
   * Cada tvg-logo é uma imagem oficial da API, verificada antes de ser gravada.
   * Escrito apenas com a biblioteca padrão do Python (roda no GitHub Actions).
 
@@ -95,6 +103,10 @@ class ValidationResult:
     # True quando a falha parece temporária (rede, 5xx, 429...): nesse caso
     # o canal recebe uma nova tentativa antes de ficar fora da playlist.
     transient: bool = False
+    # True quando o servidor respondeu, mas o fluxo ainda não está publicado
+    # (HTTP 404/410 ou manifesto sem playlist de mídia utilizável): típico de
+    # programa agendado fora do horário de exibição.
+    offair: bool = False
     url_checked: str = ""
 
 
@@ -105,6 +117,9 @@ class Channel:
     slug: str = ""
     source: str = "api"          # api | pagebuilder | scheduled | preserved
     scheduled: bool = False
+    # Horário oficial da exibição (watch-stream devolve UTC, a página "Ao
+    # Vivo" devolve o horário local gravado como Z). Vazio para canais 24h.
+    schedule_at: str = ""
     order: int = 10**9
     verified: bool = False
     live: bool = False
@@ -443,12 +458,27 @@ def fetch_pagebuilder(timeout: float) -> tuple[list[Channel], dict[str, int]]:
             log("AVISO: página Ao Vivo não encontrada no page builder.")
             return channels, order_by_slug
 
-        rows_url = (
-            f"{MEDIA_BASE}/pagebuilder/pages/{urllib.parse.quote(page_id)}/rows"
-            "?page=1&limit=50&inside_page=1&inside_limit=50&country=BR"
-        )
-        rows_data = get_json(rows_url, timeout=timeout, headers=API_HEADERS)
-        rows = (rows_data.get("response") or {}).get("data") or []
+        rows: list[dict[str, Any]] = []
+        page = 1
+        seen_pages: set[int] = set()
+        while page and page not in seen_pages and len(seen_pages) < 20:
+            seen_pages.add(page)
+            rows_url = (
+                f"{MEDIA_BASE}/pagebuilder/pages/{urllib.parse.quote(page_id)}/rows"
+                f"?page={page}&limit=50&inside_page=1&inside_limit=50&country=BR"
+            )
+            rows_data = get_json(rows_url, timeout=timeout, headers=API_HEADERS)
+            rows_response = rows_data.get("response") or {}
+            page_rows = rows_response.get("data")
+            if isinstance(page_rows, list):
+                rows.extend(item for item in page_rows if isinstance(item, dict))
+            next_page = rows_response.get("next")
+            if next_page in (None, "", 0, "0"):
+                break
+            try:
+                page = int(next_page)
+            except (TypeError, ValueError):
+                break
 
         position = 0
         for row in rows:
@@ -468,6 +498,9 @@ def fetch_pagebuilder(timeout: float) -> tuple[list[Channel], dict[str, int]]:
                     slug=slug,
                     source="pagebuilder",
                     scheduled=bool(item.get("is_scheduled")),
+                    schedule_at=clean_text(
+                        item.get("schedule_at") or item.get("scheduled_Date")
+                    ),
                     order=position,
                 )
                 logo = extract_logo(item)
@@ -483,127 +516,189 @@ def fetch_pagebuilder(timeout: float) -> tuple[list[Channel], dict[str, int]]:
     return channels, order_by_slug
 
 
-def discover_channels(timeout: float) -> list[Channel]:
-    """Reúne canais contínuos e programas programados das fontes oficiais."""
-    pagebuilder, order_by_slug = fetch_pagebuilder(timeout)
-    pagebuilder_by_slug = {channel.slug: channel for channel in pagebuilder}
+def fetch_watch_cached(
+    slug: str,
+    cache: dict[str, dict[str, Any] | None],
+    timeout: float,
+) -> dict[str, Any] | None:
+    """Consulta o detalhe individual do canal uma única vez por execução."""
+    if slug in cache:
+        return cache[slug]
+    try:
+        details = fetch_watch_stream(slug, timeout)
+    except FetchError as exc:
+        log(f"AVISO: detalhe de {slug} indisponível: {exc}")
+        details = None
+    cache[slug] = details
+    return details
 
-    # 1) Canais contínuos (type=1): estão no ar 24h.
-    continuous: list[Channel] = []
+
+def remember_list_item(item: dict[str, Any], info: dict[str, dict[str, str]]) -> None:
+    """Guarda título/URL/logo/horário devolvidos por /live/stream/list."""
+    slug = clean_text(item.get("slug"))
+    if not slug:
+        return
+    entry = info.setdefault(slug, {})
+
+    title = clean_text(item.get("title"))
+    if title and not entry.get("title"):
+        entry["title"] = title
+
+    url = clean_text(item.get("hls_url") or item.get("hls_playlist_url"))
+    if url and not entry.get("url"):
+        entry["url"] = url
+
+    logo = extract_logo(item)
+    if logo and not entry.get("logo"):
+        entry["logo"] = logo
+
+    if item.get("is_scheduled") is True or item.get("scheduled") is True:
+        entry["scheduled"] = "1"
+
+    if not entry.get("schedule_at"):
+        entry["schedule_at"] = clean_text(item.get("schedule_at"))
+
+
+def build_channel(
+    slug: str,
+    *,
+    timeout: float,
+    pagebuilder_by_slug: dict[str, Channel],
+    cache: dict[str, dict[str, Any] | None],
+    info: dict[str, dict[str, str]],
+    fallback_order: int,
+) -> Channel | None:
+    """Monta um canal unindo watch-stream, página "Ao Vivo" e listas da API.
+
+    Prioridade do endereço HLS: watch-stream (muda conforme o programa entra
+    no ar) e, quando ele não traz endereço — caso dos programas agendados
+    fora do horário — a URL oficial exibida na página "Ao Vivo".
+    """
+    local = pagebuilder_by_slug.get(slug)
+    listed = info.get(slug, {})
+    details = fetch_watch_cached(slug, cache, timeout)
+
+    title = ""
+    stream_url = ""
+    logo = ""
+    schedule_at = ""
+    scheduled = listed.get("scheduled") == "1"
+
+    if details:
+        title = clean_text(details.get("title"))
+        stream_url = clean_text(
+            details.get("hls_url") or details.get("hls_playlist_url")
+        )
+        logo = extract_logo(details)
+        schedule_at = clean_text(details.get("schedule_at"))
+        if details.get("scheduled") is True:
+            scheduled = True
+
+    if local is not None:
+        if not title:
+            title = local.title
+        if not stream_url:
+            stream_url = local.url
+        if not logo:
+            logo = local.logo
+        if not schedule_at:
+            schedule_at = local.extra.get("schedule_at", "")
+        if local.scheduled:
+            scheduled = True
+
+    if not title:
+        title = listed.get("title", "")
+    if not stream_url:
+        stream_url = listed.get("url", "")
+    if not logo:
+        logo = listed.get("logo", "")
+    if not schedule_at:
+        schedule_at = listed.get("schedule_at", "")
+
+    if not stream_url:
+        log(f"AVISO: canal {slug} sem endereço HLS em nenhuma fonte oficial.")
+        return None
+
+    channel = Channel(
+        title=title or slug,
+        url=stream_url,
+        slug=slug,
+        source="api",
+        scheduled=scheduled,
+        schedule_at=schedule_at,
+        order=local.order if local is not None else fallback_order,
+    )
+    if logo:
+        channel.attrs["tvg-logo"] = logo
+    if local is not None and local.extra.get("row"):
+        channel.extra["row"] = local.extra["row"]
+    return channel
+
+
+def discover_channels(timeout: float) -> list[Channel]:
+    """Reúne canais contínuos e programas agendados das fontes oficiais.
+
+    A página "Ao Vivo" (page builder) dá a ordem exibida no site; as listas
+    da API completam a descoberta caso a página falhe. Nenhum endereço é
+    inventado: tudo vem da API da Univervideo.
+    """
+    pagebuilder, _order_by_slug = fetch_pagebuilder(timeout)
+    pagebuilder_by_slug = {c.slug: c for c in pagebuilder if c.slug}
+    cache: dict[str, dict[str, Any] | None] = {}
+    info: dict[str, dict[str, str]] = {}
+    ordered: list[str] = []
+    seen: set[str] = set()
+
+    def register(slug: str) -> None:
+        if slug and slug not in seen:
+            seen.add(slug)
+            ordered.append(slug)
+
+    # 1) Canais contínuos (type=1): permanecem no ar 24h.
     try:
         for item in fetch_stream_list(1, timeout):
-            slug = clean_text(item.get("slug"))
-            if not slug:
-                continue
-            title = clean_text(item.get("title")) or slug
-            stream_url = clean_text(item.get("hls_url") or item.get("hls_playlist_url"))
-            logo = extract_logo(item)
-            local = pagebuilder_by_slug.get(slug)
-            if local:
-                if not stream_url:
-                    stream_url = local.url
-                if not logo:
-                    logo = local.logo
-            try:
-                details = fetch_watch_stream(slug, timeout)
-                api_title = clean_text(details.get("title"))
-                if api_title:
-                    title = api_title
-                details_url = clean_text(
-                    details.get("hls_url") or details.get("hls_playlist_url")
-                )
-                if details_url:
-                    stream_url = details_url
-                details_logo = extract_logo(details)
-                if details_logo:
-                    logo = details_logo
-            except FetchError as exc:
-                log(f"AVISO: detalhe de {slug} indisponível: {exc}")
-            if not stream_url:
-                log(f"AVISO: canal contínuo {slug} sem URL HLS.")
-                continue
-            channel = Channel(
-                title=title,
-                url=stream_url,
-                slug=slug,
-                source="api",
-                order=order_by_slug.get(slug, 10**6),
-            )
-            if logo:
-                channel.attrs["tvg-logo"] = logo
-            continuous.append(channel)
+            remember_list_item(item, info)
+            register(clean_text(item.get("slug")))
     except FetchError as exc:
         log(f"AVISO: lista de canais contínuos indisponível: {exc}")
 
-    # 2) Programas agendados: aparecem na página Ao Vivo mas só têm sinal
-    #    durante o horário de exibição. Continuam sendo candidatos: entram na
-    #    playlist quando o fluxo estiver de fato no ar.
-    scheduled: list[Channel] = []
-    known = {channel.slug for channel in continuous}
+    # 2) Programas agendados (sem o parâmetro type a lista traz os agendados).
     try:
         for item in fetch_stream_list(None, timeout):
+            remember_list_item(item, info)
             slug = clean_text(item.get("slug"))
-            if not slug or slug in known:
+            if not slug or slug in seen:
                 continue
-            if item.get("is_scheduled") is not True:
+            if not (
+                item.get("is_scheduled") is True or item.get("scheduled") is True
+            ):
                 continue
-            known.add(slug)
-            title = clean_text(item.get("title")) or slug
-            stream_url = clean_text(item.get("hls_url") or item.get("hls_playlist_url"))
-            logo = extract_logo(item)
-            local = pagebuilder_by_slug.get(slug)
-            if local:
-                title = local.title
-                if not stream_url:
-                    stream_url = local.url
-                if not logo:
-                    logo = local.logo
-            if not stream_url:
-                # A lista programada não traz o HLS; tenta o detalhe individual.
-                try:
-                    details = fetch_watch_stream(slug, timeout)
-                    stream_url = clean_text(
-                        details.get("hls_url") or details.get("hls_playlist_url")
-                    )
-                    api_title = clean_text(details.get("title"))
-                    if api_title:
-                        title = api_title
-                    details_logo = extract_logo(details)
-                    if details_logo:
-                        logo = details_logo
-                except FetchError:
-                    stream_url = ""
-            if not stream_url:
-                continue
-            channel = Channel(
-                title=title,
-                url=stream_url,
-                slug=slug,
-                source="scheduled",
-                scheduled=True,
-                order=1000 + order_by_slug.get(slug, len(scheduled)),
-            )
-            if logo:
-                channel.attrs["tvg-logo"] = logo
-            scheduled.append(channel)
+            register(slug)
     except FetchError as exc:
         log(f"AVISO: lista de programas agendados indisponível: {exc}")
 
-    # 3) Itens da página Ao Vivo que não apareceram nas listas acima.
+    # 3) Itens da página "Ao Vivo" que não apareceram nas listas acima.
     for local in pagebuilder:
-        if local.slug in known:
-            continue
-        if not local.url:
-            continue
-        known.add(local.slug)
-        local.order = 1000 + local.order
-        scheduled.append(local)
+        register(local.slug)
 
-    # Canais contínuos primeiro (são os que ficam no ar 24h), depois os
-    # programas agendados, ambos na ordem exibida no site.
-    continuous.sort(key=lambda c: (c.order, c.title.casefold()))
-    scheduled.sort(key=lambda c: (c.order, c.title.casefold()))
-    return continuous + scheduled
+    channels: list[Channel] = []
+    for position, slug in enumerate(ordered):
+        channel = build_channel(
+            slug,
+            timeout=timeout,
+            pagebuilder_by_slug=pagebuilder_by_slug,
+            cache=cache,
+            info=info,
+            fallback_order=10**6 + position,
+        )
+        if channel is not None:
+            channels.append(channel)
+
+    # Canais 24h primeiro; depois os programas, na ordem exibida no site.
+    channels.sort(
+        key=lambda c: (1 if c.scheduled else 0, c.order, c.title.casefold())
+    )
+    return channels
 
 
 # ---------------------------------------------------------------------------
@@ -647,14 +742,16 @@ def _first_segment_url(base_url: str, text: str) -> str:
     return ""
 
 
-def _check_first_segment(base_url: str, text: str, timeout: float) -> tuple[bool, str, bool]:
+def _check_first_segment(
+    base_url: str, text: str, timeout: float
+) -> tuple[bool, str, bool, bool]:
     """Garante que a playlist aponta para um segmento realmente acessível.
 
-    Retorna (ok, detalhe, falha_temporária).
+    Retorna (ok, detalhe, falha_temporária, fora_do_ar).
     """
     segment = _first_segment_url(base_url, text)
     if not segment:
-        return False, "sem URL de segmento", False
+        return False, "sem URL de segmento", False, True
     try:
         response = http_get(
             segment,
@@ -663,11 +760,12 @@ def _check_first_segment(base_url: str, text: str, timeout: float) -> tuple[bool
             headers={"Range": "bytes=0-4095"},
         )
     except FetchError as exc:
-        return False, f"segmento inacessível: {exc}", True
+        return False, f"segmento inacessível: {exc}", True, False
     if response.status in (200, 206) and response.body:
-        return True, f"segmento HTTP {response.status}", False
+        return True, f"segmento HTTP {response.status}", False, False
     transient = response.status in RETRYABLE_STATUS or response.status >= 500
-    return False, f"segmento HTTP {response.status}", transient
+    offair = response.status in (404, 410)
+    return False, f"segmento HTTP {response.status}", transient, offair
 
 
 def validate_live_hls(url: str, timeout: float) -> ValidationResult:
@@ -687,7 +785,13 @@ def validate_live_hls(url: str, timeout: float) -> ValidationResult:
         return ValidationResult(False, False, f"erro de rede: {exc}", transient=True)
 
     if response.status in (404, 410):
-        return ValidationResult(False, False, f"HTTP {response.status}", definitive=True)
+        return ValidationResult(
+            False,
+            False,
+            f"HTTP {response.status} (fluxo ainda não publicado)",
+            definitive=True,
+            offair=True,
+        )
     if response.status != 200:
         transient = response.status in RETRYABLE_STATUS or response.status >= 500
         return ValidationResult(
@@ -709,6 +813,7 @@ def validate_live_hls(url: str, timeout: float) -> ValidationResult:
         # O master sozinho não basta: é preciso confirmar a playlist de mídia.
         problems: list[str] = []
         variant_transient = False
+        variant_offair = False
         for variant in variants[:3]:
             variant_url = urllib.parse.urljoin(url, variant.strip())
             try:
@@ -724,6 +829,8 @@ def validate_live_hls(url: str, timeout: float) -> ValidationResult:
                     or variant_response.status >= 500
                 ):
                     variant_transient = True
+                if variant_response.status in (404, 410):
+                    variant_offair = True
                 continue
             variant_text = decode_body(variant_response.body).lstrip("\ufeff \t\r\n")
             if not variant_text.upper().startswith("#EXTM3U"):
@@ -734,6 +841,7 @@ def validate_live_hls(url: str, timeout: float) -> ValidationResult:
                 continue
             if not _has_segments(variant_text):
                 problems.append("variante sem segmentos")
+                variant_offair = True
                 continue
             if "#EXT-X-ENDLIST" in variant_text:
                 return ValidationResult(
@@ -742,12 +850,16 @@ def validate_live_hls(url: str, timeout: float) -> ValidationResult:
                     f"playlist fechada (gravada), não é transmissão ao vivo: {variant_url}",
                     url_checked=variant_url,
                 )
-            segment_ok, segment_detail, segment_transient = _check_first_segment(
-                variant_url, variant_text, timeout
-            )
+            (
+                segment_ok,
+                segment_detail,
+                segment_transient,
+                segment_offair,
+            ) = _check_first_segment(variant_url, variant_text, timeout)
             if not segment_ok:
                 problems.append(segment_detail)
                 variant_transient = variant_transient or segment_transient
+                variant_offair = variant_offair or segment_offair
                 continue
             return ValidationResult(
                 True,
@@ -761,12 +873,20 @@ def validate_live_hls(url: str, timeout: float) -> ValidationResult:
             "master HLS sem playlist de mídia utilizável: " + "; ".join(problems),
             url_checked=url,
             transient=variant_transient,
+            offair=variant_offair and not variant_transient,
         )
 
     if not _is_media_playlist(text):
-        return ValidationResult(False, False, "manifesto HLS sem playlist de mídia")
+        return ValidationResult(
+            False,
+            False,
+            "manifesto HLS sem playlist de mídia",
+            offair=True,
+        )
     if not _has_segments(text):
-        return ValidationResult(False, False, "playlist de mídia sem segmentos")
+        return ValidationResult(
+            False, False, "playlist de mídia sem segmentos", offair=True
+        )
     if "#EXT-X-ENDLIST" in text:
         return ValidationResult(
             False,
@@ -774,9 +894,12 @@ def validate_live_hls(url: str, timeout: float) -> ValidationResult:
             "playlist fechada (gravada), não é transmissão ao vivo",
             url_checked=url,
         )
-    segment_ok, segment_detail, segment_transient = _check_first_segment(
-        url, text, timeout
-    )
+    (
+        segment_ok,
+        segment_detail,
+        segment_transient,
+        segment_offair,
+    ) = _check_first_segment(url, text, timeout)
     if not segment_ok:
         return ValidationResult(
             False,
@@ -784,6 +907,7 @@ def validate_live_hls(url: str, timeout: float) -> ValidationResult:
             f"playlist ao vivo sem segmento acessível: {segment_detail}",
             url_checked=url,
             transient=segment_transient,
+            offair=segment_offair,
         )
     return ValidationResult(
         True,
@@ -855,20 +979,33 @@ def merge_channels(
     fresh: list[Channel],
     existing: list[Channel],
 ) -> list[Channel]:
-    by_url: dict[str, Channel] = {}
-    by_name: dict[str, Channel] = {}
+    """Junta o resultado desta execução com a playlist atual, sem duplicar.
+
+    Regras:
+      * uma entrada por URL normalizada;
+      * registros com o mesmo nome e sem slug de um dos lados são o mesmo
+        canal (é o caso das entradas já gravadas na playlist);
+      * nomes iguais com slugs diferentes são streams distintos usados pelo
+        próprio site (ex.: o mesmo programa transmitido em outro idioma) e
+        são mantidos como entradas separadas.
+    """
     existing_by_url = {normalize_url(item.url): item for item in existing}
     existing_by_name = {item.key(): item for item in existing}
+    merged: list[Channel] = []
+
+    def same_channel(left: Channel, right: Channel) -> bool:
+        if normalize_url(left.url) == normalize_url(right.url):
+            return True
+        if left.slug and right.slug:
+            return left.slug == right.slug
+        return left.key() == right.key()
 
     def add(channel: Channel) -> bool:
-        url_key = normalize_url(channel.url)
-        name_key = channel.key()
-        if not url_key or not name_key:
+        if not normalize_url(channel.url) or not channel.key():
             return False
-        if url_key in by_url or name_key in by_name:
+        if any(same_channel(channel, other) for other in merged):
             return False
-        by_url[url_key] = channel
-        by_name[name_key] = channel
+        merged.append(channel)
         return True
 
     # 1) Canais confirmados nesta execução.
@@ -887,15 +1024,18 @@ def merge_channels(
     # 2) Canais antigos que não foram confirmados agora. Nunca são removidos
     #    por falha temporária de conexão ou da API (regra obrigatória).
     for channel in existing:
-        url_key = normalize_url(channel.url)
-        name_key = channel.key()
-        if url_key in by_url or name_key in by_name:
-            continue
         add(channel)
 
-    ordered = list(by_url.values())
-    ordered.sort(key=lambda item: (item.order, item.title.casefold()))
-    return ordered
+    # Canais 24h primeiro, depois os programas na ordem do site e, por fim,
+    # entradas antigas que não apareceram nesta descoberta.
+    merged.sort(
+        key=lambda item: (
+            1 if (item.scheduled or item.source == "preserved") else 0,
+            item.order,
+            item.title.casefold(),
+        )
+    )
+    return merged
 
 
 # ---------------------------------------------------------------------------
@@ -995,7 +1135,12 @@ def run(argv: list[str] | None = None) -> int:
             channel.validation_detail = result.detail
             channel.validation_transient = result.transient
         if args.verbose or not result.ok:
-            status = "OK" if result.ok and result.live else "FALHA"
+            if result.ok and result.live:
+                status = "OK"
+            elif result.offair and not result.transient:
+                status = "FORA DO AR"
+            else:
+                status = "FALHA"
             log(f"  [{status}] {channel.title}: {target} — {result.detail}")
         return result
 
@@ -1032,6 +1177,17 @@ def run(argv: list[str] | None = None) -> int:
             channel.validation_transient = result.transient
             if adopt_previous(channel):
                 validated.append(channel)
+                continue
+            # Programa agendado fora do horário: o endereço vem da página
+            # oficial do site e passa a funcionar na hora da exibição. Ele
+            # entra na playlist (não é link inventado nem falha da API).
+            if channel.scheduled and result.offair and not result.transient:
+                channel.validation_detail = f"fora do ar agora; {result.detail}"
+                validated.append(channel)
+                log(
+                    f"  [AGENDADO] {channel.title}: fora do ar agora; "
+                    "URL oficial do site mantida."
+                )
                 continue
             pending.append((channel, result))
 
@@ -1077,7 +1233,17 @@ def run(argv: list[str] | None = None) -> int:
         log("ERRO: playlist resultante vazia.")
         return 1
 
-    preserved = sum(1 for channel in merged if channel.source == "preserved")
+    # Canais da playlist anterior que continuam presentes na nova.
+    merged_names = {channel.key() for channel in merged}
+    merged_urls = {normalize_url(channel.url) for channel in merged}
+    preserved = sum(
+        1
+        for item in existing
+        if item.key() in merged_names or normalize_url(item.url) in merged_urls
+    )
+    preserved_only = sum(
+        1 for channel in merged if channel.source == "preserved"
+    )
 
     if not args.no_validate:
         for channel in merged:
@@ -1131,29 +1297,45 @@ def run(argv: list[str] | None = None) -> int:
         log(f"  [LOGO] {channel.title}: logo inválido; campo removido.")
         channel.attrs.pop("tvg-logo", None)
 
-    invalid = [] if args.no_validate else [c for c in merged if not c.verified]
     valid_urls = (
         set()
         if args.no_validate
         else {normalize_url(channel.url) for channel in merged if channel.verified}
     )
+    scheduled_offair = (
+        []
+        if args.no_validate
+        else [c for c in merged if not c.verified and c.scheduled]
+    )
+    warnings = (
+        []
+        if args.no_validate
+        else [c for c in merged if not c.verified and not c.scheduled]
+    )
 
     content = render_playlist(merged)
 
     log("-" * 60)
-    log(f"Itens descobertos na página Ao Vivo: {len(discovered)}")
+    log(f"Canais descobertos (página Ao Vivo + API): {len(discovered)}")
     log(f"  - canais 24h: {sum(1 for c in discovered if not c.scheduled)}")
     log(f"  - programas agendados: {sum(1 for c in discovered if c.scheduled)}")
-    log(f"Canais ao vivo confirmados: {len(validated)}")
+    log(f"Canais ao vivo confirmados: {len(valid_urls)}")
+    log(f"Programas fora do horário (URL oficial mantida): {len(scheduled_offair)}")
     log(f"Canais na playlist final: {len(merged)}")
-    log(f"Links verificados: {len(checked_urls)}")
-    log(f"Links válidos: {len(valid_urls)}")
-    log(f"Canais preservados: {preserved}")
+    log(f"Links testados: {len(checked_urls)}")
+    log(f"Links HLS válidos: {len(valid_urls)}")
+    log(f"Canais preservados da playlist anterior: {preserved}")
+    log(f"Entradas antigas sem descoberta nova (mantidas): {preserved_only}")
     log(f"Logos verificados: {len(logo_results)}")
     log(f"Logos válidos: {sum(1 for ok, _ in logo_results.values() if ok)}")
-    if invalid:
-        log(f"AVISOS de validação: {len(invalid)}")
-        for channel in invalid:
+    if scheduled_offair:
+        log("Programas agendados, ainda sem sinal:")
+        for channel in scheduled_offair:
+            when = channel.schedule_at or "horário não informado"
+            log(f"  - {channel.title} (exibição: {when})")
+    if warnings:
+        log(f"AVISOS de validação: {len(warnings)}")
+        for channel in warnings:
             log(f"  - {channel.title}: {channel.validation_detail}")
     log("-" * 60)
 

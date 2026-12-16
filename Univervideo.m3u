@@ -1,6 +1,4 @@
 #EXTM3U
-#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/15-12-2026/1797345421095-blob.jpg",Fogo & Poder (11h)
-https://index.akamaized.net/hls/live/2098925/tvtemplouniver15121/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/11-12-2026/1797012035018-blob.jpg",Canal Jejum
 https://index.akamaized.net/hls/live/2098925/canaldojejum/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/30-10-2026/1793389960378-blob.jpg",TV Templo
@@ -9,7 +7,33 @@ https://644398c.ha.azioncdn.net/primary/tvtemplo_480p.sdp/playlist.m3u8
 https://644398c.ha.azioncdn.net/primary/tvuniversal_480p.sdp/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/30-10-2026/1793387847793-blob.jpg",Rede Aleluia (Rádio)
 https://cdn-redealeluia.azrmcsoftbroadcast.com.br/live/redealeluia.m3u8
-#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/14-12-2026/1797273172538-blob.jpg",Palavra Amiga (12h)
-https://index.akamaized.net/hls/live/2098925/programas15121/master.m3u8
-#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/13-12-2026/1797145922292-blob.jpg",Live FJU (16h)
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/15-12-2026/1797356990549-blob.jpg",Estudo da Palavra de Deus (20h)
+https://index.akamaized.net/hls/live/2098925/templo1612/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/14-12-2026/1797273779349-blob.jpg",Fala Que Eu Te Escuto (0h45)
+https://index.akamaized.net/hls/live/2098925/programas1612/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/15-12-2026/1797356282532-blob.jpg",Morning Show (7h)
+https://index.akamaized.net/hls/live/2098925/tvtemplouniver1612/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/15-12-2026/1797356513416-blob.jpg",Inteligência e Fé com Renato Cardoso (8h)
+https://index.akamaized.net/hls/live/2098925/programas16121/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/15-12-2026/1797356626968-blob.jpg",Fogo & Poder (11h)
+https://index.akamaized.net/hls/live/2098925/tvtemplouniver16121/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/15-12-2026/1797356840854-blob.jpg",Palavra Amiga (12h)
+https://index.akamaized.net/hls/live/2098925/programas16122/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/15-12-2026/1797357140215-blob.jpg",Live FJU (16h)
 https://bramd.akamaized.net/hls/live/20005656/podcast/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/15-12-2026/1797357376572-blob.jpg",Palavra Amiga (23h)
+https://index.akamaized.net/hls/live/2098925/programas16123/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/15-12-2026/1797357493100-blob.jpg",Fala Que Eu Te Escuto (0h45)
+https://index.akamaized.net/hls/live/2098925/programas1712/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/15-12-2026/1797359691554-blob.jpg",Escola da Fé Inteligente (17h30)
+https://africadosul.akamaized.net/hls/live/2099177/africa/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/15-12-2026/1797359338906-blob.jpg",Escola da Fé - Holanda (19h30)
+https://franca-univerlive.akamaized.net/hls/live/2099443/holanda/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/15-12-2026/1797359153247-blob.jpg",Escola da Fé (19h30)
+https://franca-univerlive.akamaized.net/hls/live/2099443/franca/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/15-12-2026/1797358775569-blob.jpg",Escola da Fé - Inglaterra (19h30)
+https://reinounido.akamaized.net/hls/live/2099176/reinounido/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/15-12-2026/1797358503010-blob.jpg",Estudo da Palavra de Deus (20h)
+https://index.akamaized.net/hls/live/2098925/tsespanhol1612/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/15-12-2026/1797358039849-blob.jpg",Estudo da Palavra de Deus | Argentina (20h)
+https://index.akamaized.net/hls/live/2098925/argentina/playlist.m3u8
