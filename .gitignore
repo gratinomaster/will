@@ -1,0 +1,3 @@
+# Bytecode Python gerado pelos scripts (evita lixo nos commits do Actions)
+__pycache__/
+*.py[cod]

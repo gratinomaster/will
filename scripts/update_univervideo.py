@@ -15,16 +15,26 @@ Fontes oficiais usadas (nenhum link é inventado):
 
 Comportamento (regras obrigatórias):
   * Nunca grava uma playlist vazia.
+  * A estrutura final é conferida antes de gravar (cabeçalho, par
+    EXTINF↔URL, títulos e ausência de URLs duplicadas); havendo qualquer
+    problema, o arquivo atual permanece intacto.
   * Se a API falhar, mantém a playlist atual intacta.
   * Canais existentes nunca são removidos por falha temporária.
+  * Canais que vêm da grade oficial nunca são descartados por o link não
+    responder num instante: o endereço é o do próprio site.
+  * Uma entrada antiga só sai da playlist quando a descoberta oficial está
+    completa e uma nova verificação (após pausa) confirma que o link não
+    reproduz nada; o que ainda toca é preservado.
   * Falhas aparentemente transitórias (rede, 5xx, 429) recebem uma nova
-    tentativa antes de o canal ficar fora da playlist.
+    tentativa; canais da grade oficial nunca saem da playlist por falha
+    temporária.
   * Nada é duplicado: uma entrada por URL e uma por canal (slug). Quando a
     API devolve o mesmo nome oficial para streams diferentes (slug
     diferente), ambos são mantidos — os nomes nunca são inventados.
   * Todo link vem de fonte oficial da Univervideo (watch-stream ou página
     "Ao Vivo") e é testado no servidor: manifesto, playlist de mídia com
-    segmentos e ausência de #EXT-X-ENDLIST (transmissão ao vivo).
+    segmentos. Um fluxo com #EXT-X-ENDLIST não é transmissão ao vivo, mas é
+    mantido quando é o endereço oficial do canal.
   * Programas agendados ainda fora do horário (HTTP 404/410 ou master sem
     playlist de mídia) continuam na playlist com o endereço oficial do site,
     para funcionarem na hora da exibição.
@@ -37,6 +47,7 @@ Uso:
   python3 scripts/update_univervideo.py                # atualiza a playlist
   python3 scripts/update_univervideo.py --dry-run      # só mostra o resultado
   python3 scripts/update_univervideo.py --verbose      # detalha cada canal
+  python3 scripts/update_univervideo.py --verify-only  # testa a playlist atual
 """
 
 from __future__ import annotations
@@ -108,6 +119,11 @@ class ValidationResult:
     # programa agendado fora do horário de exibição.
     offair: bool = False
     url_checked: str = ""
+    # True quando o endereço entrega uma playlist de mídia com segmentos —
+    # vivo ou já gravado. Diferente de `ok`, um registro encerrado
+    # (#EXT-X-ENDLIST) continua *reproduzível* e por isso não pode ser
+    # descartado como link morto (regra: preservar o que ainda funciona).
+    playable: bool = False
 
 
 @dataclass
@@ -125,6 +141,9 @@ class Channel:
     live: bool = False
     validation_detail: str = ""
     validation_transient: bool = False
+    validation_offair: bool = False
+    # O endereço ainda entrega algo reproduzível (mesmo que gravado)?
+    validation_playable: bool = False
     extra: dict[str, Any] = field(default_factory=dict)
     # Atributos EXTINF preservados (tvg-id, tvg-logo, group-title, ...).
     attrs: dict[str, str] = field(default_factory=dict)
@@ -432,14 +451,15 @@ def fetch_watch_stream(slug: str, timeout: float) -> dict[str, Any]:
     return response
 
 
-def fetch_pagebuilder(timeout: float) -> tuple[list[Channel], dict[str, int]]:
+def fetch_pagebuilder(timeout: float) -> tuple[list[Channel], dict[str, int], bool]:
     """Lê a página oficial "Ao Vivo" (br-ao-vivo).
 
-    Retorna (canais na ordem exibida no site, ordem por slug).
+    Retorna (canais na ordem exibida no site, ordem por slug, leitura_completa).
     Falhas aqui nunca impedem a atualização.
     """
     channels: list[Channel] = []
     order_by_slug: dict[str, int] = {}
+    completed = False
     try:
         menu = get_json(f"{MEDIA_BASE}/pagebuilder/menu?country=BR&lang=pt", timeout=timeout)
         labels = (menu.get("response") or {}).get("labels") or []
@@ -456,7 +476,7 @@ def fetch_pagebuilder(timeout: float) -> tuple[list[Channel], dict[str, int]]:
 
         if not page_id:
             log("AVISO: página Ao Vivo não encontrada no page builder.")
-            return channels, order_by_slug
+            return channels, order_by_slug, completed
 
         rows: list[dict[str, Any]] = []
         page = 1
@@ -479,6 +499,8 @@ def fetch_pagebuilder(timeout: float) -> tuple[list[Channel], dict[str, int]]:
                 page = int(next_page)
             except (TypeError, ValueError):
                 break
+
+        completed = bool(rows)
 
         position = 0
         for row in rows:
@@ -512,8 +534,9 @@ def fetch_pagebuilder(timeout: float) -> tuple[list[Channel], dict[str, int]]:
                 position += 1
     except (FetchError, ValueError, TypeError) as exc:
         log(f"AVISO: não foi possível ler a página Ao Vivo: {exc}")
+        completed = False
 
-    return channels, order_by_slug
+    return channels, order_by_slug, completed
 
 
 def fetch_watch_cached(
@@ -635,14 +658,20 @@ def build_channel(
     return channel
 
 
-def discover_channels(timeout: float) -> list[Channel]:
+def discover_channels(timeout: float) -> tuple[list[Channel], bool]:
     """Reúne canais contínuos e programas agendados das fontes oficiais.
 
     A página "Ao Vivo" (page builder) dá a ordem exibida no site; as listas
     da API completam a descoberta caso a página falhe. Nenhum endereço é
     inventado: tudo vem da API da Univervideo.
+
+    O segundo valor indica descoberta completa (page builder + as duas listas
+    da API responderam). Só com descoberta completa o chamador pode remover
+    entradas antigas que não pertençam mais à grade oficial.
     """
-    pagebuilder, _order_by_slug = fetch_pagebuilder(timeout)
+    pagebuilder, _order_by_slug, pagebuilder_ok = fetch_pagebuilder(timeout)
+    list_type1_ok = False
+    list_all_ok = False
     pagebuilder_by_slug = {c.slug: c for c in pagebuilder if c.slug}
     cache: dict[str, dict[str, Any] | None] = {}
     info: dict[str, dict[str, str]] = {}
@@ -659,6 +688,7 @@ def discover_channels(timeout: float) -> list[Channel]:
         for item in fetch_stream_list(1, timeout):
             remember_list_item(item, info)
             register(clean_text(item.get("slug")))
+        list_type1_ok = True
     except FetchError as exc:
         log(f"AVISO: lista de canais contínuos indisponível: {exc}")
 
@@ -674,6 +704,7 @@ def discover_channels(timeout: float) -> list[Channel]:
             ):
                 continue
             register(slug)
+        list_all_ok = True
     except FetchError as exc:
         log(f"AVISO: lista de programas agendados indisponível: {exc}")
 
@@ -698,7 +729,13 @@ def discover_channels(timeout: float) -> list[Channel]:
     channels.sort(
         key=lambda c: (1 if c.scheduled else 0, c.order, c.title.casefold())
     )
-    return channels
+    complete = (
+        pagebuilder_ok
+        and list_type1_ok
+        and list_all_ok
+        and bool(channels)
+    )
+    return channels, complete
 
 
 # ---------------------------------------------------------------------------
@@ -849,6 +886,7 @@ def validate_live_hls(url: str, timeout: float) -> ValidationResult:
                     False,
                     f"playlist fechada (gravada), não é transmissão ao vivo: {variant_url}",
                     url_checked=variant_url,
+                    playable=True,
                 )
             (
                 segment_ok,
@@ -866,6 +904,7 @@ def validate_live_hls(url: str, timeout: float) -> ValidationResult:
                 True,
                 f"master + playlist de mídia ao vivo ({variant_url}); {segment_detail}",
                 url_checked=variant_url,
+                playable=True,
             )
         return ValidationResult(
             False,
@@ -893,6 +932,7 @@ def validate_live_hls(url: str, timeout: float) -> ValidationResult:
             False,
             "playlist fechada (gravada), não é transmissão ao vivo",
             url_checked=url,
+            playable=True,
         )
     (
         segment_ok,
@@ -914,6 +954,7 @@ def validate_live_hls(url: str, timeout: float) -> ValidationResult:
         True,
         f"playlist de mídia ao vivo; {segment_detail}",
         url_checked=url,
+        playable=True,
     )
 
 
@@ -975,6 +1016,60 @@ def read_existing_playlist(path: Path) -> list[Channel]:
 # ---------------------------------------------------------------------------
 
 
+def build_previous_indexes(
+    existing: list[Channel],
+) -> tuple[dict[str, Channel], dict[str, list[Channel]]]:
+    """Indexa a playlist atual por URL normalizada e por nome normalizado.
+
+    O índice por nome guarda uma *lista*: a Univervideo usa o mesmo título
+    oficial em streams diferentes (ex.: "Terapia do Amor (20h)" em pt, México
+    e EUA), então um único registro por nome apontaria para o canal errado.
+    """
+    by_url: dict[str, Channel] = {}
+    by_name: dict[str, list[Channel]] = {}
+    for item in existing:
+        url_key = normalize_url(item.url)
+        if url_key:
+            by_url.setdefault(url_key, item)
+        by_name.setdefault(item.key(), []).append(item)
+    return by_url, by_name
+
+
+def find_previous(
+    channel: Channel,
+    by_url: dict[str, Channel],
+    by_name: dict[str, list[Channel]],
+) -> Channel | None:
+    """Encontra o registro anterior do mesmo canal, sem ambiguidade.
+
+    Ordem de correspondência:
+      1. URL exata (canal cujo endereço não mudou);
+      2. nome, quando existe apenas um canal com esse nome;
+      3. nome + mesmo logo, quando o título se repete em streams distintos.
+
+    Se o nome for ambíguo e não houver como desambiguar, devolve None: é
+    melhor não herdar URL/logo de outro canal do que associar o dado errado.
+    """
+    previous = by_url.get(normalize_url(channel.url))
+    if previous is not None:
+        return previous
+
+    candidates = by_name.get(channel.key(), [])
+    if not candidates:
+        return None
+    if len(candidates) == 1:
+        return candidates[0]
+
+    logo = normalize_url(channel.logo)
+    if logo:
+        same_logo = [
+            item for item in candidates if normalize_url(item.logo) == logo
+        ]
+        if len(same_logo) == 1:
+            return same_logo[0]
+    return None
+
+
 def merge_channels(
     fresh: list[Channel],
     existing: list[Channel],
@@ -989,8 +1084,7 @@ def merge_channels(
         próprio site (ex.: o mesmo programa transmitido em outro idioma) e
         são mantidos como entradas separadas.
     """
-    existing_by_url = {normalize_url(item.url): item for item in existing}
-    existing_by_name = {item.key(): item for item in existing}
+    existing_by_url, existing_by_name = build_previous_indexes(existing)
     merged: list[Channel] = []
 
     def same_channel(left: Channel, right: Channel) -> bool:
@@ -1012,9 +1106,7 @@ def merge_channels(
     for channel in fresh:
         # Preserva metadados já existentes (tvg-id, tvg-logo, group-title...)
         # quando a API não os fornece novamente.
-        previous = existing_by_name.get(channel.key()) or existing_by_url.get(
-            normalize_url(channel.url)
-        )
+        previous = find_previous(channel, existing_by_url, existing_by_name)
         if previous is not None:
             for name, value in previous.attrs.items():
                 if not clean_text(channel.attrs.get(name)):
@@ -1054,6 +1146,52 @@ def render_playlist(channels: Iterable[Channel]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def validate_playlist_text(content: str) -> list[str]:
+    """Checagem estrutural da playlist antes de gravar.
+
+    Devolve a lista de problemas encontrados. Se houver qualquer erro, o
+    arquivo atual é mantido intacto (nunca se grava uma playlist quebrada).
+    """
+    errors: list[str] = []
+    lines = [line.strip() for line in content.splitlines() if line.strip()]
+
+    if not lines or lines[0] != "#EXTM3U":
+        return ["cabeçalho #EXTM3U ausente ou na posição errada"]
+
+    pending = False
+    urls: list[str] = []
+    for line in lines[1:]:
+        if line.startswith("#EXTINF:"):
+            if pending:
+                errors.append("#EXTINF sem URL correspondente")
+                pending = False
+            _attrs, title = parse_extinf(line[len("#EXTINF:"):])
+            if not title:
+                errors.append(f"#EXTINF sem título: {line}")
+            pending = True
+        elif line.startswith("#"):
+            continue
+        elif line.startswith(("http://", "https://")):
+            if not pending:
+                errors.append(f"URL sem #EXTINF: {line}")
+            pending = False
+            urls.append(line)
+        else:
+            errors.append(f"linha inválida: {line}")
+
+    if pending:
+        errors.append("último #EXTINF sem URL")
+
+    if not urls:
+        errors.append("playlist sem nenhuma URL")
+
+    repeated = sorted({url for url in urls if urls.count(url) > 1})
+    for url in repeated:
+        errors.append(f"URL duplicada: {url}")
+
+    return errors
+
+
 def write_atomic(path: Path, content: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(f".{path.name}.tmp")
@@ -1087,6 +1225,14 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Mostra o resultado sem gravar a playlist.",
     )
+    parser.add_argument(
+        "--verify-only",
+        action="store_true",
+        help=(
+            "Apenas testa os links e logos da playlist atual "
+            "(não consulta a API nem grava nada)."
+        ),
+    )
     parser.add_argument("--verbose", action="store_true", help="Exibe detalhes de cada canal.")
     return parser
 
@@ -1108,14 +1254,17 @@ def run(argv: list[str] | None = None) -> int:
     # ------------------------------------------------------------------
     discovered: list[Channel] = []
     discovery_ok = True
+    discovery_complete = False
     try:
-        discovered = discover_channels(timeout=args.timeout)
+        discovered, discovery_complete = discover_channels(timeout=args.timeout)
     except FetchError as exc:
         discovery_ok = False
+        discovery_complete = False
         log(f"AVISO: API indisponível: {exc}")
         log("A playlist existente será mantida sem alterações.")
     except Exception as exc:  # noqa: BLE001 - segurança: nunca perder a playlist
         discovery_ok = False
+        discovery_complete = False
         log(f"AVISO: erro inesperado ao descobrir canais: {type(exc).__name__}: {exc}")
         log("A playlist existente será mantida sem alterações.")
 
@@ -1134,9 +1283,14 @@ def run(argv: list[str] | None = None) -> int:
             channel.live = result.live
             channel.validation_detail = result.detail
             channel.validation_transient = result.transient
-        if args.verbose or not result.ok:
+            channel.validation_offair = result.offair
+            channel.validation_playable = result.playable
+        if args.verbose or args.verify_only or not result.ok:
             if result.ok and result.live:
                 status = "OK"
+            elif result.playable:
+                # Entrega segmentos, mas é uma gravação (programa encerrado).
+                status = "GRAVADO"
             elif result.offair and not result.transient:
                 status = "FORA DO AR"
             else:
@@ -1144,16 +1298,68 @@ def run(argv: list[str] | None = None) -> int:
             log(f"  [{status}] {channel.title}: {target} — {result.detail}")
         return result
 
-    existing_by_name = {item.key(): item for item in existing}
-    existing_by_url = {normalize_url(item.url): item for item in existing}
+    # ------------------------------------------------------------------
+    # Modo verificação: só testa a playlist atual, nada é gravado
+    # ------------------------------------------------------------------
+    if args.verify_only:
+        if not existing:
+            log("ERRO: playlist vazia ou ausente; nada para verificar.")
+            return 1
+        live_ok = 0
+        recorded = 0
+        offair = 0
+        transient_failures = 0
+        logo_ok = 0
+        logo_pending = 0
+        seen_urls: set[str] = set()
+        duplicates = 0
+        for channel in existing:
+            url_key = normalize_url(channel.url)
+            if url_key in seen_urls:
+                duplicates += 1
+                log(f"  [DUPLICADO] {channel.title}: {channel.url}")
+            seen_urls.add(url_key)
+
+            result = check(channel)
+            if result.ok and result.live:
+                live_ok += 1
+            elif result.transient:
+                transient_failures += 1
+            elif result.playable:
+                # Ainda entrega segmentos (programa já encerrado/gravado):
+                # o link funciona, apenas não é transmissão ao vivo agora.
+                recorded += 1
+            else:
+                offair += 1
+
+            logo = channel.logo
+            if logo:
+                ok, _transient = validate_image(logo, timeout=args.timeout)
+                if ok:
+                    logo_ok += 1
+                else:
+                    logo_pending += 1
+                    log(f"  [LOGO] {channel.title}: logo sem confirmar ({logo})")
+
+        log("-" * 60)
+        log(f"Canais na playlist: {len(existing)}")
+        log(f"URLs distintos: {len(seen_urls)} (duplicados: {duplicates})")
+        log(f"Links HLS ao vivo: {live_ok}")
+        log(f"Links reproduzíveis (gravação encerrada): {recorded}")
+        log(f"Fluxos fora do ar agora: {offair}")
+        log(f"Falhas temporárias: {transient_failures}")
+        log(f"Logos válidos: {logo_ok} (sem confirmar: {logo_pending})")
+        log("Modo verificação: nenhuma alteração gravada.")
+        log("-" * 60)
+        return 0 if (live_ok or recorded) else 1
+
+    existing_by_url, existing_by_name = build_previous_indexes(existing)
 
     if not args.no_validate:
 
         def adopt_previous(channel: Channel) -> bool:
             """Reutiliza o link antigo do canal quando ele ainda está no ar."""
-            previous = existing_by_name.get(channel.key()) or existing_by_url.get(
-                normalize_url(channel.url)
-            )
+            previous = find_previous(channel, existing_by_url, existing_by_name)
             if previous is None or normalize_url(previous.url) == normalize_url(channel.url):
                 return False
             old_result = check(channel, previous.url)
@@ -1209,8 +1415,17 @@ def run(argv: list[str] | None = None) -> int:
                 result = retry
             still_pending.append((channel, result))
 
-        for channel, _result in still_pending:
-            log(f"  [MANTER] {channel.title}: fora do ar agora; não incluída.")
+        for channel, result in still_pending:
+            # Canal da grade oficial: o endereço veio do próprio site, então ele
+            # é mantido mesmo sem sinal neste instante (falha temporária do CDN,
+            # encoder reiniciando ou programa recém-encerrado). As regras são
+            # preservar e nunca descartar por indisponibilidade momentânea.
+            channel.validation_detail = f"sem sinal agora; {result.detail}"
+            validated.append(channel)
+            log(
+                f"  [OFICIAL] {channel.title}: sem sinal agora; mantido por "
+                "pertencer à grade oficial."
+            )
     else:
         validated = list(discovered)
 
@@ -1233,6 +1448,65 @@ def run(argv: list[str] | None = None) -> int:
         log("ERRO: playlist resultante vazia.")
         return 1
 
+    if not args.no_validate:
+        for channel in merged:
+            if channel.source == "preserved" and channel.validation_detail == "entrada existente":
+                check(channel)
+
+    # Entradas antigas que não pertencem mais à grade oficial só são removidas
+    # quando a descoberta foi completa (página Ao Vivo + listas da API) e o
+    # link não entrega nada reproduzível — confirmado por uma nova verificação
+    # depois de uma pausa. Um endereço que ainda toca (mesmo como gravação
+    # encerrada), uma falha temporária de rede/servidor ou um canal que
+    # permanece na grade oficial nunca são removidos.
+    if discovery_complete and not args.no_validate:
+        candidates = [
+            channel
+            for channel in merged
+            if channel.source == "preserved"
+            and not (channel.verified and channel.live)
+            and not channel.validation_transient
+            and not channel.validation_playable
+        ]
+        if candidates:
+            log(
+                f"Confirmando {len(candidates)} entrada(s) fora da grade "
+                "oficial antes de considerar remoção..."
+            )
+            time.sleep(10.0)
+
+        candidate_ids = {id(channel) for channel in candidates}
+        kept: list[Channel] = []
+        pruned: list[Channel] = []
+        for channel in merged:
+            if id(channel) not in candidate_ids:
+                kept.append(channel)
+                continue
+            confirm = validate_live_hls(channel.url, timeout=args.timeout)
+            checked_urls.add(normalize_url(channel.url))
+            if confirm.playable or confirm.transient:
+                channel.validation_playable = confirm.playable
+                channel.validation_transient = confirm.transient
+                channel.validation_detail = confirm.detail
+                kept.append(channel)
+                log(
+                    f"  [MANTER] {channel.title}: nova verificação confirmou o "
+                    "link; preservado."
+                )
+                continue
+            channel.validation_detail = confirm.detail
+            pruned.append(channel)
+
+        if pruned and kept:
+            merged = kept
+            for channel in pruned:
+                log(
+                    f"  [REMOVER] {channel.title}: fora da grade oficial e o "
+                    f"link não reproduz nada ({channel.validation_detail})."
+                )
+        elif pruned:
+            log("AVISO: todos os canais seriam removidos; playlist preservada.")
+
     # Canais da playlist anterior que continuam presentes na nova.
     merged_names = {channel.key() for channel in merged}
     merged_urls = {normalize_url(channel.url) for channel in merged}
@@ -1244,11 +1518,6 @@ def run(argv: list[str] | None = None) -> int:
     preserved_only = sum(
         1 for channel in merged if channel.source == "preserved"
     )
-
-    if not args.no_validate:
-        for channel in merged:
-            if channel.source == "preserved" and channel.validation_detail == "entrada existente":
-                check(channel)
 
     # ------------------------------------------------------------------
     # Validação dos tvg-logo (imagens oficiais do CDN da Univervideo)
@@ -1270,9 +1539,7 @@ def run(argv: list[str] | None = None) -> int:
         if ok:
             continue
 
-        previous = existing_by_name.get(channel.key()) or existing_by_url.get(
-            normalize_url(channel.url)
-        )
+        previous = find_previous(channel, existing_by_url, existing_by_name)
         fallback = previous.logo if previous is not None else ""
         if (
             fallback
@@ -1305,15 +1572,37 @@ def run(argv: list[str] | None = None) -> int:
     scheduled_offair = (
         []
         if args.no_validate
-        else [c for c in merged if not c.verified and c.scheduled]
+        else [
+            c
+            for c in merged
+            if not c.verified and c.scheduled and not c.validation_playable
+        ]
+    )
+    recorded = (
+        []
+        if args.no_validate
+        else [c for c in merged if not c.verified and c.validation_playable]
     )
     warnings = (
         []
         if args.no_validate
-        else [c for c in merged if not c.verified and not c.scheduled]
+        else [
+            c
+            for c in merged
+            if not c.verified and not c.scheduled and not c.validation_playable
+        ]
     )
 
     content = render_playlist(merged)
+
+    # Estrutura conferida antes de qualquer gravação: se houver problema,
+    # o arquivo atual permanece intacto.
+    structural_errors = validate_playlist_text(content)
+    if structural_errors:
+        log("ERRO: playlist resultante inválida; nada foi gravado.")
+        for problem in structural_errors:
+            log(f"  - {problem}")
+        return 1
 
     log("-" * 60)
     log(f"Canais descobertos (página Ao Vivo + API): {len(discovered)}")
@@ -1321,6 +1610,7 @@ def run(argv: list[str] | None = None) -> int:
     log(f"  - programas agendados: {sum(1 for c in discovered if c.scheduled)}")
     log(f"Canais ao vivo confirmados: {len(valid_urls)}")
     log(f"Programas fora do horário (URL oficial mantida): {len(scheduled_offair)}")
+    log(f"Links reproduzíveis, mas já encerrados (gravados): {len(recorded)}")
     log(f"Canais na playlist final: {len(merged)}")
     log(f"Links testados: {len(checked_urls)}")
     log(f"Links HLS válidos: {len(valid_urls)}")

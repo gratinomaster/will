@@ -10,7 +10,12 @@ python3 scripts/update_univervideo.py              # atualiza a playlist
 python3 scripts/update_univervideo.py --dry-run    # mostra sem gravar
 python3 scripts/update_univervideo.py --verbose    # detalha cada canal
 python3 scripts/update_univervideo.py --no-validate  # não testa os HLS
+python3 scripts/update_univervideo.py --verify-only  # só testa a playlist atual
 ```
+
+`--verify-only` não consulta a API nem grava nada: testa cada URL da playlist
+(manifesto + playlist de mídia + segmento), confere os `tvg-logo`, acusa URLs
+duplicadas e imprime o resumo. Serve para diagnosticar a playlist publicada.
 
 ### Fontes usadas (todas verificadas)
 
@@ -32,49 +37,69 @@ Os endpoints acima também foram confirmados nos bundles do site
 ### Regras do script
 
 * Nunca grava uma playlist vazia e nunca substitui a atual por falha da API.
+* Antes de gravar, o conteúdo passa por uma checagem estrutural (cabeçalho
+  `#EXTM3U`, par `#EXTINF`↔URL, títulos e ausência de URLs duplicadas); havendo
+  qualquer problema, o arquivo atual permanece intacto.
+* Ao reaproveitar dados da playlist anterior (link antigo ou logo), a busca é
+  feita primeiro por URL e só depois por nome — e o nome só é usado quando é
+  único ou quando o logo confirma o mesmo canal. Assim, títulos repetidos em
+  streams distintos nunca herdam URL ou logo um do outro.
 * Canais existentes são preservados mesmo quando ficam temporariamente fora do ar.
+* Um canal que vem da grade oficial (página "Ao Vivo" ou listas da API) é
+  sempre mantido, mesmo que o link não responda agora — o endereço é o do
+  próprio site (`[OFICIAL]` no log); nada é descartado por indisponibilidade
+  momentânea.
+* Entradas antigas que saíram da grade só são removidas quando a descoberta
+  oficial está completa (página "Ao Vivo" + as duas listas da API), a falha não
+  é temporária e uma **nova verificação, feita após uma pausa, confirma que o
+  link não reproduz nada**. Um endereço que ainda entrega segmentos — inclusive
+  como gravação já encerrada (`[GRAVADO]`) — é sempre preservado.
 * Nada é duplicado: uma entrada por URL e uma por canal (slug). Quando a API
   devolve o mesmo nome oficial para streams distintos (slug diferente), os dois
   são mantidos — os nomes nunca são inventados.
 * Todo link vem de fonte oficial (`watch-stream/<slug>` ou a fileira da página
   "Ao Vivo") e é testado no servidor HLS: manifesto + playlist de mídia com
-  segmentos e sem `#EXT-X-ENDLIST`.
+  segmentos. Um fluxo com `#EXT-X-ENDLIST` não é transmissão ao vivo, mas é
+  mantido quando é o endereço oficial do canal (o log usa `[GRAVADO]`).
 * Programas agendados fora do horário (HTTP 404/410 ou master sem playlist de
   mídia) entram na playlist com o endereço oficial do site, para funcionarem
   na hora da exibição; o log marca cada um como `[AGENDADO]`.
 * URLs antigas de canais já existentes são atualizadas para o endereço oficial
   atual quando a antiga deixa de responder (as URLs dos programas têm data no
   caminho, ex.: `.../tvtemplouniver16121/master.m3u8` = 16/12).
-* Falhas transitórias (rede/5xx/429) recebem uma nova tentativa antes de o
-  canal ficar fora da playlist.
+* Falhas transitórias (rede/5xx/429) recebem uma nova tentativa; canais da
+  grade oficial nunca saem da playlist por falha temporária.
 * Cada `tvg-logo` é conferido (status HTTP + assinatura binária da imagem);
   em falha temporária o logo oficial é mantido.
 * Gravação atômica (arquivo temporário + `os.replace`).
 
-### Conteúdo atual da página "Ao Vivo" (`br-ao-vivo`)
+### Conteúdo da página "Ao Vivo" (`br-ao-vivo`)
 
-A página é montada pelo page builder em quatro fileiras (total de 19 canais):
+A página é montada pelo page builder em quatro fileiras; a grade muda a cada
+dia (em 17/12/2026 a grade tinha 14 canais e a playlist tinha 15, porque um
+programa que saiu da grade continuava com link reproduzível e foi preservado):
 
 * **Canais Ao Vivo 24h Gratuitos (4):** Canal Jejum, TV Templo, TV Universal,
   Rede Aleluia (Rádio).
-* **Reuniões (1):** Estudo da Palavra de Deus (20h).
-* **Programas (8):** Fala Que Eu Te Escuto (0h45) (2 entradas), Morning Show
-  (7h), Inteligência e Fé com Renato Cardoso (8h), Fogo & Poder (11h), Palavra
-  Amiga (12h), Live FJU (16h), Palavra Amiga (23h).
-* **Outros idiomas (6):** Escola da Fé Inteligente (17h30), Escola da Fé -
-  Holanda (19h30), Escola da Fé (19h30), Escola da Fé - Inglaterra (19h30),
-  Estudo da Palavra de Deus (20h), Estudo da Palavra de Deus | Argentina (20h).
+* **Reuniões (1):** Terapia do Amor (20h).
+* **Programas (7):** Morning Show (7h), Fogo & Poder (11h), Palavra Amiga
+  (12h), Live FJU (16h), Caminhada da Fé rumo à Fogueira Santa, Hora dos
+  Solteiros (18h), Palavra Amiga (23h).
+* **Outros idiomas (2):** Terapia do Amor (20h) — México e EUA (inglês).
 
-Os 15 programas agendados só têm sinal no horário de exibição: o detalhe
-`watch-stream/<slug>` devolve `hls_url: null` enquanto o programa está fora do
-ar, e o endereço HLS vem da fileira do page builder (caminho com a data do dia,
-ex.: `programas1612` = 16/12). O script grava esse endereço oficial mesmo antes
-da exibição — ele passa a responder no horário — e o atualiza a cada execução.
+A cada execução o script reflete a grade atual: programas que saem dela são
+mantidos enquanto o link ainda reproduzir alguma coisa e saem apenas quando
+uma nova verificação confirma que não há mais sinal algum.
 
-Dois títulos oficiais se repetem na API porque são streams distintos (slug,
+Os 4 canais contínuos ficam no ar 24h; os programas agendados só têm sinal no
+horário de exibição: o detalhe `watch-stream/<slug>` devolve `hls_url: null`
+enquanto o programa está fora do ar, e o endereço HLS vem da fileira do page
+builder (caminho com a data do dia, ex.: `programas1712` = 17/12). O script
+grava esse endereço oficial mesmo antes da exibição — ele passa a responder no
+horário — e o atualiza a cada execução.
+
+Títulos oficiais podem se repetir na API porque são streams distintos (slug,
 logotipo e URL diferentes), exatamente como aparecem no site:
 
-* **Fala Que Eu Te Escuto (0h45)** — exibições de hoje (`programas1612`) e de
-  amanhã (`programas1712`);
-* **Estudo da Palavra de Deus (20h)** — transmissão em português
-  (`templo1612`) e em espanhol (`tsespanhol1612`, fileira "Outros idiomas").
+* **Terapia do Amor (20h)** — transmissão em português (`templo...`), México
+  (`mexico-univerlive...`) e EUA/inglês (`eua-univerlive...`).
