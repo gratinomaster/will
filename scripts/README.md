@@ -34,6 +34,21 @@ Os endpoints acima também foram confirmados nos bundles do site
 (`main-*.js` + `chunk-*.js` de `https://www.univervideo.com/`), onde ficam
 `streamingviewBaseUrl` e `endpoints.live.{streamList,watchStream,streamById}`.
 
+### Verificação de completude
+
+Para garantir que nenhum canal ao vivo ficasse de fora, além da página
+`br-ao-vivo` também foram consultadas as demais páginas do site e as listas da
+API — nenhuma trouxe fluxo adicional:
+
+| Fonte consultada | Resultado |
+| --- | --- |
+| `pagebuilder/pages/<id>/rows` de `br-reunioes` | apenas "Terapia do Amor (20h)" (já na grade) |
+| `br-programas` | só episódios/VOD, sem `hls_url` |
+| `br-meditacao` | fileira "Meditação ao vivo" vazia; só VOD |
+| Home (`br`) | nenhuma URL `.m3u8` em toda a página |
+| `live/stream/list?type=0..7` | `type=1` → 5 itens (4 contínuos + 1 programa); `type=3` vazio; os demais → os mesmos 8 programas agendados |
+| `br-ao-vivo` (page builder) | 4 fileiras, 13 entradas — é a grade oficial |
+
 ### Regras do script
 
 * Nunca grava uma playlist vazia e nunca substitui a atual por falha da API.
@@ -61,6 +76,11 @@ Os endpoints acima também foram confirmados nos bundles do site
   "Ao Vivo") e é testado no servidor HLS: manifesto + playlist de mídia com
   segmentos. Um fluxo com `#EXT-X-ENDLIST` não é transmissão ao vivo, mas é
   mantido quando é o endereço oficial do canal (o log usa `[GRAVADO]`).
+* O teste de segmento percorre as URLs do mais recente para o mais antigo
+  (até 4 tentativas): em fluxos rápidos — como a Rede Aleluia, com ~8 s por
+  segmento — o primeiro segmento listado já pode ter expirado no CDN enquanto
+  o stream segue no ar. Testar apenas o primeiro produzia falso negativo e o
+  canal aparecia como "sem sinal" estando no ar.
 * Programas agendados fora do horário (HTTP 404/410 ou master sem playlist de
   mídia) entram na playlist com o endereço oficial do site, para funcionarem
   na hora da exibição; o log marca cada um como `[AGENDADO]`.
@@ -75,9 +95,10 @@ Os endpoints acima também foram confirmados nos bundles do site
 
 ### Conteúdo da página "Ao Vivo" (`br-ao-vivo`)
 
-A página é montada pelo page builder em quatro fileiras; a grade muda a cada
-dia (em 17/12/2026 a grade tinha 14 canais e a playlist tinha 15, porque um
-programa que saiu da grade continuava com link reproduzível e foi preservado):
+A página é montada pelo page builder em quatro fileiras; a grade muda ao
+longo do dia (em 17/12/2026 a grade abriu com 13 entradas — 4 canais 24h e
+9 programas — e a playlist tinha 15, porque programas que saíram da grade
+continuavam com link reproduzível e foram preservados):
 
 * **Canais Ao Vivo 24h Gratuitos (4):** Canal Jejum, TV Templo, TV Universal,
   Rede Aleluia (Rádio).

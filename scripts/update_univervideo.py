@@ -771,38 +771,69 @@ def _has_segments(text: str) -> bool:
     return False
 
 
-def _first_segment_url(base_url: str, text: str) -> str:
+def _segment_urls(base_url: str, text: str) -> list[str]:
+    """Todas as URLs de segmento da playlist, na ordem em que aparecem."""
+    segments: list[str] = []
     for raw_line in text.splitlines():
         line = raw_line.strip()
         if line and not line.startswith("#"):
-            return urllib.parse.urljoin(base_url, line)
-    return ""
+            segments.append(urllib.parse.urljoin(base_url, line))
+    return segments
 
 
-def _check_first_segment(
+# Número máximo de segmentos testados por playlist (do mais recente ao mais
+# antigo). Quatro basta para confirmar sinal sem gastar muitas requisições.
+MAX_SEGMENT_PROBES = 4
+
+
+def _check_segments(
     base_url: str, text: str, timeout: float
 ) -> tuple[bool, str, bool, bool]:
     """Garante que a playlist aponta para um segmento realmente acessível.
 
+    Os segmentos são testados do mais recente para o mais antigo. Em fluxos
+    rápidos (ex.: rádio da Rede Aleluia, ~8 s por segmento) o primeiro
+    segmento listado já pode ter sido expirado no CDN enquanto o stream segue
+    no ar — testar só o primeiro produziria um falso negativo.
+
     Retorna (ok, detalhe, falha_temporária, fora_do_ar).
     """
-    segment = _first_segment_url(base_url, text)
-    if not segment:
+    segments = _segment_urls(base_url, text)
+    if not segments:
         return False, "sem URL de segmento", False, True
-    try:
-        response = http_get(
-            segment,
-            timeout=min(timeout, 15.0),
-            retries=1,
-            headers={"Range": "bytes=0-4095"},
-        )
-    except FetchError as exc:
-        return False, f"segmento inacessível: {exc}", True, False
-    if response.status in (200, 206) and response.body:
-        return True, f"segmento HTTP {response.status}", False, False
-    transient = response.status in RETRYABLE_STATUS or response.status >= 500
-    offair = response.status in (404, 410)
-    return False, f"segmento HTTP {response.status}", transient, offair
+
+    candidates = list(reversed(segments))[:MAX_SEGMENT_PROBES]
+
+    transient = False
+    # Só é "fora do ar" se todos os testes falharem com 404/410.
+    offair = True
+    last_detail = ""
+
+    for segment in candidates:
+        try:
+            response = http_get(
+                segment,
+                timeout=min(timeout, 15.0),
+                retries=1,
+                headers={"Range": "bytes=0-4095"},
+            )
+        except FetchError as exc:
+            last_detail = f"segmento inacessível: {exc}"
+            transient = True
+            offair = False
+            continue
+        if response.status in (200, 206) and response.body:
+            return True, f"segmento HTTP {response.status}", False, False
+        last_detail = f"segmento HTTP {response.status}"
+        if response.status in RETRYABLE_STATUS or response.status >= 500:
+            transient = True
+            offair = False
+        elif response.status not in (404, 410):
+            offair = False
+
+    if not last_detail:
+        last_detail = "sem URL de segmento"
+    return False, last_detail, transient, offair
 
 
 def validate_live_hls(url: str, timeout: float) -> ValidationResult:
@@ -893,7 +924,7 @@ def validate_live_hls(url: str, timeout: float) -> ValidationResult:
                 segment_detail,
                 segment_transient,
                 segment_offair,
-            ) = _check_first_segment(variant_url, variant_text, timeout)
+            ) = _check_segments(variant_url, variant_text, timeout)
             if not segment_ok:
                 problems.append(segment_detail)
                 variant_transient = variant_transient or segment_transient
@@ -939,7 +970,7 @@ def validate_live_hls(url: str, timeout: float) -> ValidationResult:
         segment_detail,
         segment_transient,
         segment_offair,
-    ) = _check_first_segment(url, text, timeout)
+    ) = _check_segments(url, text, timeout)
     if not segment_ok:
         return ValidationResult(
             False,
