@@ -24,6 +24,7 @@ duplicadas e imprime o resumo. Serve para diagnosticar a playlist publicada.
 | Canais 24h | `https://prodapi.univervideo.com/streamingview/api/v1/live/stream/list?page=1&limit=100&type=1` |
 | Programas agendados | `https://prodapi.univervideo.com/streamingview/api/v1/live/stream/list?page=1&limit=100` |
 | Detalhe do canal | `https://prodapi.univervideo.com/streamingview/api/v1/live/watch-stream/<slug>` |
+| Outros canais ao vivo | `https://prodapi.univervideo.com/streamingview/api/v1/live?page=1&limit=100` |
 | Página "Ao Vivo" | `https://prodapi.univervideo.com/mediaview/api/v1/pagebuilder/menu?country=BR&lang=pt` e `.../pagebuilder/pages/<pageId>/rows` |
 | Logos (tvg-logo) | `new_thumbnail_images` da API servidos por `https://prod-cdn.univervideo.com/` |
 
@@ -32,7 +33,14 @@ Cabeçalhos usados nas chamadas da API: `x-language-code: pt`,
 
 Os endpoints acima também foram confirmados nos bundles do site
 (`main-*.js` + `chunk-*.js` de `https://www.univervideo.com/`), onde ficam
-`streamingviewBaseUrl` e `endpoints.live.{streamList,watchStream,streamById}`.
+`streamingviewBaseUrl` e `endpoints.live.{streamList,watchStream,streamById,sessionList}`.
+
+O endpoint `/live` (`sessionList`) é usado pela página Live do site e é a
+única fonte oficial que relaciona a **Unifé TV** (`unife-tv`) — canal
+geo-restrito que não aparece em `/live/stream/list?type=1`. Seu endereço HLS
+(`https://view.dacast.com/.../adaptive.m3u8`) responde com redirecionamento
+302 para um host CloudFront; o validador segue o redirecionamento e resolve
+variantes/segmentos relativos contra a URL final.
 
 ### Verificação de completude
 
@@ -46,8 +54,10 @@ API — nenhuma trouxe fluxo adicional:
 | `br-programas` | só episódios/VOD, sem `hls_url` |
 | `br-meditacao` | fileira "Meditação ao vivo" vazia; só VOD |
 | Home (`br`) | nenhuma URL `.m3u8` em toda a página |
-| `live/stream/list?type=0..7` | `type=1` → 5 itens (4 contínuos + 1 programa); `type=3` vazio; os demais → os mesmos 8 programas agendados |
-| `br-ao-vivo` (page builder) | 4 fileiras, 13 entradas — é a grade oficial |
+| `live/stream/list?type=0..7` | `type=1` → 5 itens (4 contínuos + 1 programa); `type=3` vazio; os demais → os mesmos 6 programas agendados |
+| `/live` (sessionList) | 12 itens: os 5 contínuos + Unifé TV (`unife-tv`) + os 6 programas agendados — é a fonte da Unifé TV, HLS válido no CDN (Dacast/CloudFront) |
+| `br-ao-vivo` (page builder) | 4 fileiras, 11 entradas (1 reunião + 6 programas + 4 canais 24h; "Outros idiomas" vazia) — é a grade oficial |
+| Páginas "Ao Vivo" de outras regiões (`us-lives`, `europe-live`) | mesmos slugs e mesmas URLs da grade BR (só mudam o idioma do título) — nenhum canal adicional |
 
 ### Regras do script
 
@@ -65,7 +75,8 @@ API — nenhuma trouxe fluxo adicional:
   próprio site (`[OFICIAL]` no log); nada é descartado por indisponibilidade
   momentânea.
 * Entradas antigas que saíram da grade só são removidas quando a descoberta
-  oficial está completa (página "Ao Vivo" + as duas listas da API), a falha não
+  oficial está completa (página "Ao Vivo" + as três listas da API, incluindo
+  `/live`), a falha não
   é temporária e uma **nova verificação, feita após uma pausa, confirma que o
   link não reproduz nada**. Um endereço que ainda entrega segmentos — inclusive
   como gravação já encerrada (`[GRAVADO]`) — é sempre preservado, e também é
@@ -108,18 +119,17 @@ API — nenhuma trouxe fluxo adicional:
 ### Conteúdo da página "Ao Vivo" (`br-ao-vivo`)
 
 A página é montada pelo page builder; a grade muda ao longo do dia. Em
-18/12/2026 ela tinha **três fileiras e 15 entradas** (a fileira "Outros
-idiomas", que existia em 17/12, saiu do site — mas os fluxos do México e dos
-EUA continuam no ar e, por isso, permanecem na playlist):
+18/12/2026 a versão BR (`country=BR`) tinha **quatro fileiras e 11 entradas**
+(a fileira "Outros idiomas" está vazia; os fluxos do México/EUA e as versões
+de Meditação continuam preservados enquanto o manifesto HLS seguir publicado):
 
-* **Canais Ao Vivo 24h Gratuitos (4):** Canal Jejum, TV Templo, TV Universal,
-  Rede Aleluia (Rádio).
+* **Canais Ao Vivo 24h Gratuitos (4 no BR):** Canal Jejum, TV Templo,
+  TV Universal, Rede Aleluia (Rádio). Com `country=PT` a mesma fileira também
+  lista a **Unifé TV** (`unife-tv`), que aparece ainda em `/live`.
 * **Reuniões (1):** Sessão do Descarrego (20h).
-* **Programas (10):** Fala Que Eu Te Escuto (0h45) — duas entradas (a de hoje
-  e a de amanhã, slugs diferentes, tratadas como um único canal), Morning
-  Show (7h), Inteligência e Fé com Renato Cardoso (8h), Meditação da Palavra
-  (8h) - Português, Fogo & Poder (11h), Palavra Amiga (12h), Live FJU (16h),
-  Caminhada da Fé rumo à Fogueira Santa e Palavra Amiga (23h).
+* **Programas (6):** Fogo & Poder (11h), Palavra Amiga (12h), Live FJU (16h),
+  Caminhada da Fé rumo à Fogueira Santa, Palavra Amiga (23h),
+  Fala Que Eu Te Escuto (0h45).
 
 Fora da grade, mas disponíveis, ficam as versões em outro idioma da **Terapia
 do Amor (20h)** (México e EUA/inglês), preservadas por continuarem com o
@@ -129,7 +139,8 @@ A cada execução o script reflete a grade atual: programas que saem dela são
 mantidos enquanto o link ainda reproduzir alguma coisa e saem apenas quando
 uma nova verificação confirma que não há mais sinal algum.
 
-Os 4 canais contínuos ficam no ar 24h; os programas agendados só têm sinal no
+Os 5 canais contínuos (incluindo a Unifé TV, obtida em `/live`) ficam no ar
+24h; os programas agendados só têm sinal no
 horário de exibição: o detalhe `watch-stream/<slug>` devolve `hls_url: null`
 enquanto o programa está fora do ar, e o endereço HLS vem da fileira do page
 builder (caminho com a data do dia, ex.: `programas1712` = 17/12). O script

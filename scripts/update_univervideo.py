@@ -8,9 +8,12 @@ Fontes oficiais usadas (nenhum link é inventado):
   3. Detalhe do canal    -> /streamingview/api/v1/live/watch-stream/<slug>
   4. Página "Ao Vivo"    -> /mediaview/api/v1/pagebuilder/menu
                             /mediaview/api/v1/pagebuilder/pages/<id>/rows
-  5. Imagens oficiais    -> new_thumbnail_images da API, servidas por
+  5. Outros canais ao vivo -> /streamingview/api/v1/live (sessionList),
+                             usado pela página Live do site (inclui canais
+                             fora de /live/stream/list?type=1, como a Unifé TV)
+  6. Imagens oficiais    -> new_thumbnail_images da API, servidas por
                             https://prod-cdn.univervideo.com/ (usadas como tvg-logo)
-  6. Scripts do site     -> www.univervideo.com (bundle principal) usados apenas
+  7. Scripts do site     -> www.univervideo.com (bundle principal) usados apenas
                             para confirmar as bases de API acima.
 
 Comportamento (regras obrigatórias):
@@ -74,6 +77,7 @@ from typing import Any, Iterable
 
 API_BASE = "https://prodapi.univervideo.com"
 STREAM_LIST_URL = f"{API_BASE}/streamingview/api/v1/live/stream/list"
+LIVE_SESSIONS_URL = f"{API_BASE}/streamingview/api/v1/live"
 WATCH_STREAM_URL = f"{API_BASE}/streamingview/api/v1/live/watch-stream/{{slug}}"
 MEDIA_BASE = f"{API_BASE}/mediaview/api/v1"
 CDN_BASE = "https://prod-cdn.univervideo.com/"
@@ -107,6 +111,9 @@ class HttpResponse:
     status: int
     headers: dict[str, str]
     body: bytes
+    # URL final após redirecionamentos (o HLS pode usar caminhos relativos
+    # ao endereço de destino, ex.: view.dacast.com -> cloudfront).
+    url: str = ""
 
 
 @dataclass
@@ -377,6 +384,7 @@ def http_get(
                     status=int(response.status),
                     headers={k.lower(): v for k, v in response.headers.items()},
                     body=body,
+                    url=str(response.geturl() or url),
                 )
         except urllib.error.HTTPError as exc:
             body = b""
@@ -391,6 +399,7 @@ def http_get(
                 status=int(exc.code),
                 headers={k.lower(): v for k, v in (exc.headers or {}).items()},
                 body=body,
+                url=str(exc.geturl() or url),
             )
         except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError, OSError) as exc:
             last_error = exc
@@ -448,6 +457,40 @@ def fetch_stream_list(stream_type: int | None, timeout: float, max_pages: int = 
         if not isinstance(page_items, list):
             page_items = []
         items.extend(item for item in page_items if isinstance(item, dict))
+
+        next_page = response.get("next")
+        if next_page in (None, "", 0, "0"):
+            break
+        try:
+            page = int(next_page)
+        except (TypeError, ValueError):
+            break
+
+    return items
+
+
+def fetch_live_sessions(timeout: float, max_pages: int = 20) -> list[dict[str, Any]]:
+    """Percorre /live (sessionList), a lista de "outros canais" da página Live.
+
+    O endpoint é o mesmo usado pelo componente Live do site (listSessions) e
+    traz canais oficiais que não aparecem em /live/stream/list?type=1 — por
+    exemplo a Unifé TV (geo-restrita, mas com HLS público no CDN).
+    """
+    items: list[dict[str, Any]] = []
+    page = 1
+    seen_pages: set[int] = set()
+
+    while page and page not in seen_pages and len(seen_pages) < max_pages:
+        seen_pages.add(page)
+        url = f"{LIVE_SESSIONS_URL}?page={page}&limit=100"
+        data = get_json(url, timeout=timeout, headers=API_HEADERS)
+        response = data.get("response")
+        if not isinstance(response, dict):
+            raise FetchError("resposta da API sem o objeto 'response'")
+
+        page_items = response.get("data")
+        if isinstance(page_items, list):
+            items.extend(item for item in page_items if isinstance(item, dict))
 
         next_page = response.get("next")
         if next_page in (None, "", 0, "0"):
@@ -684,13 +727,14 @@ def discover_channels(timeout: float) -> tuple[list[Channel], bool]:
     da API completam a descoberta caso a página falhe. Nenhum endereço é
     inventado: tudo vem da API da Univervideo.
 
-    O segundo valor indica descoberta completa (page builder + as duas listas
+    O segundo valor indica descoberta completa (page builder + as três listas
     da API responderam). Só com descoberta completa o chamador pode remover
     entradas antigas que não pertençam mais à grade oficial.
     """
     pagebuilder, _order_by_slug, pagebuilder_ok = fetch_pagebuilder(timeout)
     list_type1_ok = False
     list_all_ok = False
+    session_list_ok = False
     pagebuilder_by_slug = {c.slug: c for c in pagebuilder if c.slug}
     cache: dict[str, dict[str, Any] | None] = {}
     info: dict[str, dict[str, str]] = {}
@@ -727,7 +771,22 @@ def discover_channels(timeout: float) -> tuple[list[Channel], bool]:
     except FetchError as exc:
         log(f"AVISO: lista de programas agendados indisponível: {exc}")
 
-    # 3) Itens da página "Ao Vivo" que não apareceram nas listas acima.
+    # 3) "Outros canais" da página Live (/live): é a única fonte oficial que
+    #    relaciona canais como a Unifé TV, ausente de /live/stream/list?type=1.
+    try:
+        for item in fetch_live_sessions(timeout):
+            if item.get("publish_status") == 4:
+                continue  # transmissão já encerrada (não é canal ao vivo)
+            remember_list_item(item, info)
+            slug = clean_text(item.get("slug"))
+            if not slug:
+                continue
+            register(slug)
+        session_list_ok = True
+    except FetchError as exc:
+        log(f"AVISO: lista de canais da página Live indisponível: {exc}")
+
+    # 4) Itens da página "Ao Vivo" que não apareceram nas listas acima.
     for local in pagebuilder:
         register(local.slug)
 
@@ -752,6 +811,7 @@ def discover_channels(timeout: float) -> tuple[list[Channel], bool]:
         pagebuilder_ok
         and list_type1_ok
         and list_all_ok
+        and session_list_ok
         and bool(channels)
     )
     return channels, complete
@@ -885,6 +945,9 @@ def validate_live_hls(url: str, timeout: float) -> ValidationResult:
             False, False, f"HTTP {response.status}", transient=transient
         )
 
+    # Caminhos relativos do manifesto (variantes/segmentos) são resolvidos
+    # contra o endereço final após redirecionamentos (ex.: azion/dacast).
+    final_url = response.url or url
     text = decode_body(response.body).lstrip("\ufeff \t\r\n")
     if not text.upper().startswith("#EXTM3U"):
         content_type = response.headers.get("content-type", "desconhecido")
@@ -902,7 +965,7 @@ def validate_live_hls(url: str, timeout: float) -> ValidationResult:
         variant_transient = False
         variant_offair = False
         for variant in variants[:3]:
-            variant_url = urllib.parse.urljoin(url, variant.strip())
+            variant_url = urllib.parse.urljoin(final_url, variant.strip())
             try:
                 variant_response = http_get(variant_url, timeout=timeout, retries=1)
             except FetchError as exc:
@@ -943,7 +1006,9 @@ def validate_live_hls(url: str, timeout: float) -> ValidationResult:
                 segment_detail,
                 segment_transient,
                 segment_offair,
-            ) = _check_segments(variant_url, variant_text, timeout)
+            ) = _check_segments(
+                variant_response.url or variant_url, variant_text, timeout
+            )
             if not segment_ok:
                 problems.append(segment_detail)
                 variant_transient = variant_transient or segment_transient
@@ -996,7 +1061,7 @@ def validate_live_hls(url: str, timeout: float) -> ValidationResult:
         segment_detail,
         segment_transient,
         segment_offair,
-    ) = _check_segments(url, text, timeout)
+    ) = _check_segments(final_url, text, timeout)
     if not segment_ok:
         return ValidationResult(
             False,
