@@ -42,7 +42,7 @@ API — nenhuma trouxe fluxo adicional:
 
 | Fonte consultada | Resultado |
 | --- | --- |
-| `pagebuilder/pages/<id>/rows` de `br-reunioes` | apenas "Terapia do Amor (20h)" (já na grade) |
+| `pagebuilder/pages/<id>/rows` de `br-reunioes` | fileira "Reuniões ao vivo" = apenas "Sessão do Descarrego (20h)" (já na grade); "Terapia do Amor" aparece só como episódio VOD (`love-therapy`, sem `watch-stream` e sem `hls_url`) |
 | `br-programas` | só episódios/VOD, sem `hls_url` |
 | `br-meditacao` | fileira "Meditação ao vivo" vazia; só VOD |
 | Home (`br`) | nenhuma URL `.m3u8` em toda a página |
@@ -68,10 +68,22 @@ API — nenhuma trouxe fluxo adicional:
   oficial está completa (página "Ao Vivo" + as duas listas da API), a falha não
   é temporária e uma **nova verificação, feita após uma pausa, confirma que o
   link não reproduz nada**. Um endereço que ainda entrega segmentos — inclusive
-  como gravação já encerrada (`[GRAVADO]`) — é sempre preservado.
-* Nada é duplicado: uma entrada por URL e uma por canal (slug). Quando a API
-  devolve o mesmo nome oficial para streams distintos (slug diferente), os dois
-  são mantidos — os nomes nunca são inventados.
+  como gravação já encerrada (`[GRAVADO]`) — é sempre preservado, e também é
+  preservado todo endereço cujo **manifesto HLS continua publicado** (master
+  válido respondendo 200): fora do horário de exibição as variantes desse
+  master respondem 404 e o fluxo volta a tocar na hora do programa — é o caso
+  das versões em outro idioma e dos programas agendados. Só sai da playlist um
+  endereço que não responde mais com manifesto HLS (404/410 no master ou
+  conteúdo que não é HLS).
+* Nada é duplicado: uma entrada por URL normalizada. Dois endereços são o
+  mesmo canal quando têm o mesmo slug ou o mesmo título **e o mesmo host** —
+  assim o endereço antigo de um canal com data no caminho (ex.:
+  `.../programas1712`) é substituído pelo oficial atual (`.../programas1812`)
+  sem deixar o canal duplicado, enquanto canais distintos com o título
+  oficial repetido ficam em hosts diferentes e **todos são mantidos** (ex.:
+  "Terapia do Amor (20h)" em português `index...`, México
+  `mexico-univerlive...` e EUA `eua-univerlive...`). Os nomes nunca são
+  inventados.
 * Todo link vem de fonte oficial (`watch-stream/<slug>` ou a fileira da página
   "Ao Vivo") e é testado no servidor HLS: manifesto + playlist de mídia com
   segmentos. Um fluxo com `#EXT-X-ENDLIST` não é transmissão ao vivo, mas é
@@ -95,18 +107,23 @@ API — nenhuma trouxe fluxo adicional:
 
 ### Conteúdo da página "Ao Vivo" (`br-ao-vivo`)
 
-A página é montada pelo page builder em quatro fileiras; a grade muda ao
-longo do dia (em 17/12/2026 a grade abriu com 13 entradas — 4 canais 24h e
-9 programas — e a playlist tinha 15, porque programas que saíram da grade
-continuavam com link reproduzível e foram preservados):
+A página é montada pelo page builder; a grade muda ao longo do dia. Em
+18/12/2026 ela tinha **três fileiras e 15 entradas** (a fileira "Outros
+idiomas", que existia em 17/12, saiu do site — mas os fluxos do México e dos
+EUA continuam no ar e, por isso, permanecem na playlist):
 
 * **Canais Ao Vivo 24h Gratuitos (4):** Canal Jejum, TV Templo, TV Universal,
   Rede Aleluia (Rádio).
-* **Reuniões (1):** Terapia do Amor (20h).
-* **Programas (7):** Morning Show (7h), Fogo & Poder (11h), Palavra Amiga
-  (12h), Live FJU (16h), Caminhada da Fé rumo à Fogueira Santa, Hora dos
-  Solteiros (18h), Palavra Amiga (23h).
-* **Outros idiomas (2):** Terapia do Amor (20h) — México e EUA (inglês).
+* **Reuniões (1):** Sessão do Descarrego (20h).
+* **Programas (10):** Fala Que Eu Te Escuto (0h45) — duas entradas (a de hoje
+  e a de amanhã, slugs diferentes, tratadas como um único canal), Morning
+  Show (7h), Inteligência e Fé com Renato Cardoso (8h), Meditação da Palavra
+  (8h) - Português, Fogo & Poder (11h), Palavra Amiga (12h), Live FJU (16h),
+  Caminhada da Fé rumo à Fogueira Santa e Palavra Amiga (23h).
+
+Fora da grade, mas disponíveis, ficam as versões em outro idioma da **Terapia
+do Amor (20h)** (México e EUA/inglês), preservadas por continuarem com o
+manifesto HLS publicado, e a gravação da transmissão em português.
 
 A cada execução o script reflete a grade atual: programas que saem dela são
 mantidos enquanto o link ainda reproduzir alguma coisa e saem apenas quando

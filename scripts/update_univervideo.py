@@ -24,13 +24,17 @@ Comportamento (regras obrigatórias):
     responder num instante: o endereço é o do próprio site.
   * Uma entrada antiga só sai da playlist quando a descoberta oficial está
     completa e uma nova verificação (após pausa) confirma que o link não
-    reproduz nada; o que ainda toca é preservado.
+    reproduz nada; o que ainda toca — ou cujo manifesto continua publicado
+    (master HLS válido) — é preservado.
   * Falhas aparentemente transitórias (rede, 5xx, 429) recebem uma nova
     tentativa; canais da grade oficial nunca saem da playlist por falha
     temporária.
-  * Nada é duplicado: uma entrada por URL e uma por canal (slug). Quando a
-    API devolve o mesmo nome oficial para streams diferentes (slug
-    diferente), ambos são mantidos — os nomes nunca são inventados.
+  * Nada é duplicado: uma entrada por URL normalizada. Canais distintos com
+    o mesmo título oficial (ex.: "Terapia do Amor (20h)" em português,
+    México e EUA) ficam em hosts diferentes e são todos mantidos; já o mesmo
+    canal com endereço antigo e novo (mesmo host, ex.: ".../programas1712" e
+    ".../programas1812") é uma única entrada, com o endereço oficial atual.
+    Os nomes nunca são inventados.
   * Todo link vem de fonte oficial da Univervideo (watch-stream ou página
     "Ao Vivo") e é testado no servidor: manifesto, playlist de mídia com
     segmentos. Um fluxo com #EXT-X-ENDLIST não é transmissão ao vivo, mas é
@@ -119,6 +123,12 @@ class ValidationResult:
     # programa agendado fora do horário de exibição.
     offair: bool = False
     url_checked: str = ""
+    # True quando o endereço respondeu com um manifesto HLS válido (#EXTM3U).
+    # Diferente de `playable`, isso não significa que há sinal agora: um
+    # programa fora do horário devolve o master com as variantes em 404.
+    # Serve para a poda não apagar um canal cujo fluxo continua publicado e
+    # volta a tocar na hora da exibição (ex.: versões em outro idioma).
+    master_ok: bool = False
     # True quando o endereço entrega uma playlist de mídia com segmentos —
     # vivo ou já gravado. Diferente de `ok`, um registro encerrado
     # (#EXT-X-ENDLIST) continua *reproduzível* e por isso não pode ser
@@ -196,6 +206,15 @@ def normalize_url(value: str) -> str:
         )
     except ValueError:
         return value.casefold()
+
+
+def url_host(value: str) -> str:
+    """Host (domínio) de uma URL, em minúsculas; "" quando não há."""
+    try:
+        parts = urllib.parse.urlsplit((value or "").strip())
+    except ValueError:
+        return ""
+    return (parts.hostname or "").casefold()
 
 
 def clean_text(value: Any) -> str:
@@ -944,6 +963,7 @@ def validate_live_hls(url: str, timeout: float) -> ValidationResult:
             url_checked=url,
             transient=variant_transient,
             offair=variant_offair and not variant_transient,
+            master_ok=True,
         )
 
     if not _is_media_playlist(text):
@@ -952,10 +972,15 @@ def validate_live_hls(url: str, timeout: float) -> ValidationResult:
             False,
             "manifesto HLS sem playlist de mídia",
             offair=True,
+            master_ok=True,
         )
     if not _has_segments(text):
         return ValidationResult(
-            False, False, "playlist de mídia sem segmentos", offair=True
+            False,
+            False,
+            "playlist de mídia sem segmentos",
+            offair=True,
+            master_ok=True,
         )
     if "#EXT-X-ENDLIST" in text:
         return ValidationResult(
@@ -964,6 +989,7 @@ def validate_live_hls(url: str, timeout: float) -> ValidationResult:
             "playlist fechada (gravada), não é transmissão ao vivo",
             url_checked=url,
             playable=True,
+            master_ok=True,
         )
     (
         segment_ok,
@@ -979,6 +1005,7 @@ def validate_live_hls(url: str, timeout: float) -> ValidationResult:
             url_checked=url,
             transient=segment_transient,
             offair=segment_offair,
+            master_ok=True,
         )
     return ValidationResult(
         True,
@@ -986,6 +1013,7 @@ def validate_live_hls(url: str, timeout: float) -> ValidationResult:
         f"playlist de mídia ao vivo; {segment_detail}",
         url_checked=url,
         playable=True,
+        master_ok=True,
     )
 
 
@@ -1109,26 +1137,56 @@ def merge_channels(
 
     Regras:
       * uma entrada por URL normalizada;
-      * registros com o mesmo nome e sem slug de um dos lados são o mesmo
-        canal (é o caso das entradas já gravadas na playlist);
-      * nomes iguais com slugs diferentes são streams distintos usados pelo
-        próprio site (ex.: o mesmo programa transmitido em outro idioma) e
-        são mantidos como entradas separadas.
+      * mesmo slug => mesmo canal;
+      * mesmo título e mesmo host => mesmo canal (é o caso das entradas já
+        gravadas na playlist cujo endereço mudou com a data, ex.:
+        ``.../programas1712`` e ``.../programas1812``);
+      * mesmo título em hosts diferentes => canais distintos usados pelo
+        próprio site (ex.: "Terapia do Amor (20h)" transmitida em português,
+        México e EUA) e todos são preservados. Antes esta comparação usava só
+        o título e apagava as versões em outro idioma, que continuavam no ar.
     """
     existing_by_url, existing_by_name = build_previous_indexes(existing)
     merged: list[Channel] = []
 
+    def same_host(left: str, right: str) -> bool:
+        host = url_host(left)
+        return bool(host) and host == url_host(right)
+
     def same_channel(left: Channel, right: Channel) -> bool:
         if normalize_url(left.url) == normalize_url(right.url):
             return True
-        if left.slug and right.slug:
-            return left.slug == right.slug
-        return left.key() == right.key()
+        if left.slug and right.slug and left.slug == right.slug:
+            return True
+        if left.key() != right.key():
+            return False
+        return same_host(left.url, right.url)
+
+    def should_replace(current: Channel, candidate: Channel) -> bool:
+        """Decide qual entrada de um mesmo canal permanece na playlist."""
+        if candidate.source == "preserved":
+            # Entrada antiga nunca sobrescreve o endereço oficial atual.
+            return False
+        if current.source == "preserved":
+            return True
+        # Dois endereços oficiais do mesmo canal: fica o que estiver no ar.
+        return (
+            candidate.verified
+            and candidate.live
+            and not (current.verified and current.live)
+        )
 
     def add(channel: Channel) -> bool:
         if not normalize_url(channel.url) or not channel.key():
             return False
-        if any(same_channel(channel, other) for other in merged):
+        for index, other in enumerate(merged):
+            if not same_channel(channel, other):
+                continue
+            if should_replace(other, channel):
+                for name, value in other.attrs.items():
+                    if not clean_text(channel.attrs.get(name)):
+                        channel.attrs[name] = value
+                merged[index] = channel
             return False
         merged.append(channel)
         return True
@@ -1488,8 +1546,10 @@ def run(argv: list[str] | None = None) -> int:
     # quando a descoberta foi completa (página Ao Vivo + listas da API) e o
     # link não entrega nada reproduzível — confirmado por uma nova verificação
     # depois de uma pausa. Um endereço que ainda toca (mesmo como gravação
-    # encerrada), uma falha temporária de rede/servidor ou um canal que
-    # permanece na grade oficial nunca são removidos.
+    # encerrada), um manifesto HLS que continua publicado (master válido, com
+    # as variantes fora do ar por ser fora do horário), uma falha temporária
+    # de rede/servidor ou um canal que permanece na grade oficial nunca são
+    # removidos.
     if discovery_complete and not args.no_validate:
         candidates = [
             channel
@@ -1515,14 +1575,19 @@ def run(argv: list[str] | None = None) -> int:
                 continue
             confirm = validate_live_hls(channel.url, timeout=args.timeout)
             checked_urls.add(normalize_url(channel.url))
-            if confirm.playable or confirm.transient:
+            # Mantém se ainda há sinal, se a falha é temporária ou se o
+            # manifesto continua publicado (master HLS válido). Um fluxo fora
+            # do horário responde com o master e as variantes em 404 — é o
+            # caso das versões em outro idioma e dos programas agendados — e
+            # volta a tocar na hora da exibição; ele não é link morto.
+            if confirm.playable or confirm.transient or confirm.master_ok:
                 channel.validation_playable = confirm.playable
                 channel.validation_transient = confirm.transient
                 channel.validation_detail = confirm.detail
                 kept.append(channel)
                 log(
-                    f"  [MANTER] {channel.title}: nova verificação confirmou o "
-                    "link; preservado."
+                    f"  [MANTER] {channel.title}: fluxo continua publicado "
+                    f"({confirm.detail}); preservado."
                 )
                 continue
             channel.validation_detail = confirm.detail
