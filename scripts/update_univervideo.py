@@ -10,7 +10,9 @@ Fontes oficiais usadas (nenhum link é inventado):
                             /mediaview/api/v1/pagebuilder/pages/<id>/rows
   5. Outros canais ao vivo -> /streamingview/api/v1/live (sessionList),
                              usado pela página Live do site (inclui canais
-                             fora de /live/stream/list?type=1, como a Unifé TV)
+                             fora de /live/stream/list?type=1, como a Unifé
+                             TV, e programas agendados ainda sem endereço,
+                             como a Palavra Amiga (23h))
   6. Imagens oficiais    -> new_thumbnail_images da API, servidas por
                             https://prod-cdn.univervideo.com/ (usadas como tvg-logo)
   7. Scripts do site     -> www.univervideo.com (bundle principal) usados apenas
@@ -42,6 +44,15 @@ Comportamento (regras obrigatórias):
     "Ao Vivo") e é testado no servidor: manifesto, playlist de mídia com
     segmentos. Um fluxo com #EXT-X-ENDLIST não é transmissão ao vivo, mas é
     mantido quando é o endereço oficial do canal.
+  * Programa oficial que ainda não publicou o endereço (ex.: Palavra Amiga
+    (23h)) reaproveita o endereço oficial já registrado na playlist — busca
+    por título ou logotipo oficial, só quando única. Nada é inventado.
+  * Endereço publicado com erro de digitação no CMS (ex.: ".../master.m3u88")
+    só é substituído pela variante corrigida se ela responder como fluxo HLS
+    ao vivo; havendo dúvida, permanece o endereço oficial do site.
+  * Quando dois programas oficiais ocupam o mesmo fluxo, fica uma entrada por
+    URL com o nome do programa mais próximo do momento atual (horário oficial
+    de exibição).
   * Programas agendados ainda fora do horário (HTTP 404/410 ou master sem
     playlist de mídia) continuam na playlist com o endereço oficial do site,
     para funcionarem na hora da exibição.
@@ -72,6 +83,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -228,6 +240,25 @@ def clean_text(value: Any) -> str:
     if not isinstance(value, str):
         return ""
     return " ".join(value.replace("\ufeff", "").split()).strip()
+
+
+def parse_schedule(value: str) -> datetime | None:
+    """Converte o horário oficial de exibição em datetime (UTC).
+
+    A API devolve tanto "...Z" (watch-stream, UTC real) quanto horário local
+    gravado como Z (página "Ao Vivo"). Datas sem fuso são assumidas em UTC;
+    serve apenas para ordenar programas que compartilham o mesmo fluxo.
+    """
+    text = clean_text(value)
+    if not text:
+        return None
+    try:
+        moment = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone.utc)
+    return moment
 
 
 def decode_body(body: bytes) -> str:
@@ -640,8 +671,42 @@ def remember_list_item(item: dict[str, Any], info: dict[str, dict[str, str]]) ->
     if item.get("is_scheduled") is True or item.get("scheduled") is True:
         entry["scheduled"] = "1"
 
+    # Programas como "Palavra Amiga (23h)" chegam com is_scheduled=false e sem
+    # horário, mas a descrição oficial diz "A transmissão iniciará às 23h": é
+    # um programa agendado, não um canal 24h fora do ar.
+    description = clean_text(item.get("description")).casefold()
+    if "iniciar" in description:
+        entry["scheduled"] = "1"
+
     if not entry.get("schedule_at"):
-        entry["schedule_at"] = clean_text(item.get("schedule_at"))
+        entry["schedule_at"] = clean_text(
+            item.get("schedule_at") or item.get("scheduled_Date")
+        )
+
+
+def find_previous_by_identity(
+    title: str,
+    logo: str,
+    previous_by_title: dict[str, Channel] | None,
+    previous_by_logo: dict[str, Channel] | None,
+) -> Channel | None:
+    """Localiza na playlist atual o registro anterior do mesmo canal.
+
+    A correspondência usa o título oficial ou o logotipo oficial (quando o
+    título é ambíguo). Só devolve um registro quando ele é único, para nunca
+    herdar o endereço de outro canal.
+    """
+    key = normalize_name(title)
+    if key and previous_by_title:
+        candidate = previous_by_title.get(key)
+        if candidate is not None:
+            return candidate
+    logo_key = normalize_url(logo)
+    if logo_key and previous_by_logo:
+        candidate = previous_by_logo.get(logo_key)
+        if candidate is not None:
+            return candidate
+    return None
 
 
 def build_channel(
@@ -652,12 +717,19 @@ def build_channel(
     cache: dict[str, dict[str, Any] | None],
     info: dict[str, dict[str, str]],
     fallback_order: int,
+    previous_by_title: dict[str, Channel] | None = None,
+    previous_by_logo: dict[str, Channel] | None = None,
 ) -> Channel | None:
     """Monta um canal unindo watch-stream, página "Ao Vivo" e listas da API.
 
     Prioridade do endereço HLS: watch-stream (muda conforme o programa entra
     no ar) e, quando ele não traz endereço — caso dos programas agendados
     fora do horário — a URL oficial exibida na página "Ao Vivo".
+
+    Quando nenhuma fonte oficial traz endereço agora (programa que ainda vai
+    ao ar, ex.: "Palavra Amiga (23h)"), reaproveita o endereço oficial já
+    registrado na playlist — correspondendo pelo título ou pelo logotipo
+    oficial. Nunca é gerado um endereço novo.
     """
     local = pagebuilder_by_slug.get(slug)
     listed = info.get(slug, {})
@@ -701,8 +773,21 @@ def build_channel(
         schedule_at = listed.get("schedule_at", "")
 
     if not stream_url:
-        log(f"AVISO: canal {slug} sem endereço HLS em nenhuma fonte oficial.")
-        return None
+        previous = find_previous_by_identity(
+            title, logo, previous_by_title, previous_by_logo
+        )
+        if previous is None or not previous.url:
+            log(f"AVISO: canal {slug} sem endereço HLS em nenhuma fonte oficial.")
+            return None
+        stream_url = previous.url
+        title = title or previous.title
+        logo = logo or previous.logo
+        scheduled = scheduled or previous.scheduled
+        schedule_at = schedule_at or previous.schedule_at
+        log(
+            f"  [REUSO] {title or slug}: sem endereço HLS na API agora; "
+            "usando o endereço oficial já registrado na playlist."
+        )
 
     channel = Channel(
         title=title or slug,
@@ -720,7 +805,40 @@ def build_channel(
     return channel
 
 
-def discover_channels(timeout: float) -> tuple[list[Channel], bool]:
+def build_identity_indexes(
+    existing: list[Channel],
+) -> tuple[dict[str, Channel], dict[str, Channel]]:
+    """Índices da playlist atual por título oficial e por logotipo oficial.
+
+    Só entram registros com chave única: um título repetido (ex.: três
+    "Terapia do Amor (20h)") não pode ser usado para herdar endereço.
+    """
+    by_title: dict[str, Channel] = {}
+    title_count: dict[str, int] = {}
+    by_logo: dict[str, Channel] = {}
+    logo_count: dict[str, int] = {}
+    for item in existing:
+        title_key = item.key()
+        if title_key:
+            title_count[title_key] = title_count.get(title_key, 0) + 1
+            by_title.setdefault(title_key, item)
+        logo_key = normalize_url(item.logo)
+        if logo_key:
+            logo_count[logo_key] = logo_count.get(logo_key, 0) + 1
+            by_logo.setdefault(logo_key, item)
+    for key, count in title_count.items():
+        if count > 1:
+            by_title.pop(key, None)
+    for key, count in logo_count.items():
+        if count > 1:
+            by_logo.pop(key, None)
+    return by_title, by_logo
+
+
+def discover_channels(
+    timeout: float,
+    existing: list[Channel] | None = None,
+) -> tuple[list[Channel], bool]:
     """Reúne canais contínuos e programas agendados das fontes oficiais.
 
     A página "Ao Vivo" (page builder) dá a ordem exibida no site; as listas
@@ -731,6 +849,8 @@ def discover_channels(timeout: float) -> tuple[list[Channel], bool]:
     da API responderam). Só com descoberta completa o chamador pode remover
     entradas antigas que não pertençam mais à grade oficial.
     """
+    existing = list(existing or [])
+    previous_by_title, previous_by_logo = build_identity_indexes(existing)
     pagebuilder, _order_by_slug, pagebuilder_ok = fetch_pagebuilder(timeout)
     list_type1_ok = False
     list_all_ok = False
@@ -773,10 +893,12 @@ def discover_channels(timeout: float) -> tuple[list[Channel], bool]:
 
     # 3) "Outros canais" da página Live (/live): é a única fonte oficial que
     #    relaciona canais como a Unifé TV, ausente de /live/stream/list?type=1.
+    #    Itens com publish_status=4 também são registrados: é o caso de
+    #    programas como "Palavra Amiga (23h)", que ainda vão ao ar e por isso
+    #    não publicam endereço HLS agora (o endereço oficial anterior da
+    #    playlist é reaproveitado em build_channel).
     try:
         for item in fetch_live_sessions(timeout):
-            if item.get("publish_status") == 4:
-                continue  # transmissão já encerrada (não é canal ao vivo)
             remember_list_item(item, info)
             slug = clean_text(item.get("slug"))
             if not slug:
@@ -799,6 +921,8 @@ def discover_channels(timeout: float) -> tuple[list[Channel], bool]:
             cache=cache,
             info=info,
             fallback_order=10**6 + position,
+            previous_by_title=previous_by_title,
+            previous_by_logo=previous_by_logo,
         )
         if channel is not None:
             channels.append(channel)
@@ -913,6 +1037,29 @@ def _check_segments(
     if not last_detail:
         last_detail = "sem URL de segmento"
     return False, last_detail, transient, offair
+
+
+def typo_url_candidates(url: str) -> list[str]:
+    """Endereços corrigidos para um manifesto com erro de digitação.
+
+    O CMS da Univervideo já publicou ".../master.m3u88" (um "8" a mais) para
+    o "Morning Show (7h)". Aqui só é gerada a variante com os dígitos
+    excedentes removidos de ".../m3u8<8+>"; ela é usada exclusivamente se
+    responder como fluxo HLS ao vivo — nunca sem confirmação no servidor.
+    """
+    try:
+        parts = urllib.parse.urlsplit((url or "").strip())
+    except ValueError:
+        return []
+    match = re.match(r"^(.*\.m3u8)(8+)$", parts.path, flags=re.IGNORECASE)
+    if not match:
+        return []
+    fixed = urllib.parse.urlunsplit(
+        (parts.scheme, parts.netloc, match.group(1), parts.query, parts.fragment)
+    )
+    if normalize_url(fixed) == normalize_url(url):
+        return []
+    return [fixed]
 
 
 def validate_live_hls(url: str, timeout: float) -> ValidationResult:
@@ -1241,13 +1388,44 @@ def merge_channels(
             and not (current.verified and current.live)
         )
 
+    def schedule_rank(channel: Channel) -> tuple[float, int]:
+        """Ordem de preferência entre dois programas do mesmo fluxo.
+
+        Fica o programa mais próximo do momento atual (o que está no ar ou o
+        próximo a entrar); horário desconhecido perde para qualquer horário
+        conhecido e, em empate, o futuro vence o já exibido.
+        """
+        moment = parse_schedule(channel.schedule_at)
+        if moment is None:
+            return (float("inf"), 1)
+        delta = (moment - datetime.now(timezone.utc)).total_seconds()
+        return (abs(delta), 0 if delta >= 0 else 1)
+
     def add(channel: Channel) -> bool:
         if not normalize_url(channel.url) or not channel.key():
             return False
         for index, other in enumerate(merged):
             if not same_channel(channel, other):
                 continue
-            if should_replace(other, channel):
+            replace = should_replace(other, channel)
+            if (
+                not replace
+                and other.source != "preserved"
+                and channel.source != "preserved"
+                and other.scheduled
+                and channel.scheduled
+                and schedule_rank(channel) < schedule_rank(other)
+            ):
+                # Dois programas oficiais publicados no mesmo fluxo (ex.:
+                # "Fala Que Eu Te Escuto (0h45)" e "Ensino da fé (9h30)",
+                # ambos em .../programas1912/master.m3u8): uma única entrada
+                # por URL, com o nome do programa em exibição/próxima exibição.
+                replace = True
+                log(
+                    f"  [PROGRAMA] {channel.title} substitui {other.title} "
+                    "no mesmo fluxo oficial."
+                )
+            if replace:
                 for name, value in other.attrs.items():
                     if not clean_text(channel.attrs.get(name)):
                         channel.attrs[name] = value
@@ -1410,7 +1588,9 @@ def run(argv: list[str] | None = None) -> int:
     discovery_ok = True
     discovery_complete = False
     try:
-        discovered, discovery_complete = discover_channels(timeout=args.timeout)
+        discovered, discovery_complete = discover_channels(
+            timeout=args.timeout, existing=existing
+        )
     except FetchError as exc:
         discovery_ok = False
         discovery_complete = False
@@ -1433,6 +1613,23 @@ def run(argv: list[str] | None = None) -> int:
         result = validate_live_hls(target, timeout=args.timeout)
         checked_urls.add(normalize_url(target))
         if url is None:
+            # Endereço oficial com erro de digitação no CMS (ex.:
+            # ".../master.m3u88" em vez de ".../master.m3u8"). Só é trocado
+            # quando o endereço publicado não responde e a variante
+            # corrigida entrega um fluxo HLS ao vivo — nada é assumido.
+            if not result.ok and not result.transient and not result.playable:
+                for candidate in typo_url_candidates(target):
+                    alt = validate_live_hls(candidate, timeout=args.timeout)
+                    checked_urls.add(normalize_url(candidate))
+                    if alt.ok and alt.live:
+                        log(
+                            f"  [CORRIGIDO] {channel.title}: {target} não "
+                            f"responde; usando {candidate} (HLS ao vivo)."
+                        )
+                        target = candidate
+                        channel.url = candidate
+                        result = alt
+                        break
             channel.verified = result.ok
             channel.live = result.live
             channel.validation_detail = result.detail

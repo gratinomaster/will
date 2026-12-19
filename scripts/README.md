@@ -42,6 +42,15 @@ geo-restrito que não aparece em `/live/stream/list?type=1`. Seu endereço HLS
 302 para um host CloudFront; o validador segue o redirecionamento e resolve
 variantes/segmentos relativos contra a URL final.
 
+`/live` também é a fonte da **Palavra Amiga (23h)** (`a-friendly-word-11-pm`):
+o item vem com `publish_status: 4`, `is_scheduled: false`, `hls_url: null` e
+`watch-stream` respondendo HTTP 406 ("conteúdo indisponível no momento"), mas
+a descrição oficial diz *"A transmissão iniciará às 23h"* — é um programa
+agendado, não um canal encerrado. Por isso os itens com `publish_status = 4`
+não são mais descartados e, quando nenhuma fonte traz endereço, o script
+reaproveita o endereço oficial já registrado na playlist (busca por título ou
+por logotipo oficial, só quando a correspondência é única).
+
 ### Verificação de completude
 
 Para garantir que nenhum canal ao vivo ficasse de fora, além da página
@@ -55,8 +64,8 @@ API — nenhuma trouxe fluxo adicional:
 | `br-meditacao` | fileira "Meditação ao vivo" vazia; só VOD |
 | Home (`br`) | nenhuma URL `.m3u8` em toda a página |
 | `live/stream/list?type=0..7` | `type=1` → 5 itens (4 contínuos + 1 programa); `type=3` vazio; os demais → os mesmos 6 programas agendados |
-| `/live` (sessionList) | 12 itens: os 5 contínuos + Unifé TV (`unife-tv`) + os 6 programas agendados — é a fonte da Unifé TV, HLS válido no CDN (Dacast/CloudFront) |
-| `br-ao-vivo` (page builder) | 4 fileiras, 11 entradas (1 reunião + 6 programas + 4 canais 24h; "Outros idiomas" vazia) — é a grade oficial |
+| `/live` (sessionList) | 11 itens: os 5 contínuos (inclui a Unifé TV `unife-tv`) + os 6 programas agendados — é a fonte da Unifé TV (HLS válido no CDN Dacast/CloudFront) e da Palavra Amiga (23h), que ainda não publica `hls_url` |
+| `br-ao-vivo` (page builder) | 4 fileiras, 9 entradas em 19/12/2026 (1 reunião + 4 programas + 4 canais 24h; "Outros idiomas" vazia) — é a grade oficial; em 18/12/2026 eram 11 entradas |
 | Páginas "Ao Vivo" de outras regiões (`us-lives`, `europe-live`) | mesmos slugs e mesmas URLs da grade BR (só mudam o idioma do título) — nenhum canal adicional |
 
 ### Regras do script
@@ -99,6 +108,21 @@ API — nenhuma trouxe fluxo adicional:
   "Ao Vivo") e é testado no servidor HLS: manifesto + playlist de mídia com
   segmentos. Um fluxo com `#EXT-X-ENDLIST` não é transmissão ao vivo, mas é
   mantido quando é o endereço oficial do canal (o log usa `[GRAVADO]`).
+* Quando nenhuma fonte oficial traz endereço HLS agora (programa que ainda vai
+  ao ar, ex.: **Palavra Amiga (23h)**), o endereço oficial já registrado na
+  playlist é reaproveitado — correspondência por título ou logotipo oficial,
+  só quando é única. Nada é gerado e nada é removido por o programa ainda não
+  ter publicado o fluxo.
+* Endereço publicado com erro de digitação no CMS (o caso real é
+  `.../tvtemplouniver1912/master.m3u88`, um "8" a mais, no **Morning Show
+  (7h)**): o script tenta a variante com os dígitos excedentes removidos e só
+  a usa se ela responder como fluxo HLS **ao vivo**. Se as duas responderem
+  404 (fluxo ainda não publicado), permanece o endereço oficial do site.
+* Dois programas oficiais podem ocupar o mesmo fluxo (em 19/12/2026,
+  "Fala Que Eu Te Escuto (0h45)" e "Ensino da fé (9h30)" usavam ambos
+  `.../programas1912/master.m3u8`). Como uma entrada por URL, fica o nome do
+  programa mais próximo do momento atual (o que está no ar ou o próximo),
+  usando o horário oficial de exibição.
 * O teste de segmento percorre as URLs do mais recente para o mais antigo
   (até 4 tentativas): em fluxos rápidos — como a Rede Aleluia, com ~8 s por
   segmento — o primeiro segmento listado já pode ter expirado no CDN enquanto
@@ -119,17 +143,21 @@ API — nenhuma trouxe fluxo adicional:
 ### Conteúdo da página "Ao Vivo" (`br-ao-vivo`)
 
 A página é montada pelo page builder; a grade muda ao longo do dia. Em
-18/12/2026 a versão BR (`country=BR`) tinha **quatro fileiras e 11 entradas**
-(a fileira "Outros idiomas" está vazia; os fluxos do México/EUA e as versões
-de Meditação continuam preservados enquanto o manifesto HLS seguir publicado):
+19/12/2026 a versão BR (`country=BR`) tinha **quatro fileiras e 9 entradas**
+(a fileira "Outros idiomas" está vazia; no dia anterior havia 11, incluindo
+"Sessão do Descarrego (20h)", "Fogo & Poder (11h)", "Palavra Amiga (12h)",
+"Live FJU (16h)", "Caminhada da Fé rumo à Fogueira Santa" e
+"Palavra Amiga (23h)"):
 
 * **Canais Ao Vivo 24h Gratuitos (4 no BR):** Canal Jejum, TV Templo,
   TV Universal, Rede Aleluia (Rádio). Com `country=PT` a mesma fileira também
   lista a **Unifé TV** (`unife-tv`), que aparece ainda em `/live`.
-* **Reuniões (1):** Sessão do Descarrego (20h).
-* **Programas (6):** Fogo & Poder (11h), Palavra Amiga (12h), Live FJU (16h),
-  Caminhada da Fé rumo à Fogueira Santa, Palavra Amiga (23h),
-  Fala Que Eu Te Escuto (0h45).
+* **Reuniões (1):** Jejum Coletivo (7h).
+* **Programas (4):** Fala Que Eu Te Escuto (0h45), Morning Show (7h),
+  Ensino da fé (9h30), The Love School (12h).
+
+Os fluxos do México/EUA e as versões de Meditação continuam preservados
+enquanto o manifesto HLS seguir publicado.
 
 Fora da grade, mas disponíveis, ficam as versões em outro idioma da **Terapia
 do Amor (20h)** (México e EUA/inglês), preservadas por continuarem com o
