@@ -9,14 +9,28 @@ https://644398c.ha.azioncdn.net/primary/tvuniversal_480p.sdp/playlist.m3u8
 https://cdn-redealeluia.azrmcsoftbroadcast.com.br/live/redealeluia.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/11-11-2026/1794421253066-blob.jpg",Unifé TV
 https://view.dacast.com/24b61c472d976075ed46ad1eb530e6ae-live-fdc85437d7631afb59fe3767dcc464dd/adaptive.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/19-12-2026/1797682686058-blob.jpg",Primícias de Deus (7h)
+https://index.akamaized.net/hls/live/2098925/templo2012/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/19-12-2026/1797681879328-blob.jpg",Vicio tem Cura (15h)
+https://index.akamaized.net/hls/live/2098925/templo20122/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/19-12-2026/1797681702199-blob.jpg",Vigília Pela Sua Alma (18h)
+https://index.akamaized.net/hls/live/2098925/templo20123/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/19-12-2026/1797698405558-blob.jpg",Encontro com Deus (9h30)
+https://index.akamaized.net/hls/live/2098925/tsespanhol2012/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/19-12-2026/1797698163332-blob.jpg",Encontro com Deus - Argentina (9h30)
+https://argentina.akamaized.net/hls/live/20007527/argentina/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/19-12-2026/1797697705171-blob.jpg",Encontro com Deus - Houston (9h)
+https://eua-univerlive.akamaized.net/hls/live/2099505/houston/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/19-12-2026/1797697465115-blob.jpg",Encontro com Deus - México (10h)
+https://mexico-univerlive.akamaized.net/hls/live/2099504/mexico/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/19-12-2026/1797697006415-blob.jpg",Encontro com Deus Los Angeles (10h)
+https://eua-univerlive.akamaized.net/hls/live/2099505/losangeles/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/18-12-2026/1797610340672-blob.jpg",Morning Show (7h)
 https://index.akamaized.net/hls/live/2098925/tvtemplo/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/18-12-2026/1797610771628-blob.jpg",Ensino da fé (9h30)
 https://index.akamaized.net/hls/live/2098925/programas19121/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/18-12-2026/1797610527654-blob.jpg",Jejum Coletivo (7h)
 https://index.akamaized.net/hls/live/2098925/templo1912/master.m3u8
-#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/18-12-2026/1797555092181-blob.jpg",Palavra Amiga (23h)
-https://index.akamaized.net/hls/live/2098925/programas19123/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/18-12-2026/1797554873521-blob.jpg",Fala Que Eu Te Escuto (0h45)
 https://index.akamaized.net/hls/live/2098925/programas1912/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/17-12-2026/1797528084817-blob.jpg",Sessão do Descarrego (20h)
@@ -41,7 +55,5 @@ https://index.akamaized.net/hls/live/2098925/meditacaoespanhol/playlist.m3u8
 https://franca-univerlive.akamaized.net/hls/live/2099443/franca/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/16-12-2026/1797444075465-blob.jpg",Terapia do Amor (20h)
 https://index.akamaized.net/hls/live/2098925/templo1712/master.m3u8
-#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/16-12-2026/1797444314750-blob.jpg",Terapia do Amor (20h)
-https://mexico-univerlive.akamaized.net/hls/live/2099504/mexico/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/16-12-2026/1797444712699-blob.jpg",Terapia do Amor (20h)
 https://eua-univerlive.akamaized.net/hls/live/2099505/terapiaingles/playlist.m3u8
