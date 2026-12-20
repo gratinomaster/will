@@ -193,3 +193,34 @@ logotipo e URL diferentes), exatamente como aparecem no site:
 
 * **Terapia do Amor (20h)** — transmissão em português (`templo...`), México
   (`mexico-univerlive...`) e EUA/inglês (`eua-univerlive...`).
+* **Encontro com Deus (9h30)** — inglês (`tsingles...`), espanhol
+  (`tsespanhol...`) e português (`templo20121...`), todos em
+  `index.akamaized.net` mas com slug, logotipo e URL distintos.
+
+São streams diferentes publicados pelo próprio site; cada um vira uma entrada
+(distinta em URL), portanto **não** são duplicatas.
+
+### Execução de 20/12/2026 (19h55 UTC)
+
+* `/live` (`sessionList`) devolveu **29 itens** (eram 26 na manhã de
+  20/12): 5 canais contínuos + 24 programas agendados. A página `br-ao-vivo`
+  (page builder, `country=BR`) tinha **4 fileiras e 20 entradas**.
+* Programa novo na grade: **Live FJU (16h)** (`fju-live-4-pm`), que publica o
+  mesmo endereço da **FJU CAST (21h)** (`bramd.akamaized.net/.../podcast/
+  playlist.m3u8`). Como uma entrada por URL, fica o nome do programa mais
+  próximo da hora atual — na execução das 19h55 UTC isso foi a FJU CAST
+  (21h = 2026-12-21T00:00Z), enquanto a Live FJU (16h) é
+  2026-12-21T19:00Z.
+* Fora da grade, mas com `watch-stream` respondendo HTTP 406 (fluxo ainda não
+  publicado), seguem os `Encontro com Deus` e o `Vicio tem Cura (15h)`: o
+  endereço oficial já registrado é reaproveitado (`[REUSO]`).
+* Resultado: **41 canais**, **41 URLs distintas** (0 duplicadas), **41
+  tvg-logo oficiais confirmados** (41/41). As 4 URLs antigas substituídas
+  (`programas18121`, `programas18122`, `tvtemplouniver18121` e
+  `tvtemplo/playlist.m3u8` — caminhos com data de 18/12) pertenciam a
+  canais que continuam na playlist com o endereço oficial atual
+  (`...2112...`): nenhum canal foi perdido, apenas o endereço foi atualizado.
+* O script agora também avisa, no resumo, quando alguma entrada fica sem
+  `tvg-logo` (`Canais com tvg-logo: N/M`), sem nunca bloquear a gravação, e
+  `--verify-only` não consulta mais a API (testa somente HLS e logos da
+  playlist publicada).

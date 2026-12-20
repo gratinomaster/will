@@ -1591,27 +1591,6 @@ def run(argv: list[str] | None = None) -> int:
     log(f"Entradas existentes: {len(existing)}")
 
     # ------------------------------------------------------------------
-    # Descoberta
-    # ------------------------------------------------------------------
-    discovered: list[Channel] = []
-    discovery_ok = True
-    discovery_complete = False
-    try:
-        discovered, discovery_complete = discover_channels(
-            timeout=args.timeout, existing=existing
-        )
-    except FetchError as exc:
-        discovery_ok = False
-        discovery_complete = False
-        log(f"AVISO: API indisponível: {exc}")
-        log("A playlist existente será mantida sem alterações.")
-    except Exception as exc:  # noqa: BLE001 - segurança: nunca perder a playlist
-        discovery_ok = False
-        discovery_complete = False
-        log(f"AVISO: erro inesperado ao descobrir canais: {type(exc).__name__}: {exc}")
-        log("A playlist existente será mantida sem alterações.")
-
-    # ------------------------------------------------------------------
     # Validação HLS
     # ------------------------------------------------------------------
     checked_urls: set[str] = set()
@@ -1659,7 +1638,8 @@ def run(argv: list[str] | None = None) -> int:
         return result
 
     # ------------------------------------------------------------------
-    # Modo verificação: só testa a playlist atual, nada é gravado
+    # Modo verificação: só testa a playlist atual, nada é gravado e nenhuma
+    # descoberta é feita na API (só HLS e logos).
     # ------------------------------------------------------------------
     if args.verify_only:
         if not existing:
@@ -1712,6 +1692,27 @@ def run(argv: list[str] | None = None) -> int:
         log("Modo verificação: nenhuma alteração gravada.")
         log("-" * 60)
         return 0 if (live_ok or recorded) else 1
+
+    # ------------------------------------------------------------------
+    # Descoberta
+    # ------------------------------------------------------------------
+    discovered: list[Channel] = []
+    discovery_ok = True
+    discovery_complete = False
+    try:
+        discovered, discovery_complete = discover_channels(
+            timeout=args.timeout, existing=existing
+        )
+    except FetchError as exc:
+        discovery_ok = False
+        discovery_complete = False
+        log(f"AVISO: API indisponível: {exc}")
+        log("A playlist existente será mantida sem alterações.")
+    except Exception as exc:  # noqa: BLE001 - segurança: nunca perder a playlist
+        discovery_ok = False
+        discovery_complete = False
+        log(f"AVISO: erro inesperado ao descobrir canais: {type(exc).__name__}: {exc}")
+        log("A playlist existente será mantida sem alterações.")
 
     existing_by_url, existing_by_name = build_previous_indexes(existing)
 
@@ -1931,6 +1932,15 @@ def run(argv: list[str] | None = None) -> int:
         log(f"  [LOGO] {channel.title}: logo inválido; campo removido.")
         channel.attrs.pop("tvg-logo", None)
 
+    # Regra 13: toda entrada deve ter um tvg-logo real. Um canal sem logo é
+    # apenas avisado (nunca bloqueia a gravação), para o diagnóstico ficar
+    # visível também em execuções futuras do GitHub Actions.
+    without_logo = [channel for channel in merged if not channel.logo]
+    if without_logo:
+        log(f"AVISO: {len(without_logo)} canal(is) sem tvg-logo:")
+        for channel in without_logo:
+            log(f"  - {channel.title}")
+
     valid_urls = (
         set()
         if args.no_validate
@@ -1985,6 +1995,7 @@ def run(argv: list[str] | None = None) -> int:
     log(f"Entradas antigas sem descoberta nova (mantidas): {preserved_only}")
     log(f"Logos verificados: {len(logo_results)}")
     log(f"Logos válidos: {sum(1 for ok, _ in logo_results.values() if ok)}")
+    log(f"Canais com tvg-logo: {len(merged) - len(without_logo)}/{len(merged)}")
     if scheduled_offair:
         log("Programas agendados, ainda sem sinal:")
         for channel in scheduled_offair:
