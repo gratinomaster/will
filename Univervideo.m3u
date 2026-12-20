@@ -13,6 +13,8 @@ https://view.dacast.com/24b61c472d976075ed46ad1eb530e6ae-live-fdc85437d7631afb59
 https://portugal-univerlive.akamaized.net/hls/live/2099506/portugal/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/19-12-2026/1797710200792-blob.jpg",Primícias de Deus (7h)
 https://index.akamaized.net/hls/live/2098925/templo2012/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/19-12-2026/1797682010241-blob.jpg",Encontro com Deus (9h30)
+https://index.akamaized.net/hls/live/2098925/templo20121/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/19-12-2026/1797681879328-blob.jpg",Vicio tem Cura (15h)
 https://index.akamaized.net/hls/live/2098925/templo20122/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/19-12-2026/1797681702199-blob.jpg",Vigília Pela Sua Alma (18h)
@@ -37,6 +39,8 @@ https://italia.akamaized.net/hls/live/2099178/italia/playlist.m3u8
 https://reinounido.akamaized.net/hls/live/2099176/reinounido/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/19-12-2026/1797698608632-blob.jpg",Encontro com Deus (9h30)
 https://index.akamaized.net/hls/live/2098925/tsingles2012/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/19-12-2026/1797698405558-blob.jpg",Encontro com Deus (9h30)
+https://index.akamaized.net/hls/live/2098925/tsespanhol2012/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/19-12-2026/1797698163332-blob.jpg",Encontro com Deus - Argentina (9h30)
 https://argentina.akamaized.net/hls/live/20007527/argentina/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/19-12-2026/1797697705171-blob.jpg",Encontro com Deus - Houston (9h)

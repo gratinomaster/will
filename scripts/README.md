@@ -42,8 +42,9 @@ geo-restrito que não aparece em `/live/stream/list?type=1`. Seu endereço HLS
 302 para um host CloudFront; o validador segue o redirecionamento e resolve
 variantes/segmentos relativos contra a URL final.
 
-`/live` também é a fonte da **Palavra Amiga (23h)** (`a-friendly-word-11-pm`):
-o item vem com `publish_status: 4`, `is_scheduled: false`, `hls_url: null` e
+`/live` também foi a fonte da **Palavra Amiga (23h)** (`a-friendly-word-11-pm`,
+presente na lista em 19/12/2026 e já fora dela em 20/12/2026): o item vinha
+com `publish_status: 4`, `is_scheduled: false`, `hls_url: null` e
 `watch-stream` respondendo HTTP 406 ("conteúdo indisponível no momento"), mas
 a descrição oficial diz *"A transmissão iniciará às 23h"* — é um programa
 agendado, não um canal encerrado. Por isso os itens com `publish_status = 4`
@@ -63,10 +64,10 @@ API — nenhuma trouxe fluxo adicional:
 | `br-programas` | só episódios/VOD, sem `hls_url` |
 | `br-meditacao` | fileira "Meditação ao vivo" vazia; só VOD |
 | Home (`br`) | nenhuma URL `.m3u8` em toda a página |
-| `live/stream/list?type=0..7` | `type=1` → 5 itens (4 contínuos + 1 programa); `type=3` vazio; os demais → os mesmos 6 programas agendados |
-| `/live` (sessionList) | 11 itens: os 5 contínuos (inclui a Unifé TV `unife-tv`) + os 6 programas agendados — é a fonte da Unifé TV (HLS válido no CDN Dacast/CloudFront) e da Palavra Amiga (23h), que ainda não publica `hls_url` |
-| `br-ao-vivo` (page builder) | 4 fileiras, 9 entradas em 19/12/2026 (1 reunião + 4 programas + 4 canais 24h; "Outros idiomas" vazia) — é a grade oficial; em 18/12/2026 eram 11 entradas |
-| Páginas "Ao Vivo" de outras regiões (`us-lives`, `europe-live`) | mesmos slugs e mesmas URLs da grade BR (só mudam o idioma do título) — nenhum canal adicional |
+| `live/stream/list?type=0..7` | conferido em 20/12/2026: `type=1` → 5 itens (4 canais contínuos + o programa no ar, "Fala Que Eu Te Escuto (0h45)"); `type=3` vazio; os demais → os mesmos 20 programas agendados |
+| `/live` (sessionList) | 26 itens em 20/12/2026: os 5 contínuos (inclui a Unifé TV `unife-tv`) + 21 programas agendados — é a fonte da Unifé TV (HLS válido no CDN Dacast/CloudFront); em 19/12/2026 eram 11 itens e a lista também trazia a Palavra Amiga (23h), que não publicava `hls_url` |
+| `br-ao-vivo` (page builder) | 4 fileiras e 25 entradas em 20/12/2026 no BR (6 reuniões + 3 programas + 4 canais 24h + 12 em "Outros idiomas"), 26 com `country=PT` (acrescenta a Unifé TV) — é a grade oficial; em 19/12/2026 havia 9 entradas e em 18/12/2026, 11 |
+| Páginas "Ao Vivo" de outras regiões (`us-lives` e `europe-live`, conferidas em 20/12/2026) | subconjunto da grade BR: mesmos slugs e mesmas URLs (só muda o idioma do título) — nenhum canal adicional |
 
 ### Regras do script
 
@@ -143,25 +144,37 @@ API — nenhuma trouxe fluxo adicional:
 ### Conteúdo da página "Ao Vivo" (`br-ao-vivo`)
 
 A página é montada pelo page builder; a grade muda ao longo do dia. Em
-19/12/2026 a versão BR (`country=BR`) tinha **quatro fileiras e 9 entradas**
-(a fileira "Outros idiomas" está vazia; no dia anterior havia 11, incluindo
-"Sessão do Descarrego (20h)", "Fogo & Poder (11h)", "Palavra Amiga (12h)",
-"Live FJU (16h)", "Caminhada da Fé rumo à Fogueira Santa" e
-"Palavra Amiga (23h)"):
+20/12/2026 a versão BR (`country=BR`) tinha **quatro fileiras e 25 entradas**
+(com `country=PT`, 26: a fileira de canais 24h passa a listar também a
+**Unifé TV**):
 
+* **Reuniões (6):** Reunião Especial com o Bispo Macedo, Primícias de Deus
+  (7h), Encontro com Deus (9h30), Vicio tem Cura (15h), Vigília Pela Sua Alma
+  (18h), Inauguração da Catedral do Meio do Mundo.
+* **Programas (3):** Fala Que Eu Te Escuto (0h45), Entrelinhas (20h),
+  FJU CAST (21h).
 * **Canais Ao Vivo 24h Gratuitos (4 no BR):** Canal Jejum, TV Templo,
   TV Universal, Rede Aleluia (Rádio). Com `country=PT` a mesma fileira também
   lista a **Unifé TV** (`unife-tv`), que aparece ainda em `/live`.
-* **Reuniões (1):** Jejum Coletivo (7h).
-* **Programas (4):** Fala Que Eu Te Escuto (0h45), Morning Show (7h),
-  Ensino da fé (9h30), The Love School (12h).
+* **Outros idiomas (12):** as versões por país do "Encontro com Deus" —
+  África do Sul (7h e 10h), França (8h), Países Baixos (10h), Itália (10h),
+  Inglaterra, inglês (9h30), espanhol (9h30), Argentina (9h30), Houston (9h),
+  México (10h) e Los Angeles (10h).
 
-Os fluxos do México/EUA e as versões de Meditação continuam preservados
-enquanto o manifesto HLS seguir publicado.
+Em 19/12/2026 a grade tinha 9 entradas (1 reunião + 4 programas + 4 canais
+24h, com a fileira "Outros idiomas" vazia) e em 18/12/2026 havia 11 — a grade
+anterior também trazia "Sessão do Descarrego (20h)", "Fogo & Poder (11h)",
+"Palavra Amiga (12h)", "Jejum Coletivo (7h)", "Morning Show (7h)" e
+"Ensino da fé (9h30)".
+
+As versões de **Meditação da Palavra** continuam preservadas enquanto o
+manifesto HLS seguir publicado, mesmo estando fora da grade.
 
 Fora da grade, mas disponíveis, ficam as versões em outro idioma da **Terapia
 do Amor (20h)** (México e EUA/inglês), preservadas por continuarem com o
-manifesto HLS publicado, e a gravação da transmissão em português.
+manifesto HLS publicado, e as gravações já encerradas que seguem publicadas
+(Ensino da fé, Jejum Coletivo, Sessão do Descarrego, Fogo & Poder e
+Palavra Amiga (12h)).
 
 A cada execução o script reflete a grade atual: programas que saem dela são
 mantidos enquanto o link ainda reproduzir alguma coisa e saem apenas quando

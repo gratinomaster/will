@@ -1349,14 +1349,17 @@ def merge_channels(
 
     Regras:
       * uma entrada por URL normalizada;
-      * mesmo slug => mesmo canal;
-      * mesmo título e mesmo host => mesmo canal (é o caso das entradas já
-        gravadas na playlist cujo endereço mudou com a data, ex.:
-        ``.../programas1712`` e ``.../programas1812``);
+      * mesmo slug => mesmo canal; slugs oficiais diferentes => canais
+        diferentes, mesmo quando o título e o host coincidem (ex.: os três
+        "Encontro com Deus (9h30)" — inglês, espanhol e português — usam o
+        mesmo host ``index.akamaized.net`` e o mesmo título, mas são fluxos
+        distintos publicados pelo site);
+      * mesmo título e mesmo host => mesmo canal quando falta o slug (é o
+        caso das entradas já gravadas na playlist cujo endereço mudou com a
+        data, ex.: ``.../programas1712`` e ``.../programas1812``);
       * mesmo título em hosts diferentes => canais distintos usados pelo
         próprio site (ex.: "Terapia do Amor (20h)" transmitida em português,
-        México e EUA) e todos são preservados. Antes esta comparação usava só
-        o título e apagava as versões em outro idioma, que continuavam no ar.
+        México e EUA) e todos são preservados.
     """
     existing_by_url, existing_by_name = build_previous_indexes(existing)
     merged: list[Channel] = []
@@ -1368,8 +1371,14 @@ def merge_channels(
     def same_channel(left: Channel, right: Channel) -> bool:
         if normalize_url(left.url) == normalize_url(right.url):
             return True
-        if left.slug and right.slug and left.slug == right.slug:
-            return True
+        # Slugs oficiais distintos identificam canais distintos. Isso importa
+        # quando o site publica fluxos diferentes com o mesmo título no mesmo
+        # host (ex.: "Encontro com Deus (9h30)" em inglês e em espanhol, ambos
+        # em index.akamaized.net). Entradas antigas não têm slug e continuam
+        # sendo comparadas por título + host, preservando a regra que une o
+        # mesmo programa quando o endereço muda com a data.
+        if left.slug and right.slug:
+            return left.slug == right.slug
         if left.key() != right.key():
             return False
         return same_host(left.url, right.url)
