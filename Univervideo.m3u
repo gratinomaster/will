@@ -13,10 +13,6 @@ https://view.dacast.com/24b61c472d976075ed46ad1eb530e6ae-live-fdc85437d7631afb59
 https://index.akamaized.net/hls/live/2098925/templo2112/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/20-12-2026/1797781435087-blob.jpg",Prosperidade com Deus (22h)
 https://index.akamaized.net/hls/live/2098925/templo21121/master.m3u8
-#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/19-12-2026/1797700119217-blob.jpg",Entrelinhas (20h)
-https://index.akamaized.net/hls/live/2098925/programas20121/master.m3u8
-#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/19-12-2026/1797699984912-blob.jpg",FJU CAST (21h)
-https://bramd.akamaized.net/hls/live/20005656/podcast/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/20-12-2026/1797765152556-blob.jpg",Morning Show (7h)
 https://index.akamaized.net/hls/live/2098925/tvtemplouniver2112/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/20-12-2026/1797765878255-blob.jpg",Inteligência e Fé com Renato Cardoso (8h)
@@ -37,6 +33,10 @@ https://index.akamaized.net/hls/live/2098925/meditacaoespanhol/playlist.m3u8
 https://franca-univerlive.akamaized.net/hls/live/2099443/franca/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/19-12-2026/1797701106984-blob.jpg",Inauguração da Catedral do Meio do Mundo
 https://index.akamaized.net/hls/live/2098925/viagemmissionaria2012/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/19-12-2026/1797700119217-blob.jpg",Entrelinhas (20h)
+https://index.akamaized.net/hls/live/2098925/programas20121/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/19-12-2026/1797699984912-blob.jpg",FJU CAST (21h)
+https://bramd.akamaized.net/hls/live/20005656/podcast/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/19-12-2026/1797698608632-blob.jpg",Encontro com Deus (9h30)
 https://index.akamaized.net/hls/live/2098925/tsingles2012/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/19-12-2026/1797698405558-blob.jpg",Encontro com Deus (9h30)

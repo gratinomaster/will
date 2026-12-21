@@ -28,6 +28,13 @@ duplicadas e imprime o resumo. Serve para diagnosticar a playlist publicada.
 | Página "Ao Vivo" | `https://prodapi.univervideo.com/mediaview/api/v1/pagebuilder/menu?country=BR&lang=pt` e `.../pagebuilder/pages/<pageId>/rows` |
 | Logos (tvg-logo) | `new_thumbnail_images` da API servidos por `https://prod-cdn.univervideo.com/` |
 
+As demais páginas "Ao Vivo" do site (`us-lives` e `europe-live`, localizadas
+pelos menus de `country=BR, PT, US, ES, FR`) também são lidas: servem como
+conferência para que nenhum canal oficial fique de fora. Um mesmo `slug`
+nunca é repetido — a página BR tem prioridade na ordem e nos títulos, e o
+título oficial em pt (vindo da API) é preferido ao título traduzido de uma
+página regional.
+
 Cabeçalhos usados nas chamadas da API: `x-language-code: pt`,
 `x-request-type: web`, `Referer`/`Origin: https://www.univervideo.com/`.
 
@@ -224,3 +231,46 @@ São streams diferentes publicados pelo próprio site; cada um vira uma entrada
   `tvg-logo` (`Canais com tvg-logo: N/M`), sem nunca bloquear a gravação, e
   `--verify-only` não consulta mais a API (testa somente HLS e logos da
   playlist publicada).
+
+### Execução de 21/12/2026 (03h55 UTC)
+
+* `/live` (`sessionList`) devolveu **29 itens**: 5 canais contínuos (Canal
+  Jejum, TV Templo, TV Universal, Rede Aleluia (Rádio) e Unifé TV) + 24
+  programas agendados. A página `br-ao-vivo` (`country=BR`) tinha **4
+  fileiras e 16 entradas**.
+* Os endpoints foram reconfirmados no bundle do site
+  (`chunk-BINZ4RWE.js`): `streamingviewBaseUrl` e
+  `live.{streamList,watchStream,sessionList}`.
+* Resultado: **41 canais**, **41 URLs distintas** (0 duplicadas), **41
+  tvg-logo oficiais confirmados** (41/41), **0 falhas temporárias**.
+* Na verificação dos links: **5** fluxos HLS ao vivo, **12** gravações
+  encerradas ainda reproduzíveis e **24** programas fora do ar/agendados
+  com manifesto oficial publicado (todos preservados). Os 8 fluxos fora da
+  grade cujo master HLS continua publicado também foram preservados.
+* Nenhum canal novo apareceu; a única alteração foi a reordenação de
+  `Entrelinhas (20h)` e `FJU CAST (21h)` para refletir a ordem oficial da
+  página "Ao Vivo". Nenhum canal foi removido ou duplicado.
+
+### Execução de 21/12/2026 (04h UTC)
+
+* O script passou a ler **todas** as páginas "Ao Vivo" do page builder
+  (`br-ao-vivo`, `us-lives` e `europe-live`, localizadas pelos menus de
+  `country=BR, PT, US, ES, FR`), e não mais só a página BR. Um mesmo `slug`
+  nunca é repetido e a página BR mantém prioridade de ordem e de título; em
+  um canal encontrado apenas numa página regional, o título oficial em pt
+  (lista da API) é preferido ao título traduzido (`build_channel`).
+* Conferência das três páginas: **BR 16 itens**, **US 13** e **ES 13** —
+  todas subconjuntos da grade BR, ou seja, nenhum canal adicional. `/live`
+  (`sessionList`) seguiu com **29 itens** (5 contínuos + 24 agendados) e
+  `stream/list?type=1` com **4**.
+* Resultado: **41 canais**, **41 URLs distintas** (0 duplicadas), **41
+  tvg-logo oficiais confirmados** (41/41), **0 falhas temporárias**,
+  **41/41 canais preservados** da playlist anterior.
+* Verificação dos links: **5** fluxos HLS ao vivo (Canal Jejum, TV Templo,
+  TV Universal, Rede Aleluia e Unifé TV), **12** gravações encerradas ainda
+  reproduzíveis e **24** programas/agendados com manifesto oficial
+  publicado (16 fora do horário + 8 com master publicado e variantes em
+  404), todos preservados.
+* Nenhum canal foi removido nem duplicado; a única diferença em relação à
+  execução anterior foi a reordenação de `Entrelinhas (20h)` e
+  `FJU CAST (21h)` na ordem da página "Ao Vivo".

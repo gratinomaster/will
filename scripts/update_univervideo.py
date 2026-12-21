@@ -8,6 +8,9 @@ Fontes oficiais usadas (nenhum link é inventado):
   3. Detalhe do canal    -> /streamingview/api/v1/live/watch-stream/<slug>
   4. Página "Ao Vivo"    -> /mediaview/api/v1/pagebuilder/menu
                             /mediaview/api/v1/pagebuilder/pages/<id>/rows
+                            (br-ao-vivo e as páginas equivalentes das outras
+                            regiões: us-lives, europe-live — conferência; um
+                            mesmo slug nunca é repetido)
   5. Outros canais ao vivo -> /streamingview/api/v1/live (sessionList),
                              usado pela página Live do site (inclui canais
                              fora de /live/stream/list?type=1, como a Unifé
@@ -544,58 +547,109 @@ def fetch_watch_stream(slug: str, timeout: float) -> dict[str, Any]:
     return response
 
 
-def fetch_pagebuilder(timeout: float) -> tuple[list[Channel], dict[str, int], bool]:
-    """Lê a página oficial "Ao Vivo" (br-ao-vivo).
+def is_live_page(slug: str) -> bool:
+    """Detecta as páginas "Ao Vivo" do page builder (br-ao-vivo, us-lives...)."""
+    value = (slug or "").casefold()
+    return bool(value) and ("ao-vivo" in value or "live" in value)
 
-    Retorna (canais na ordem exibida no site, ordem por slug, leitura_completa).
-    Falhas aqui nunca impedem a atualização.
+
+def fetch_live_pages(timeout: float) -> list[tuple[str, str, str]]:
+    """Lista (pageId, país, slug) de todas as páginas "Ao Vivo" do site.
+
+    Além de ``br-ao-vivo``, o site publica páginas equivalentes para outras
+    regiões (``us-lives``, ``europe-live``). Elas costumam ser subconjuntos da
+    grade BR, mas são consultadas para que nenhum canal ao vivo oficial fique
+    de fora. Uma falha só gera aviso: a página BR continua sendo a fonte
+    principal e a única que conta para a verificação de completude.
     """
-    channels: list[Channel] = []
-    order_by_slug: dict[str, int] = {}
-    completed = False
-    try:
-        menu = get_json(f"{MEDIA_BASE}/pagebuilder/menu?country=BR&lang=pt", timeout=timeout)
+    pages: list[tuple[str, str, str]] = []
+    seen: set[str] = set()
+    for country in ("BR", "PT", "US", "ES", "FR"):
+        try:
+            menu = get_json(
+                f"{MEDIA_BASE}/pagebuilder/menu?country={country}&lang=pt",
+                timeout=timeout,
+            )
+        except FetchError as exc:
+            log(f"AVISO: menu do page builder ({country}) indisponível: {exc}")
+            continue
         labels = (menu.get("response") or {}).get("labels") or []
-        page_id = ""
         for label in labels:
             if not isinstance(label, dict):
                 continue
             page = label.get("page") or {}
+            page_id = clean_text(page.get("pageId"))
             slug = clean_text(page.get("slug"))
-            name = clean_text(label.get("name")).casefold()
-            if slug == "br-ao-vivo" or name in {"ao vivo", "live"}:
-                page_id = clean_text(page.get("pageId"))
-                break
+            if not page_id or page_id in seen or not is_live_page(slug):
+                continue
+            seen.add(page_id)
+            pages.append((page_id, country, slug))
+    return pages
 
-        if not page_id:
-            log("AVISO: página Ao Vivo não encontrada no page builder.")
-            return channels, order_by_slug, completed
 
-        rows: list[dict[str, Any]] = []
-        page = 1
-        seen_pages: set[int] = set()
-        while page and page not in seen_pages and len(seen_pages) < 20:
-            seen_pages.add(page)
-            rows_url = (
-                f"{MEDIA_BASE}/pagebuilder/pages/{urllib.parse.quote(page_id)}/rows"
-                f"?page={page}&limit=50&inside_page=1&inside_limit=50&country=BR"
-            )
+def fetch_page_rows(
+    page_id: str, country: str, timeout: float
+) -> tuple[list[dict[str, Any]], bool]:
+    """Lê as fileiras de uma página do page builder.
+
+    Retorna (fileiras, leitura_completa). Falhas nunca interrompem a
+    atualização: a chamada apenas registra o aviso e devolve o que já leu.
+    """
+    rows: list[dict[str, Any]] = []
+    page = 1
+    seen_pages: set[int] = set()
+    while page and page not in seen_pages and len(seen_pages) < 20:
+        seen_pages.add(page)
+        rows_url = (
+            f"{MEDIA_BASE}/pagebuilder/pages/{urllib.parse.quote(page_id)}/rows"
+            f"?page={page}&limit=50&inside_page=1&inside_limit=50&country={country}"
+        )
+        try:
             rows_data = get_json(rows_url, timeout=timeout, headers=API_HEADERS)
-            rows_response = rows_data.get("response") or {}
-            page_rows = rows_response.get("data")
-            if isinstance(page_rows, list):
-                rows.extend(item for item in page_rows if isinstance(item, dict))
-            next_page = rows_response.get("next")
-            if next_page in (None, "", 0, "0"):
-                break
-            try:
-                page = int(next_page)
-            except (TypeError, ValueError):
-                break
+        except (FetchError, ValueError, TypeError) as exc:
+            log(f"AVISO: não foi possível ler a página {page_id} ({country}): {exc}")
+            return rows, False
+        rows_response = rows_data.get("response") or {}
+        page_rows = rows_response.get("data")
+        if isinstance(page_rows, list):
+            rows.extend(item for item in page_rows if isinstance(item, dict))
+        next_page = rows_response.get("next")
+        if next_page in (None, "", 0, "0"):
+            break
+        try:
+            page = int(next_page)
+        except (TypeError, ValueError):
+            break
+    return rows, bool(rows)
 
-        completed = bool(rows)
 
-        position = 0
+def fetch_pagebuilder(timeout: float) -> tuple[list[Channel], dict[str, int], bool]:
+    """Lê as páginas oficiais "Ao Vivo" (BR e demais regiões).
+
+    Retorna (canais na ordem exibida no site, ordem por slug, leitura_completa).
+    A página BR define a ordem e a completude; as páginas das demais regiões
+    só acrescentam canais que ainda não estão nela (um mesmo slug nunca é
+    repetido). Falhas aqui nunca impedem a atualização.
+    """
+    channels: list[Channel] = []
+    order_by_slug: dict[str, int] = {}
+    completed = False
+
+    pages = fetch_live_pages(timeout)
+    primary = next(
+        (item for item in pages if item[2] == "br-ao-vivo"),
+        pages[0] if pages else None,
+    )
+    if primary is None:
+        log("AVISO: página Ao Vivo não encontrada no page builder.")
+        return channels, order_by_slug, completed
+
+    position = 0
+    for page_id, country, page_slug in pages:
+        rows, rows_ok = fetch_page_rows(page_id, country, timeout)
+        if (page_id, country, page_slug) == primary:
+            completed = rows_ok
+        regional = page_slug != primary[2]
         for row in rows:
             if not isinstance(row, dict):
                 continue
@@ -605,7 +659,7 @@ def fetch_pagebuilder(timeout: float) -> tuple[list[Channel], dict[str, int], bo
                 slug = clean_text(item.get("slug"))
                 title = clean_text(item.get("title"))
                 stream_url = clean_text(item.get("hls_url") or item.get("hls_playlist_url"))
-                if not slug or not title:
+                if not slug or not title or slug in order_by_slug:
                     continue
                 channel = Channel(
                     title=title,
@@ -622,12 +676,14 @@ def fetch_pagebuilder(timeout: float) -> tuple[list[Channel], dict[str, int], bo
                 if logo:
                     channel.attrs["tvg-logo"] = logo
                 channel.extra["row"] = clean_text(row.get("title"))
+                if regional:
+                    # Página de outra região: o título vem no idioma do país
+                    # (ex.: "Fasting Channel"); build_channel prefere o título
+                    # oficial em pt quando a API o traz.
+                    channel.extra["regional"] = True
                 channels.append(channel)
                 order_by_slug[slug] = position
                 position += 1
-    except (FetchError, ValueError, TypeError) as exc:
-        log(f"AVISO: não foi possível ler a página Ao Vivo: {exc}")
-        completed = False
 
     return channels, order_by_slug, completed
 
@@ -753,7 +809,13 @@ def build_channel(
 
     if local is not None:
         if not title:
-            title = local.title
+            # Página de outra região (ex.: us-lives) traz o título no idioma
+            # do país; quando a lista oficial da API em pt o conhece, ele é
+            # preferido. Nada é inventado: ambos são títulos oficiais.
+            if local.extra.get("regional") and listed.get("title"):
+                title = listed["title"]
+            else:
+                title = local.title
         if not stream_url:
             stream_url = local.url
         if not logo:
