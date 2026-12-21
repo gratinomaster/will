@@ -1,49 +1,650 @@
-#EXTM3U url-tvg="https://iptvx.one/epg/epg.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_NL1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_TH1.xml.gz" tvg-shift=0 cache=500 deinterlace=1 aspect-ratio=16:9 m3uautoload=1
-#EXTINF:-1 group-title="🇦🇺 | ÚC" tvg-id="Horse.&.Country.TV.nl" tvg-logo="https://staticqbr-prod-nl.gnp.cloud.ziggogo.tv/image-service/intent/NL_000069_020071/channelLogo?type=channel",Horse & Country TV (720p)
-https://hncfree-samsungau.amagi.tv/playlist.m3u8
-#EXTINF:-1 group-title="🇹🇭 | THÁI LAN" tvg-id="ThaiPBS.th" tvg-logo="https://upload.wikimedia.org/wikipedia/vi/5/5a/Thai_PBS_logo.png",Thai PBS
-https://thaipbs-live.cdn.byteark.com/live/playlist_1080p/index.m3u8
-#EXTINF:-1 group-title="🇷🇺 | NGA" tvg-id="" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTrVJjCJZK3S1BDwyfTZFXVKTJJPTsz1oY3zdRPZtW0U0uHpuhATeIj87JPCg&s",Ланет.TV (486p)
-https://kiev1-cdn.lanet.tv/live/1008.m3u8
-#EXTINF:-1 group-title="🇷🇺 | NGA" tvg-id="matur-tv" tvg-logo="https://abc.doas.top/picons/matur-tv.png",Матур ТВ (1080p)
-https://public.streaming.matur-tv.ru/hls/h264_aac/stream.m3u8
-#EXTINF:-1 group-title="🇷🇺 | NGA" tvg-id="mtv-volgograd" tvg-logo="https://abc.doas.top/picons/mtv-volgograd.png",МТВ (Волгоград) (720p) [Not 24/7]
-http://hls.volgograd1vtv.cdnvideo.ru/volgograd1vtv/volgograd1vtv.sdp/playlist.m3u8
-#EXTINF:-1 group-title="🇷🇺 | NGA" tvg-id="muzsoyuz" tvg-logo="https://abc.doas.top/picons/muzsoyuz.png",Муз союз (576p)
-https://hls-tvsoyuz.cdnvideo.ru/tvsoyuz2/muzsoyuz.6fw0-58xp-acts-esy0/playlist.m3u8
-#EXTINF:-1 group-title="🇷🇺 | NGA" tvg-id="nadezhda" tvg-logo="https://abc.doas.top/picons/nadezhda.png",Надежда (720p)
-https://live-tvhope.cdnvideo.ru/tvhope-pull/tvhope_1/playlist.m3u8
-#EXTINF:-1 group-title="🇷🇺 | NGA" tvg-id="nn-24" tvg-logo="https://abc.doas.top/picons/nn-24.png",Нижний Новгород 24 (720p) [Not 24/7]
-https://live-vestinn.cdnvideo.ru/vestinn/nn24-khl/playlist.m3u8
-#EXTINF:-1 group-title="🇷🇺 | NGA" tvg-id="ntm" tvg-logo="https://abc.doas.top/picons/ntm.png",НТМ (Народное телевидение Мордовии) (720p) [Not 24/7]
-https://live-ntm13.cdnvideo.ru/ntm13/smil:ntm13.smil/playlist.m3u8
-#EXTINF:-1 group-title="🇷🇺 | NGA" tvg-id="nts-sevastopol" tvg-logo="https://abc.doas.top/picons/nts-sevastopol.png",НТС (Севастополь) (1080p) [Not 24/7]
-https://peqk71plnjy.a.trbcdn.net/livemaster/w4kz7pki62_nts_tv/playlist.m3u8
-#EXTINF:-1 group-title="🇷🇺 | NGA" tvg-id="onemuz" tvg-logo="https://abc.doas.top/picons/onemuz.png",Первый Музыкальный Канал (576p)
+#EXTM3U x-tvg-url="https://www.tdtchannels.com/epg/TV.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_ES1.xml.gz"
+
+
+#EXTINF:-1 tvg-id="La1.es" tvg-name="La 1 (RTVE)" group-title="ESPANHA - NACIONAIS" tvg-logo="https://graph.facebook.com/La1TVE/picture?width=200&height=200",La 1 (RTVE)
+https://rtvelivestream.rtve.es/rtvesec/la1/la1_main_dvr.m3u8
+
+
+#EXTINF:-1 tvg-id="La1.es" tvg-name="La 1" group-title="ESPANHA - NACIONAIS" tvg-logo="https://graph.facebook.com/La1TVE/picture?width=200&height=200",La 1
+https://ztnr.rtve.es/ztnr/1688877.m3u8
+
+#EXTINF:-1 tvg-id="La2.es" tvg-name="La 2" group-title="ESPANHA - NACIONAIS" tvg-logo="https://graph.facebook.com/La2TVE/picture?width=200&height=200",La 2
+https://rtvelivestream.rtve.es/rtvesec/la2/la2_main_dvr.m3u8
+
+#EXTINF:-1 tvg-id="Antena3.es" tvg-name="Antena 3" group-title="ESPANHA - NACIONAIS" tvg-logo="https://graph.facebook.com/antena3oficial/picture?width=200&height=200",Antena 3
+https://eja.tv/?f637f17a2fdc60ed45df337e150c36fa.m3u8
+
+#EXTINF:-1 tvg-id="Telecinco.es" tvg-name="Telecinco" group-title="ESPANHA - NACIONAIS" tvg-logo="https://graph.facebook.com/Telecinco/picture?width=200&height=200",Telecinco
+https://gitlab.com/movrey/movrel/-/raw/main/telecinco.m3u8
+
+#EXTINF:-1 tvg-id="laSexta.es" tvg-name="La Sexta" group-title="ESPANHA - NACIONAIS" tvg-logo="https://graph.facebook.com/lasextatv/picture?width=200&height=200",La Sexta
+https://gitlab.com/movrey/movrel/-/raw/main/sexta.m3u8
+#EXTINF:-1 tvg-id="LaSeptima.TV" tvg-name="La Séptima" group-title="ESPANHA - NACIONAIS" tvg-logo="https://raw.githubusercontent.com/punkstarbr/STR-YT/main/logos/la_septima.png",La Séptima
+#EXTVLCOPT:http-referrer=https://kcnawatch.org/
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/118.0.4044.138 Safari/537.36
+https://cache2.zapitv.com/live/eds_c2/la_septima/dash_live_ez/la_septima.mpd
+
+#EXTINF:-1 tvg-id="ChileVision.cl" tvg-name="Chilevisión" group-title="CHILE - NACIONAIS" tvg-logo="https://www.chilevision.cl/_templates/globals/img/logo.png",Chilevisión
+http://15.204.246.24:8080/CHVHD/index.m3u8
+
+#EXTINF:-1 tvg-id="TVN.cl" tvg-name="TVN Chile" group-title="CHILE - NACIONAIS" tvg-logo="https://raw.githubusercontent.com/punkstarbr/STR-YT/main/logos/tvn_chile.png",TVN Chile (1080p)
+http://15.204.246.24:8080/TVNHD/index.m3u8
+
+#EXTINF:-1 tvg-id="Trece.es" tvg-name="Trece TV" group-title="ESPANHA - NACIONAIS" tvg-logo="https://graph.facebook.com/13tv/picture?width=200&height=200",Trece TV
+https://play.cdn.enetres.net/091DB7AFBD77442B9BA2F141DCC182F5021/021/playlist.m3u8
+
+#EXTINF:-1 tvg-id="NegociosTV.es" tvg-name="Negocios TV" group-title="ESPANHA - NACIONAIS" tvg-logo="https://graph.facebook.com/NegociosTV/picture?width=200&height=200",Negocios TV
+https://streaming013.gestec-video.com/hls/negociostv.m3u8
+
+#EXTINF:-1 tvg-id="Teledeporte.es" tvg-name="Teledeporte" group-title="ESPANHA - NACIONAIS" tvg-logo="https://graph.facebook.com/TeledeporteTVE/picture?width=200&height=200",Teledeporte
+https://rtvelivestream.rtve.es/rtvesec/tdp/tdp_main_dvr.m3u8
+
+#EXTINF:-1 tvg-id="RedBullTV.es" tvg-name="Red Bull TV" group-title="ESPANHA - NACIONAIS" tvg-logo="https://graph.facebook.com/RedBull/picture?width=200&height=200",Red Bull TV
+https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8
+
+#EXTINF:-1 tvg-id="TraceSportStars.fr" tvg-name="Trace Sport Stars" group-title="ESPANHA - NACIONAIS" tvg-logo="https://graph.facebook.com/tracesportstars/picture?width=200&height=200",Trace Sport Stars
+https://lightning-tracesport-samsungau.amagi.tv/playlist.m3u8
+
+#EXTINF:-1 tvg-id="RealMadridTV.es" tvg-name="Real Madrid TV" group-title="ESPANHA - NACIONAIS" tvg-logo="https://graph.facebook.com/RealMadrid/picture?width=200&height=200",Real Madrid TV
+https://rmtv.akamaized.net/hls/live/2043153/rmtv-es-web/master.m3u8
+
+#EXTINF:-1 tvg-id="EWTN.es" tvg-name="EWTN España" group-title="ESPANHA - NACIONAIS" tvg-logo="https://graph.facebook.com/ewtnespanol/picture?width=200&height=200",EWTN España
+https://cdn3.wowza.com/1/SmVrQmZCUXZhVDgz/b3J3MFJv/hls/live/playlist.m3u8
+
+#EXTINF:-1 tvg-id="CanalParlamento.es" tvg-name="Canal Parlamento" group-title="ESPANHA - NACIONAIS" tvg-logo="https://graph.facebook.com/CongresodelosDiputados/picture?width=200&height=200",Canal Parlamento
+https://congresodirecto.akamaized.net/hls/live/2037973/canalparlamento/master.m3u8
+
+#EXTINF:-1 tvg-id="TuyaLaJandaTV.es" tvg-name="Tuya La Janda TV" group-title="ESPANHA - LOCALES" tvg-logo="https://graph.facebook.com/tuyalajandatv/picture?width=200&height=200",Tuya La Janda TV
+https://cloudvideo.servers10.com:8081/8144/index.m3u8
+
+#EXTINF:-1 tvg-id="OndaAlgecirasTV.es" tvg-name="Onda Algeciras TV" group-title="ESPANHA - LOCALES" tvg-logo="https://graph.facebook.com/ondaalgecirastv/picture?width=200&height=200",Onda Algeciras TV
+https://cloudtv.provideo.es/live/algecirastv-livestream.m3u8
+
+#EXTINF:-1 tvg-id="CanalSur2.es" tvg-name="Canal Sur 2 Andalucía" group-title="ESPANHA - AUTONÓMICAS" tvg-logo="https://graph.facebook.com/canalsurradioytv/picture?width=200&height=200",Canal Sur 2 Andalucía
+https://cdnlive.codev8.net/rtvalive/smil:channel22.smil/playlist.m3u8
+
+#EXTINF:-1 tvg-id="EsteponaTV.es" tvg-name="Estepona TV" group-title="ESPANHA - LOCALES" tvg-logo="https://graph.facebook.com/esteponatelevision/picture?width=200&height=200",Estepona TV
+https://cloudvideo.servers10.com:8081/8022/index.m3u8
+
+#EXTINF:-1 tvg-id="CanalMalaga.es" tvg-name="Canal Málaga" group-title="ESPANHA - LOCALES" tvg-logo="https://graph.facebook.com/CanalMalagaRTVMunicipal/picture?width=200&height=200",Canal Málaga
+http://canalmalaga-tv-live.flumotion.com/playlist.m3u8
+
+#EXTINF:-1 tvg-id="AragonTV.es" tvg-name="Aragón TV" group-title="ESPANHA - AUTONÓMICAS" tvg-logo="https://graph.facebook.com/aragontv/picture?width=200&height=200",Aragón TV
+https://cartv.streaming.aranova.es/hls/live/aragontv_canal1.m3u8
+
+#EXTINF:-1 tvg-id="324.es" tvg-name="3/24" group-title="ESPANHA - AUTONÓMICAS" tvg-logo="https://graph.facebook.com/324cat/picture?width=200&height=200",3/24
+https://directes-tv-int.3catdirectes.cat/live-origin/canal324-hls/master.m3u8
+
+#EXTINF:-1 tvg-id="ETBBasque.es" tvg-name="EITB Basque" group-title="ESPANHA - AUTONÓMICAS" tvg-logo="https://graph.facebook.com/eitb/picture?width=200&height=200",EITB Basque
+https://multimedia.eitb.eus/live-content/eitbbasque-hls/master.m3u8
+
+#EXTINF:-1 tvg-id="Canarias.TV" tvg-name="TV Canaria (RTVC)" tvg-logo="https://raw.githubusercontent.com/punkstarbr/STR-YT/main/logos/tv_canaria.png" group-title="ESPANHA - AUTONÓMICAS",TV Canaria (RTVC)
+https://rtvclive.flumotion.cloud/rtvc1live/smil:channel1PRG.smil/playlist.m3u8
+#EXTINF:-1 tvg-id="LancelotTV.es" tvg-name="Lancelot TV" group-title="ESPANHA - LOCALES" tvg-logo="https://graph.facebook.com/288850935035196/picture?width=200&height=200",Lancelot TV
+https://5c0956165db0b.streamlock.net:8090/directo/_definst_/lancelot.television/master.m3u8
+
+#EXTINF:-1 tvg-id="NoroesteTV.es" tvg-name="Noroeste TV" group-title="ESPANHA - LOCALES" tvg-logo="https://graph.facebook.com/noroestetv/picture?width=200&height=200",Noroeste TV
+https://cloudvideo.servers10.com:8081/8032/index.m3u8
+
+#EXTINF:-1 tvg-id="GuadaTV.es" tvg-name="Guada TV Media" group-title="ESPANHA - LOCALES" tvg-logo="https://graph.facebook.com/GuadaTV.TV/picture?width=200&height=200",Guada TV Media
+https://cloud.streamingconnect.tv/hls/guadatv/guadatv.m3u8
+
+#EXTINF:-1 tvg-id="ActivaTV.es" tvg-name="Activa TV" group-title="ESPANHA - LOCALES" tvg-logo="https://graph.facebook.com/activatv/picture?width=200&height=200",Activa TV
+https://streamtv.mediasector.es/hls/activatv/index.m3u8
+
+#EXTINF:-1 tvg-id="AlcarriaTV.es" tvg-name="Alcarria TV" group-title="ESPANHA - LOCALES" tvg-logo="https://graph.facebook.com/AlcarriaTV/picture?width=200&height=200",Alcarria TV
+http://217.182.77.27/live/alcarriatv-livestream.m3u8
+
+#EXTINF:-1 tvg-id="CadenaElite.es" tvg-name="Cadena Elite" group-title="ESPANHA - LOCALES" tvg-logo="https://graph.facebook.com/CadenaEliteTV/picture?width=200&height=200",Cadena Elite
+https://cloudvideo.servers10.com:8081/8004/index.m3u8
+
+#EXTINF:-1 tvg-id="TVAranda.es" tvg-name="TV Aranda" group-title="ESPANHA - LOCALES" tvg-logo="https://graph.facebook.com/575943555801687/picture?width=200&height=200",TV Aranda
+https://cloud.streamingconnect.tv/hls/telearanda/telearanda.m3u8
+
+#EXTINF:-1 tvg-id="IntercomarcalTV.es" tvg-name="Intercomarcal TV" group-title="ESPANHA - LOCALES" tvg-logo="https://graph.facebook.com/Intercomarcal.Television/picture?width=200&height=200",Intercomarcal TV
+https://streamingtvi.gestec-video.com/hls/tvixa.m3u8
+
+#EXTINF:-1 tvg-id="Canal4ManchaCentro.es" tvg-name="Canal 4 Mancha Centro" group-title="ESPANHA - LOCALES" tvg-logo="https://graph.facebook.com/canal4villarrobledo/picture?width=200&height=200",Canal 4 Mancha Centro
+https://5924d3ad0efcf.streamlock.net/canal4/canal4live/playlist.m3u8
+
+#EXTINF:-1 tvg-id="M95Marbella.es" tvg-name="M95 Televisión Marbella" group-title="ESPANHA - LOCALES" tvg-logo="https://graph.facebook.com/m95tvmarbella/picture?width=200&height=200",M95 Televisión Marbella
+https://limited2.todostreaming.es/live/m95-livestream.m3u8
+
+#EXTINF:-1 tvg-id="Canal2000LaSolana.es" tvg-name="Canal 2000 La Solana" group-title="ESPANHA - LOCALES" tvg-logo="https://graph.facebook.com/canal2000/picture?width=200&height=200",Canal 2000 La Solana
+http://canal2000.berkano-systems.net/streaming/streams/canal2000.m3u8
+
+#EXTINF:-1 tvg-id="SalTV.es" tvg-name="Sal Televisión" group-title="ESPANHA - LOCALES" tvg-logo="https://graph.facebook.com/saltv/picture?width=200&height=200",Sal Televisión
+https://www.tdtchannels.com/stream/saltv.m3u8
+
+#EXTINF:-1 tvg-id="DiezTV.es" tvg-name="Diez TV" group-title="ESPANHA - LOCALES" tvg-logo="https://graph.facebook.com/dieztv/picture?width=200&height=200",Diez TV
+https://streaming.cloud.innovasur.es/mmj/index.m3u8
+
+#EXTINF:-1 tvg-id="AlacantiTV.es" tvg-name="Alacantí TV" group-title="ESPANHA - LOCALES" tvg-logo="https://graph.facebook.com/alacantitv/picture?width=200&height=200",Alacantí TV
+https://streaming01.gestec-video.com/hls/artequatreAlacanti.m3u8
+
+#EXTINF:-1 tvg-id="RTVVida.es" tvg-name="RTV Vida" group-title="ESPANHA - LOCALES" tvg-logo="https://graph.facebook.com/solidariatv/picture?width=200&height=200",RTV Vida
+https://vidartv2.todostreaming.es/live/radiovida-emisiontvhd.m3u8
+
+#EXTINF:-1 tvg-id="Elche7TV.es" tvg-name="Elche 7 TV" group-title="ESPANHA - LOCALES" tvg-logo="https://graph.facebook.com/elche7hd/picture?width=200&height=200",Elche 7 TV
+https://elche7tv.gestec-video.com/hls/canal2.m3u8
+
+#EXTINF:-1 tvg-id="Canal56.es" tvg-name="Canal 56" group-title="ESPANHA - LOCALES" tvg-logo="https://graph.facebook.com/canal56televisio/picture?width=200&height=200",Canal 56
+https://videos.canal56.com/directe/stream/index.m3u8
+
+#EXTINF:-1 tvg-id="TeleSafor.es" tvg-name="Tele Safor" group-title="ESPANHA - LOCALES" tvg-logo="https://graph.facebook.com/telesafor/picture?width=200&height=200",Tele Safor
+https://video.telesafor.com/hls/video.m3u8
+
+#EXTINF:-1 tvg-id="Punt3VallUixo.es" tvg-name="Punt 3 Vall Uixó" group-title="ESPANHA - LOCALES" tvg-logo="https://graph.facebook.com/Punt3Television/picture?width=200&height=200",Punt 3 Vall Uixó
+https://bit.controlstreams.com:5443/LiveApp/streams/punt3.m3u8
+
+#EXTINF:-1 tvg-id="CiudadesDelOcio.es" tvg-name="Ciudades Del Ocio TV" group-title="ESPANHA - LOCALES" tvg-logo="https://graph.facebook.com/CiudadesDelOcioTV/picture?width=200&height=200",Ciudades Del Ocio TV
+https://cloudvideo.servers10.com:8081/8024/index.m3u8
+
+#EXTINF:-1 tvg-id="8TVCadiz.es" tvg-name="8 TV Cádiz" group-title="ESPANHA - LOCALES" tvg-logo="https://graph.facebook.com/8tvcadiz/picture?width=200&height=200",8 TV Cádiz
+https://5940924978228.streamlock.net/8289/smil:8289.smil/master.m3u8
+
+#EXTINF:-1 tvg-id="OndaValencia.es" tvg-name="Onda Valencia" group-title="ESPANHA - LOCALES" tvg-logo="https://graph.facebook.com/ondavalenciatv/picture?width=200&height=200",Onda Valencia
+https://cloudvideo.servers10.com:8081/8116/index.m3u8
+
+#EXTINF:-1 tvg-id="Extremadura.TV" tvg-name="Canal Extremadura" tvg-logo="https://raw.githubusercontent.com/punkstarbr/STR-YT/main/logos/canal_extremadura.png" group-title="ESPANHA - AUTONÓMICAS",Canal Extremadura
+https://d2ymuyhevki1a1.cloudfront.net/wct-ddd2992e-86fc-4611-a491-7f392259e9ba/continuous/9be76611-d2cd-474d-bf19-ef702ba31b02/index.m3u8
+#EXTINF:-1 tvg-id="PopularTVMelilla.es" tvg-name="Popular TV Melilla" group-title="ESPANHA - LOCALES" tvg-logo="https://graph.facebook.com/populartvml/picture?width=200&height=200",Popular TV Melilla
+https://5940924978228.streamlock.net/8009/8009/master.m3u8
+
+#EXTINF:-1 tvg-id="ETB1.es" tvg-name="ETB 1" group-title="ESPANHA - AUTONÓMICAS" tvg-logo="https://graph.facebook.com/eitb/picture?width=200&height=200",ETB 1
+https://cdn1.etbon.eus/etb1/index.m3u8
+
+#EXTINF:-1 tvg-id="ETB2.es" tvg-name="ETB 2" group-title="ESPANHA - AUTONÓMICAS" tvg-logo="https://graph.facebook.com/eitb/picture?width=200&height=200",ETB 2
+https://cdn1.etbon.eus/etb2/index.m3u8
+
+#EXTINF:-1 tvg-id="HamaikaTV.es" tvg-name="Hamaika TV" group-title="ESPANHA - AUTONÓMICAS" tvg-logo="https://graph.facebook.com/HamaikaTb/picture?width=200&height=200",Hamaika TV
+https://cdn3.wowza.com/1/RERMR282dnU5eE5Z/OHY0dVFs/hls/live/playlist.m3u8
+
+#EXTINF:-1 tvg-id="GoienaTV.es" tvg-name="Goiena Eus" group-title="ESPANHA - AUTONÓMICAS" tvg-logo="https://graph.facebook.com/goiena.eus/picture?width=200&height=200",Goiena Eus
+https://zuzenean.goienamedia.eus/goiena-telebista.m3u8
+
+#EXTINF:-1 tvg-id="TVEInternacionalEuropa.es" tvg-name="TVE Internacional Europa" group-title="INT. EUROPA" tvg-logo="https://graph.facebook.com/TVE/picture?width=200&height=200",TVE Internacional Europa
+https://rtvelivestream.rtve.es/rtvesec/int/tvei_eu_main_dvr.m3u8
+
+#EXTINF:-1 tvg-id="DWEnglish.de" tvg-name="DW English" group-title="INT. EUROPA" tvg-logo="https://graph.facebook.com/dw.espanol/picture?width=200&height=200",DW English
+https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8
+
+#EXTINF:-1 tvg-id="DWEspanol.de" tvg-name="DW Alemania (Español)" group-title="INT. EUROPA" tvg-logo="https://graph.facebook.com/dw.espanol/picture?width=200&height=200",DW Alemania (Español)
+https://dwamdstream104.akamaized.net/hls/live/2015530/dwstream104/index.m3u8
+
+#EXTINF:-1 tvg-id="BloombergEurope.us" tvg-name="Bloomberg Europe EN" group-title="INT. EUROPA" tvg-logo="https://graph.facebook.com/quicktake/picture?width=200&height=200",Bloomberg Europe EN
+https://www.bloomberg.com/media-manifest/streams/eu.m3u8
+
+#EXTINF:-1 tvg-id="WDR.de" tvg-name="WDR Alemanha DE" group-title="INT. EUROPA" tvg-logo="https://graph.facebook.com/WDR/picture?width=200&height=200",WDR Alemanha DE
+https://wdrfsww247.akamaized.net/hls/live/2009628/wdr_msl4_fs247ww/master.m3u8
+
+#EXTINF:-1 tvg-id="NDR.de" tvg-name="NDR Niedersachsen DE" group-title="INT. EUROPA" tvg-logo="https://graph.facebook.com/ndrniedersachsen/picture?width=200&height=200",NDR Niedersachsen DE
+https://ndrint.akamaized.net/hls/live/2020766/ndr_int/master.m3u8
+
+#EXTINF:-1 tvg-id="RUV.is" tvg-name="RÚV Islandia" group-title="INT. EUROPA" tvg-logo="https://graph.facebook.com/RUVohf/picture?width=200&height=200",RÚV Islandia
+https://ruv-web-live.akamaized.net/streymi/ruverl/ruverl.m3u8
+
+#EXTINF:-1 tvg-id="TRTHaber.tr" tvg-name="TRT Haber Turquía" group-title="INT. EUROPA" tvg-logo="https://graph.facebook.com/trthaber/picture?width=200&height=200",TRT Haber Turquía
+https://tv-trthaber.medya.trt.com.tr/master.m3u8
+
+#EXTINF:-1 tvg-id="SanMarinoRTV.sm" tvg-name="San Marino RTV IT" group-title="INT. EUROPA" tvg-logo="https://graph.facebook.com/SanMarinoRTV/picture?width=200&height=200",San Marino RTV IT
+https://d2hrvno5bw6tg2.cloudfront.net/smrtv-ch01/_definst_/smil:ch-01.smil/master.m3u8
+
+#EXTINF:-1 tvg-id="CurrentTimeTV.us" tvg-name="Current Time TV" group-title="INT. EUROPA" tvg-logo="https://graph.facebook.com/currenttimetv/picture?width=200&height=200",Current Time TV
+https://rfe-ingest.akamaized.net/hls/live/2033043/tvmc05/master.m3u8
+
+#EXTINF:-1 tvg-id="Ocko.cz" tvg-name="Ocko Chequia CZ" group-title="INT. EUROPA" tvg-logo="https://graph.facebook.com/tvocko/picture?width=200&height=200",Ocko Chequia CZ
+https://ocko-live.ssl.cdn.cra.cz/channels/ocko/playlist.m3u8
+
+#EXTINF:-1 tvg-id="OckoStar.cz" tvg-name="Ocko Star Chequia CZ" group-title="INT. EUROPA" tvg-logo="https://graph.facebook.com/ockostar/picture?width=200&height=200",Ocko Star Chequia CZ
+https://ocko-live.ssl.cdn.cra.cz/channels/ocko_gold/playlist/cze/live_hq.m3u8
+
+#EXTINF:-1 tvg-id="OckoExpres.cz" tvg-name="Ocko Expres" group-title="INT. EUROPA" tvg-logo="https://graph.facebook.com/OckoExpres/picture?width=200&height=200",Ocko Expres
+https://ocko-live.ssl.cdn.cra.cz/channels/ocko_expres/playlist.m3u8
+
+#EXTINF:-1 tvg-id="RetroMusicTV.cz" tvg-name="Retro Music TV" group-title="INT. EUROPA" tvg-logo="https://graph.facebook.com/retromusic/picture?width=200&height=200",Retro Music TV
+http://stream.mediawork.cz/retrotv/retrotvHQ1/playlist.m3u8
+
+#EXTINF:-1 tvg-id="4FunTV.pl" tvg-name="4Fun TV Polonia PL" group-title="INT. EUROPA" tvg-logo="https://graph.facebook.com/4FUN.TV/picture?width=200&height=200",4Fun TV Polonia PL
+https://stream.4fun.tv:8888/hls/4f.m3u8
+
+#EXTINF:-1 tvg-id="RadioItaliaTV.it" tvg-name="Radio Italia TV IT" group-title="INT. EUROPA" tvg-logo="https://graph.facebook.com/radioitalia/picture?width=200&height=200",Radio Italia TV IT
+https://radioitaliatv.akamaized.net/hls/live/2093117/RadioitaliaTV/master.m3u8
+
+#EXTINF:-1 tvg-id="CanalOnce.mx" tvg-name="Canal Once Mexico" group-title="INT. AMÉRICA" tvg-logo="https://graph.facebook.com/CANALONCETV/picture?width=200&height=200",Canal Once Mexico
+https://vivo.canaloncelive.tv/alivepkgr3/ngrp:cepro_all/playlist.m3u8
+
+#EXTINF:-1 tvg-id="NASATV.us" tvg-name="NASA TV Media" group-title="INT. AMÉRICA" tvg-logo="https://graph.facebook.com/NASA/picture?width=200&height=200",NASA TV Media
+https://ntv2.akamaized.net/hls/live/2013923/NASA-NTV2-HLS/master.m3u8
+
+#EXTINF:-1 tvg-id="NASATV.us" tvg-name="NASA TV Public" group-title="INT. AMÉRICA" tvg-logo="https://graph.facebook.com/NASA/picture?width=200&height=200",NASA TV Public
+https://ntv1.akamaized.net/hls/live/2014075/NASA-NTV1-HLS/master.m3u8
+
+#EXTINF:-1 tvg-id="CourtTV.us" tvg-name="CourtTV USA EN" group-title="INT. AMÉRICA" tvg-logo="https://graph.facebook.com/courttv/picture?width=200&height=200",CourtTV USA EN
+https://content.uplynk.com/channel/6c0bd0f94b1d4526a98676e9699a10ef.m3u8
+
+#EXTINF:-1 tvg-id="AmericasVoice.us" tvg-name="America's Voice USA EN" group-title="INT. AMÉRICA" tvg-logo="https://graph.facebook.com/RealAmericasVoice/picture?width=200&height=200",America's Voice USA EN
+https://content.uplynk.com/channel/26bd482ffe364a1282bc3df28bd3c21f.m3u8
+
+#EXTINF:-1 tvg-id="Newsmax.us" tvg-name="Newsmax TV USA EN" group-title="INT. AMÉRICA" tvg-logo="https://graph.facebook.com/newsmax/picture?width=200&height=200",Newsmax TV USA EN
+https://nmxlive.akamaized.net/hls/live/529965/Live_1/master.m3u8
+
+#EXTINF:-1 tvg-id="WTNicaragua.ni" tvg-name="WTV Nicaragua" group-title="INT. AMÉRICA" tvg-logo="https://graph.facebook.com/WtvNuevaGuinea/picture?width=200&height=200",WTV Nicaragua
+https://cloudvideo.servers10.com:8081/8130/index.m3u8
+
+#EXTINF:-1 tvg-id="ElFinanciero.mx" tvg-name="El Financiero Mexico" group-title="INT. AMÉRICA" tvg-logo="https://graph.facebook.com/ElFinancieroMx/picture?width=200&height=200",El Financiero Mexico
+https://d19vc4shchm9pr.cloudfront.net/out/v1/a67ad47be66f4c3ea4a14c8f22984fa7/index.m3u8
+
+#EXTINF:-1 tvg-id="AlJazeera.qa" tvg-name="Al Jazeera Qatar AR" group-title="INT. ASIA" tvg-logo="https://graph.facebook.com/aljazeera/picture?width=200&height=200",Al Jazeera Qatar AR
+https://live-hls-web-aja.getaj.net/AJA/index.m3u8
+
+#EXTINF:-1 tvg-id="AlArabiya.ae" tvg-name="Al Arabiya Emiratos Árabes AR" group-title="INT. ASIA" tvg-logo="https://graph.facebook.com/AlArabiya/picture?width=200&height=200",Al Arabiya Emiratos Árabes AR
+https://live.alarabiya.net/alarabiapublish/alarabiya.smil/playlist.m3u8
+
+#EXTINF:-1 tvg-id="CGTNEspanol.cn" tvg-name="CGTN" group-title="INT. ASIA" tvg-logo="https://graph.facebook.com/cgtnenespanol/picture?width=200&height=200",CGTN
+https://news.cgtn.com/resource/live/espanol/cgtn-e.m3u8
+
+#EXTINF:-1 tvg-id="CGTNNews.cn" tvg-name="CGTN News EN" group-title="INT. ASIA" tvg-logo="https://graph.facebook.com/ChinaGlobalTVNetwork/picture?width=200&height=200",CGTN News EN
+https://news.cgtn.com/resource/live/english/cgtn-news.m3u8
+
+#EXTINF:-1 tvg-id="CGTNDocumentary.cn" tvg-name="CGTN Documentary EN" group-title="INT. ASIA" tvg-logo="https://graph.facebook.com/ChinaGlobalTVNetwork/picture?width=200&height=200",CGTN Documentary EN
+https://amg00405-rakutentv-cgtndocumentary-rakuten-0ql8j.amagi.tv/master.m3u8
+
+#EXTINF:-1 tvg-id="RTHK31.hk" tvg-name="RTHK 31 Hong Kong" group-title="INT. ASIA" tvg-logo="https://graph.facebook.com/RTHK.HK/picture?width=200&height=200",RTHK 31 Hong Kong
+https://www.rthk.hk/feeds/dtt/rthktv31_https.m3u8
+
+#EXTINF:-1 tvg-id="RTHK32.hk" tvg-name="RTHK 32 Hong Kong" group-title="INT. ASIA" tvg-logo="https://graph.facebook.com/RTHK.HK/picture?width=200&height=200",RTHK 32 Hong Kong
+https://www.rthk.hk/feeds/dtt/rthktv32_https.m3u8
+
+#EXTINF:-1 tvg-id="ArirangTV.kr" tvg-name="Arirang TV" group-title="INT. ASIA" tvg-logo="https://graph.facebook.com/arirangtv/picture?width=200&height=200",Arirang TV
+https://amdlive-ch01-ctnd-com.akamaized.net/arirang_1ch/smil:arirang_1ch.smil/playlist.m3u8
+
+#EXTINF:-1 tvg-id="ChannelNewsAsia.sg" tvg-name="Channel NewsAsia EN" group-title="INT. ASIA" tvg-logo="https://graph.facebook.com/ChannelNewsAsia/picture?width=200&height=200",Channel NewsAsia EN
+https://d2e1asnsl7br7b.cloudfront.net/7782e205e72f43aeb4a48ec97f66ebbe/index.m3u8
+
+#EXTINF:-1 tvg-id="IndiaToday.in" tvg-name="India Today EN" group-title="INT. ASIA" tvg-logo="https://graph.facebook.com/IndiaToday/picture?width=200&height=200",India Today EN
+https://indiatodaylive.akamaized.net/hls/live/2014320/indiatoday/indiatodaylive/playlist.m3u8
+
+#EXTINF:-1 tvg-id="NDTV24x7.in" tvg-name="NDTV 24x7 India" group-title="INT. ASIA" tvg-logo="https://graph.facebook.com/ndtv/picture?width=200&height=200",NDTV 24x7 India
+https://ndtv24x7elemarchana.akamaized.net/hls/live/2003678/ndtv24x7/ndtv24x7master.m3u8
+
+#EXTINF:-1 tvg-id="BloombergQuicktake.us" tvg-name="Bloomberg Quicktake EN" group-title="INT. OTROS" tvg-logo="https://graph.facebook.com/quicktake/picture?width=200&height=200",Bloomberg Quicktake EN
+https://www.bloomberg.com/media-manifest/streams/qt.m3u8
+
+#EXTINF:-1 tvg-id="RASDTV.eh" tvg-name="RASD TV" group-title="INT. ÁFRICA" tvg-logo="https://graph.facebook.com/televisionsaharaui/picture?width=200&height=200",RASD TV
+https://cloud.streamingconnect.tv/hls/rasdtv/rasdtv.m3u8
+
+#EXTINF:-1 tvg-id="SolidariaTV.es" tvg-name="Solidaria TV" group-title="ESPANHA - LOCALES" tvg-logo="https://graph.facebook.com/solidariatv/picture?width=200&height=200",Solidaria TV
+https://canadaremar2.todostreaming.es/live/solidariatv-webhd.m3u8
+
+#EXTINF:-1 tvg-id="TBN.es" tvg-name="TBN España" group-title="ESPANHA - NACIONAIS" tvg-logo="https://graph.facebook.com/TBNEspana/picture?width=200&height=200",TBN España
+https://edge.xn--tbnespaa-j3a.es/LiveApp/streams/tbnlive.m3u8
+
+#EXTINF:-1 tvg-id="Canal24Horas.es" tvg-name="Canal 24 Horas" group-title="ESPANHA - NACIONAIS" tvg-logo="https://graph.facebook.com/24HorasTVE/picture?width=200&height=200",Canal 24 Horas
+https://rtvelivestream.rtve.es/rtvesec/24h/24h_main_dvr.m3u8
+
+#EXTINF:-1 tvg-id="ClanTVE.es" tvg-name="Clan TVE" group-title="ESPANHA - NACIONAIS" tvg-logo="https://graph.facebook.com/ClanTVE/picture?width=200&height=200",Clan TVE
+https://rtvelivestream.rtve.es/rtvesec/clan/clan_main_dvr.m3u8
+
+#EXTINF:-1 tvg-id="IB3.es" tvg-name="IB3 Global" group-title="ESPANHA - AUTONÓMICAS" tvg-logo="https://graph.facebook.com/ib3tv/picture?width=200&height=200",IB3 Global
+https://www.youtube.com/c/ib3/live
+
+#EXTM3U x-tvg-url="https://iptv-epg.org/files/epg-es.xml.gz,https://iptv-epg.org/files/epg-de.xml.gz,https://iptv-epg.org/files/epg-fr.xml.gz,https://iptv-epg.org/files/epg-br.xml,https://www.tdtchannels.com/epg/TV.xml.gz"
+#EXTINF:-1 tvg-id="13TV.es" tvg-logo="https://graph.facebook.com/TRECEtves/picture?width=200&height=200",Generalistas: TRECE
+https://play.cdn.enetres.net/091DB7AFBD77442B9BA2F141DCC182F5021/live.smil/playlist.m3u8
+#EXTINF:-1 tvg-id="NegociosTV.es" tvg-logo="https://pbs.twimg.com/profile_images/1321367703731523584/bNMmbetI_200x200.jpg",Informativos: Negocios TV
+https://streaming013.gestec-video.com/hls/negociostv.m3u8
+#EXTINF:-1 tvg-id="LaSeptima.TV" tvg-name="La Séptima" tvg-logo="https://raw.githubusercontent.com/punkstarbr/STR-YT/main/logos/la_septima.png",Informativos: La Séptima
+https://laseptima.com/la-septima-tv-directo/
+#EXTINF:-1 tvg-id="ETBDeportes.es" tvg-logo="https://graph.facebook.com/deportes.eitb.kirolak/picture?width=200&height=200",Deportivos: ETB Deportes
+https://multimedia.eitb.eus/live-content/oka3hd-hls/master.m3u8
+#EXTINF:-1 tvg-id="RealMadridTV.es" tvg-logo="https://graph.facebook.com/RealMadrid/picture?width=200&height=200",Deportivos: RealMadrid TV
+https://rmtv.akamaized.net/hls/live/2043153/rmtv-es-web/master.m3u8
+#EXTINF:-1 tvg-id="PequeradioTV.es" tvg-logo="https://graph.facebook.com/Pequeradio/picture?width=200&height=200",Infantiles: Pequeradio TV
+https://183.bozztv.com/ssh101/ssh101/pequeradiotv/playlist.m3u8
+
+#EXTINF:-1 tvg-id="CanalParlamento.es" tvg-logo="https://graph.facebook.com/CongresodelosDiputados/picture?width=200&height=200",Eventuales: Canal Parlamento
+https://congresodirecto.akamaized.net/hls/live/2037973/canalparlamento/master.m3u8
+#EXTINF:-1 tvg-id="Del40al1.es" tvg-logo="https://graph.facebook.com/del40al1/picture?width=200&height=200",Eventuales: Del 40 al 1
+https://prisaradio-live.prisasd.com/live-content/directo40al1/master.m3u8
+#EXTINF:-1 tvg-id="CanalSur2Andalucia.es" tvg-logo="https://graph.facebook.com/canalsurradioytv/picture?width=200&height=200",Andalucía: Canal Sur 2 Andalucía
+https://cdnlive.codev8.net/rtvalive/smil:channel22.smil/playlist.m3u8
+#EXTINF:-1 tvg-id="TuyaLaJandaTV.es" tvg-logo="https://graph.facebook.com/tuyalajandatv/picture?width=200&height=200",Andalucía: Tuya La Janda TV
+https://cloudvideo.servers10.com:8081/8144/index.m3u8
+#EXTINF:-1 tvg-id="HuelvaTV.es" tvg-logo="https://graph.facebook.com/Huelvatv/picture?width=200&height=200",Andalucía: Huelva TV
+https://directo.huelvatv.com/memfs/0dec2061-5983-4369-95c7-3636aa08975b.m3u8
+#EXTINF:-1 tvg-id="OndaAlgecirasTV.es" tvg-logo="https://graph.facebook.com/ondaalgecirastv/picture?width=200&height=200",Andalucía: Onda Algeciras TV
+https://cloudtv.provideo.es/live/algecirastv-livestream.m3u8
+#EXTINF:-1 tvg-id="Condavision.es" tvg-logo="https://graph.facebook.com/condavision/picture?width=200&height=200",Andalucía: Condavisión
+https://5f71743aa95e4.streamlock.net:1936/Condavision/endirecto/playlist.m3u8
+#EXTINF:-1 tvg-id="M95Marbella.es" tvg-logo="https://graph.facebook.com/m95tvmarbella/picture?width=200&height=200",Andalucía: M95 Marbella
+https://limited2.todostreaming.es/live/m95-livestream.m3u8
+#EXTINF:-1 tvg-id="EsteponaTV.es" tvg-logo="https://graph.facebook.com/esteponatelevision/picture?width=200&height=200",Andalucía: Estepona TV
+https://cloudvideo.servers10.com:8081/8022/index.m3u8
+#EXTINF:-1 tvg-id="CostaNoroesteTV.es" tvg-logo="https://graph.facebook.com/Costanoroestetv/picture?width=200&height=200",Andalucía: Costa Noroeste TV
+https://limited31.todostreaming.es/live/noroestetv-livestream.m3u8
+#EXTINF:-1 tvg-id="CanalMalaga.es" tvg-logo="https://graph.facebook.com/CanalMalagaRTVMunicipal/picture?width=200&height=200",Andalucía: Canal Málaga
+https://canalmalaga-tv-live.flumotion.com/playlist.m3u8
+#EXTINF:-1 tvg-id="DiezTV.es" tvg-logo="https://graph.facebook.com/dieztv/picture?width=200&height=200",Andalucía: Diez TV
+https://streaming.cloud.innovasur.es/mmj/index.m3u8
+#EXTINF:-1 tvg-id="CostadelSolTV.es" tvg-logo="https://graph.facebook.com/costadelsoltv/picture?width=200&height=200",Andalucía: CostadelSol TV
+https://limited11.todostreaming.es/live/benalmadena-livestream.m3u8
+#EXTINF:-1 tvg-id="CanalDonana.es" tvg-logo="https://yt3.ggpht.com/ytc/AAUvwniAZB2q-vXPojR8-s48qBkScsAsVmJBpZSs6ZkMwA=s200",Andalucía: Canal Doñana
+https://secure5.todostreaming.es/live/division-alm.m3u8
+#EXTINF:-1 tvg-id="VivamovilTV.es" tvg-logo="https://graph.facebook.com/VivamovilTV/picture?width=200&height=200",Andalucía: Vivamóvil TV
+https://5d8d85cf2c308.streamlock.net:1936/AlcalaTV/endirecto/playlist.m3u8
+#EXTINF:-1 tvg-id="SalTV.es" tvg-logo="https://graph.facebook.com/SalTelevision/picture?width=200&height=200",Andalucía: Sal TV
+https://nimble.tuyapro.es/saltv/tv/playlist.m3u8
+#EXTINF:-1 tvg-id="TVMCordoba.es" tvg-logo="https://graph.facebook.com/TVM.Cordoba/picture?width=200&height=200",Andalucía: TVM Córdoba
+https://d16pwlnz9msuji.cloudfront.net/wct-dad9c712-1c61-4a61-aeee-8be9f5c9e6e9/continuous/8fbfd2f5-30c2-4d48-a24e-73f5d35ba491/index.m3u8
+#EXTINF:-1 tvg-id="8TVCadiz.es" tvg-logo="https://graph.facebook.com/8tvcadiz/picture?width=200&height=200",Andalucía: 8 TV Cádiz
+https://5940924978228.streamlock.net/8289/smil:8289.smil/master.m3u8
+#EXTINF:-1 tvg-id="MirameTVCanarias.es" tvg-logo="https://graph.facebook.com/mirametvcom/picture?width=200&height=200",Canarias: Mírame TV
+https://stream-us-east-1.getpublica.com/playlist.m3u8?network_id=13696&live=1
+#EXTINF:-1 tvg-id="LancelotTV.es" tvg-logo="https://graph.facebook.com/288850935035196/picture?width=200&height=200",Canarias: Lancelot TV
+https://5c0956165db0b.streamlock.net:8090/directo/_definst_/lancelot.television/master.m3u8
+#EXTINF:-1 tvg-id="RTVMogan.es" tvg-logo="https://graph.facebook.com/radiotelevisionmogan/picture?width=200&height=200",Canarias: RTV Mogán
+https://cloudvideo.servers10.com:8081/8028/index.m3u8
+#EXTINF:-1 tvg-id="EsteCanalTV.es" tvg-logo="https://graph.facebook.com/estecanaltv/picture?width=200&height=200",Canarias: Este Canal TV
+http://synclosdragos1.syncsolutions.es:8008/live3/emision/index.m3u8
+#EXTINF:-1 tvg-id="AfortunadasTV.es" tvg-logo="https://graph.facebook.com/afortunadastv/picture?width=200&height=200",Canarias: Afortunadas TV
+https://cloudvideo.servers10.com:8081/8108/index.m3u8
+#EXTINF:-1 tvg-id="PopularTVCantabria.es" tvg-logo="https://graph.facebook.com/populartvcantabria/picture?width=200&height=200",Cantabria: Popular TV Cantabria
+https://limited12.todostreaming.es/live/ptvcantabria-livestream.m3u8
+#EXTINF:-1 tvg-id="GuadaTVMedia.es" tvg-logo="https://graph.facebook.com/GuadaTV.TV/picture?width=200&height=200",Castilla-La Mancha: Guada TV Media
+https://cloud.streamingconnect.tv/hls/guadatv/guadatv.m3u8
+#EXTINF:-1 tvg-id="AlcarriaTV.es" tvg-logo="https://graph.facebook.com/AlcarriaTV/picture?width=200&height=200",Castilla-La Mancha: Alcarria TV
+https://cls.alcarria.tv/alcarriatv/livestream/playlist.m3u8
+#EXTINF:-1 tvg-id="AlcarriaTV2.es" tvg-logo="https://graph.facebook.com/AlcarriaTV/picture?width=200&height=200",Castilla-La Mancha: Alcarria TV
+http://217.182.77.27/live/alcarriatv-livestream.m3u8
+#EXTINF:-1 tvg-id="ImasTV.es" tvg-logo="https://graph.facebook.com/television.imas/picture?width=200&height=200",Castilla-La Mancha: Imás TV
+https://secure3.todostreaming.es/live/imastv-livestream.m3u8
+#EXTINF:-1 tvg-id="Canal4ManchaCentro.es" tvg-logo="https://graph.facebook.com/canal4villarrobledo/picture?width=200&height=200",Castilla-La Mancha: Canal 4 Mancha Centro
+https://5924d3ad0efcf.streamlock.net/canal4/canal4live/playlist.m3u8
+#EXTINF:-1 tvg-id="Canal2000.es" tvg-logo="https://graph.facebook.com/canal2000/picture?width=200&height=200",Castilla-La Mancha: Canal 2000
+http://canal2000.berkano-systems.net/streaming/streams/canal2000-720p.m3u8
+#EXTINF:-1 tvg-id="TVAranda.es" tvg-logo="https://graph.facebook.com/575943555801687/picture?width=200&height=200",Castilla y León: TV Aranda
+https://cloud.streamingconnect.tv/hls/telearanda/telearanda.m3u8
+#EXTINF:-1 tvg-id="Beteve.es" tvg-logo="https://graph.facebook.com/betevecat/picture?width=200&height=200",Cataluña: betevé
+https://cdnapisec.kaltura.com/p/2346171/sp/234617100/playManifest/entryId/1_n6442jz0/format/applehttp/.m3u8?referrer=aHR0cHM6Ly9iZXRldmUuY2F0
+#EXTINF:-1 tvg-id="TeveCat.es" tvg-logo="https://pbs.twimg.com/profile_images/1252212600923979776/Z8ANYZqX_200x200.jpg",Cataluña: teve.cat
+https://www.tdtchannels.com/stream/tevecat.m3u8
+#EXTINF:-1 tvg-id="PieraTV.es" tvg-logo="https://yt3.ggpht.com/Yo_LIch5OT5hTA24FMlshk7MtHpuUbVoOd8U2HJGw6el7-cCkAhH8_ISKmww17wHn37FCOF_rg=s200",Cataluña: Piera TV
+http://51.254.47.72:1935/piera/smil:piera.smil/master.m3u8
+#EXTINF:-1 tvg-id="MarTV.es" tvg-logo="https://graph.facebook.com/martelevisio/picture?width=200&height=200",Cataluña: Mar TV
+http://iptv.services.everywan.net:8080/martv-web/video.m3u8
+#EXTINF:-1 tvg-id="8LaMarinaTV.es" tvg-logo="https://pbs.twimg.com/profile_images/1448634676550242313/9s7UjXdC_200x200.jpg",C. Valenciana: 8 La Marina TV
+https://streaming005.gestec-video.com/hls/canal24.m3u8
+#EXTINF:-1 tvg-id="IntercomarcalTV.es" tvg-logo="https://graph.facebook.com/Intercomarcal.Television/picture?width=200&height=200",C. Valenciana: Intercomarcal TV
+https://streamingtvi.gestec-video.com/hls/tvixa.m3u8
+#EXTINF:-1 tvg-id="IntercomarcalTV.es" tvg-logo="https://graph.facebook.com/Intercomarcal.Television/picture?width=200&height=200",C. Valenciana: Intercomarcal TV
+https://streamingtvi.gestec-video.com/hls/tvixa.m3u8
+#EXTINF:-1 tvg-id="IntercomarcalTV.es" tvg-logo="https://graph.facebook.com/Intercomarcal.Television/picture?width=200&height=200",C. Valenciana: Intercomarcal TV
+https://streamingtvi.gestec-video.com/hls/tvixa3.m3u8
+#EXTINF:-1 tvg-id="RiberaTV.es" tvg-logo="https://graph.facebook.com/grup.televisio/picture?width=200&height=200",C. Valenciana: Ribera TV
+https://common01.todostreaming.es/live/ribera-livestream.m3u8
+#EXTINF:-1 tvg-id="AlacantiTV.es" tvg-logo="https://graph.facebook.com/alacantitv/picture?width=200&height=200",C. Valenciana: Alacantí TV
+https://streaming01.gestec-video.com/hls/artequatreAlacanti.m3u8
+#EXTINF:-1 tvg-id="TVArtequatre.es" tvg-logo="https://graph.facebook.com/tvArtequatre/picture?width=200&height=200",C. Valenciana: TV Artequatre
+https://streaming007.gestec-video.com/hls/artequatreTVA.m3u8
+#EXTINF:-1 tvg-id="BurrianaTV.es" tvg-logo="https://graph.facebook.com/burrianateve/picture?width=200&height=200",C. Valenciana: Burriana TV
+https://www.burrianateve.com/hls/btv.m3u8
+#EXTINF:-1 tvg-id="Elche7TV.es" tvg-logo="https://graph.facebook.com/elche7hd/picture?width=200&height=200",C. Valenciana: Elche 7 TV
+https://elche7tv.gestec-video.com/hls/canal2.m3u8
+#EXTINF:-1 tvg-id="Canal56.es" tvg-logo="https://graph.facebook.com/canal56televisio/picture?width=200&height=200",C. Valenciana: Canal 56
+https://videos.canal56.com/directe/stream/index.m3u8
+#EXTINF:-1 tvg-id="Punt3VallUixo.es" tvg-logo="https://graph.facebook.com/Punt3Television/picture?width=200&height=200",C. Valenciana: Punt 3 Vall Uixó
+https://bit.controlstreams.com:5443/LiveApp/streams/punt3.m3u8
+#EXTINF:-1 tvg-id="Onda15TV.es" tvg-logo="https://pbs.twimg.com/profile_images/452144347593465856/NWj5Y9hn_200x200.png",C. Valenciana: Onda 15 TV
+https://cloudvideo.servers10.com:8081/8034/index.m3u8
+#EXTINF:-1 tvg-id="CiudadesDelOcioTV.es" tvg-logo="https://graph.facebook.com/CiudadesDelOcioTV/picture?width=200&height=200",C. Valenciana: Ciudades Del Ocio TV
+https://cloudvideo.servers10.com:8081/8024/index.m3u8
+#EXTINF:-1 tvg-id="OndaValencia.es" tvg-logo="https://graph.facebook.com/ondavalenciatv/picture?width=200&height=200",C. Valenciana: Onda Valencia
+https://cloudvideo.servers10.com:8081/8116/index.m3u8
+#EXTINF:-1 tvg-id="TEFTV.es" tvg-logo="https://graph.facebook.com/TEFTV/picture?width=200&height=200",Illes Balears: TEF
+https://tef.servertv.online:3268/live/teflive.m3u8
+#EXTINF:-1 tvg-id="MelillaTV.es" tvg-logo="https://graph.facebook.com/TelevisionMelilla/picture?width=200&height=200",Melilla: Melilla TV
+https://tvmelilla-hls-rm-lw.flumotion.com/playlist.m3u8
+#EXTINF:-1 tvg-id="PopularTVMelilla.es" tvg-logo="https://graph.facebook.com/populartvml/picture?width=200&height=200",Melilla: Popular TV Melilla
+https://5940924978228.streamlock.net/8009/8009/master.m3u8
+#EXTINF:-1 tvg-id="ETB1.es" tvg-logo="https://graph.facebook.com/eitb/picture?width=200&height=200",País Vasco: ETB 1
+https://multimedia.eitb.eus/live-content/etb1hd-hls/master.m3u8
+#EXTINF:-1 tvg-id="ETB2.es" tvg-logo="https://graph.facebook.com/eitb/picture?width=200&height=200",País Vasco: ETB 2
+https://multimedia.eitb.eus/live-content/etb2hd-hls/master.m3u8
+#EXTINF:-1 tvg-id="ETBEventos1.es" tvg-logo="https://graph.facebook.com/eitb/picture?width=200&height=200",País Vasco: ETB Eventos 1
+https://multimedia.eitb.eus/live-content/oka1hd-hls/master.m3u8
+#EXTINF:-1 tvg-id="ETBEventos2.es" tvg-logo="https://graph.facebook.com/eitb/picture?width=200&height=200",País Vasco: ETB Eventos 2 GEO
+https://multimedia.eitb.eus/live-content/oka2hd-hls/master.m3u8
+#EXTINF:-1 tvg-id="HamaikaTV.es" tvg-logo="https://graph.facebook.com/HamaikaTb/picture?width=200&height=200",País Vasco: Hamaika TV
+https://cdn3.wowza.com/1/RERMR282dnU5eE5Z/OHY0dVFs/hls/live/playlist.m3u8
+#EXTINF:-1 tvg-id="GoienaEus.es" tvg-logo="https://graph.facebook.com/goiena.eus/picture?width=200&height=200",País Vasco: Goiena Eus
+https://zuzenean.goienamedia.eus/goiena-telebista.m3u8
+#EXTINF:-1 tvg-id="UrolaTV.es" tvg-logo="https://graph.facebook.com/urolatelebista/picture?width=200&height=200",País Vasco: Urola TV
+https://5940924978228.streamlock.net/j_Directo2/mp4:j_Directo2/playlist.m3u8
+#EXTINF:-1 tvg-id="EITBBasque.es" tvg-logo="https://graph.facebook.com/eitb/picture?width=200&height=200",Int. Europa: EITB Basque
+https://multimedia.eitb.eus/live-content/eitbbasque-hls/master.m3u8
+#EXTINF:-1 tvg-id="Bloomberg.eu" tvg-logo="https://pbs.twimg.com/profile_images/991792042094354432/DG1Ruupb_200x200.jpg",Int. Europa: Bloomberg Europe EN
+https://www.bloomberg.com/media-manifest/streams/eu.m3u8
+#EXTINF:-1 tvg-id="DW.de" tvg-logo="https://graph.facebook.com/dw.espanol/picture?width=200&height=200",Int. Europa: DW Alemania
+https://dwamdstream104.akamaized.net/hls/live/2015530/dwstream104/index.m3u8
+#EXTINF:-1 tvg-id="DW.de" tvg-logo="https://graph.facebook.com/dw.espanol/picture?width=200&height=200",Int. Europa: DW Alemania EN
+https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8
+#EXTINF:-1 tvg-id="DW.de" tvg-logo="https://graph.facebook.com/dw.espanol/picture?width=200&height=200",Int. Europa: DW Alemania DE
+https://dwamdstream106.akamaized.net/hls/live/2017965/dwstream106/index.m3u8
+#EXTINF:-1 tvg-id="WDR.de" tvg-logo="https://graph.facebook.com/WDR/picture?width=200&height=200",Int. Europa: WDR Alemania DE
+https://wdrfsww247.akamaized.net/hls/live/2009628/wdr_msl4_fs247ww/master.m3u8
+#EXTINF:-1 tvg-id="NDR.de" tvg-logo="https://graph.facebook.com/ndrniedersachsen/picture?width=200&height=200",Int. Europa: NDR Niedersachsen Alemania DE
+https://ndrint.akamaized.net/hls/live/2020766/ndr_int/master.m3u8
+#EXTINF:-1 tvg-id="RTP1.pt" tvg-logo="https://graph.facebook.com/rtp1.pt/picture?width=200&height=200",Int. Europa: RTP 1 Portugal
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/83.0.4103.97 Safari/537.36 CrKey/1.44.191160
+https://streaming-live.rtp.pt/liverepeater/smil:rtp1HD.smil/playlist.m3u8
+#EXTINF:-1 tvg-id="RTP3.pt" tvg-logo="https://graph.facebook.com/rtp/picture?width=200&height=200",Int. Europa: RTP 3 Portugal
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/83.0.4103.97 Safari/537.36 CrKey/1.44.191160
+https://streaming-live.rtp.pt/livetvhlsDVR/rtpnHDdvr.smil/playlist.m3u8
+#EXTINF:-1 tvg-id="RTPMadeira.pt" tvg-logo="https://graph.facebook.com/rtpmadeira/picture?width=200&height=200",Int. Europa: RTP Madeira Portugal PT
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/83.0.4103.97 Safari/537.36 CrKey/1.44.191160
+https://streaming-live.rtp.pt/liverepeater/smil:rtpmadeira.smil/playlist.m3u8
+#EXTINF:-1 tvg-id="RTPAcores.pt" tvg-logo="https://graph.facebook.com/rtpacores/picture?width=200&height=200",Int. Europa: RTP Açores Portugal PT
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/83.0.4103.97 Safari/537.36 CrKey/1.44.191160
+https://streaming-live.rtp.pt/liverepeater/smil:rtpacores.smil/playlist.m3u8
+#EXTINF:-1 tvg-id="TRTHaber.tr" tvg-logo="https://graph.facebook.com/trthaber/picture?width=200&height=200",Int. Europa: TRT Haber Turquía
+https://tv-trthaber.medya.trt.com.tr/master.m3u8
+#EXTINF:-1 tvg-id="RUV.is" tvg-logo="https://graph.facebook.com/RUVohf/picture?width=200&height=200",Int. Europa: RÚV Islandia
+https://ruv-web-live.akamaized.net/streymi/ruverl/ruverl.m3u8
+#EXTINF:-1 tvg-id="RUV.is" tvg-logo="https://graph.facebook.com/RUVohf/picture?width=200&height=200",Int. Europa: RÚV Islandia
+https://ruvlive.akamaized.net/out/v1/2ff7673de40f419fa5164498fae89089/index.m3u8
+#EXTINF:-1 tvg-id="SanMarinoRTV.it" tvg-logo="https://graph.facebook.com/SanMarinoRTV/picture?width=200&height=200",Int. Europa: San Marino RTV IT
+https://d2hrvno5bw6tg2.cloudfront.net/smrtv-ch01/_definst_/smil:ch-01.smil/master.m3u8
+#EXTINF:-1 tvg-id="SanMarinoRTV.it" tvg-logo="https://graph.facebook.com/SanMarinoRTV/picture?width=200&height=200",Int. Europa: San Marino RTV IT
+https://d2hrvno5bw6tg2.cloudfront.net/smrtv-ch02/_definst_/smil:ch-02.smil/master.m3u8
+#EXTINF:-1 tvg-id="CurrentTimeTV.us" tvg-logo="https://graph.facebook.com/currenttimetv/picture?width=200&height=200",Int. Europa: Current Time TV
+https://rfe-ingest.akamaized.net/hls/live/2033043/tvmc05/master.m3u8
+#EXTINF:-1 tvg-id="FOXLiveNow.us" tvg-logo="https://graph.facebook.com/livenowfox/picture?width=200&height=200",Int. América: FOX Live Now USA EN
+https://fox-foxnewsnow-samsungus.amagi.tv/playlist.m3u8
+#EXTINF:-1 tvg-id="CBSNews.us" tvg-logo="https://graph.facebook.com/CBSNews/picture?width=200&height=200",Int. América: CBS News USA EN
+https://cbsn-us.cbsnstream.cbsnews.com/out/v1/55a8648e8f134e82a470f83d562deeca/master.m3u8
+#EXTINF:-1 tvg-id="Bloomberg.us" tvg-logo="https://pbs.twimg.com/profile_images/991792042094354432/DG1Ruupb_200x200.jpg",Int. América: Bloomberg USA EN
+https://www.bloomberg.com/media-manifest/streams/us.m3u8
+#EXTINF:-1 tvg-id="Bloomberg.us" tvg-logo="https://pbs.twimg.com/profile_images/991792042094354432/DG1Ruupb_200x200.jpg",Int. América: Bloomberg USA EN
+https://www.bloomberg.com/media-manifest/streams/us-event.m3u8
+#EXTINF:-1 tvg-id="CourtTV.us" tvg-logo="https://graph.facebook.com/courttv/picture?width=200&height=200",Int. América: CourtTV USA EN
+https://content.uplynk.com/channel/6c0bd0f94b1d4526a98676e9699a10ef.m3u8
+#EXTINF:-1 tvg-id="NASATVPublic.us" tvg-logo="https://graph.facebook.com/NASA/picture?width=200&height=200",Int. América: NASA TV Public
+https://ntv1.akamaized.net/hls/live/2014075/NASA-NTV1-HLS/master.m3u8
+#EXTINF:-1 tvg-id="NASATVMedia.us" tvg-logo="https://graph.facebook.com/NASA/picture?width=200&height=200",Int. América: NASA TV Media
+https://ntv2.akamaized.net/hls/live/2013923/NASA-NTV2-HLS/master.m3u8
+#EXTINF:-1 tvg-id="AmericasVoice.us" tvg-logo="https://graph.facebook.com/RealAmericasVoice/picture?width=200&height=200",Int. América: America's Voice USA EN
+https://content.uplynk.com/channel/26bd482ffe364a1282bc3df28bd3c21f.m3u8
+#EXTINF:-1 tvg-id="BUZZRTV.us" tvg-logo="https://graph.facebook.com/BUZZRtv/picture?width=200&height=200",Int. América: BUZZR TV USA EN
+https://buzzr-samsungus.amagi.tv/playlist.m3u8
+#EXTINF:-1 tvg-id="NewsmaxTV.us" tvg-logo="https://graph.facebook.com/newsmax/picture?width=200&height=200",Int. América: Newsmax TV USA EN
+https://nmxlive.akamaized.net/hls/live/529965/Live_1/master.m3u8
+#EXTINF:-1 tvg-id="ElFinanciero.mx" tvg-logo="https://graph.facebook.com/ElFinancieroMx/picture?width=200&height=200",Int. América: El Financiero Mexico
+https://d19vc4shchm9pr.cloudfront.net/out/v1/a67ad47be66f4c3ea4a14c8f22984fa7/index.m3u8
+#EXTINF:-1 tvg-id="CanalOnce.mx" tvg-logo="https://graph.facebook.com/CANALONCETV/picture?width=200&height=200",Int. América: Canal Once Mexico
+https://vivo.canaloncelive.tv/alivepkgr3/ngrp:cepro_all/playlist.m3u8
+#EXTINF:-1 tvg-id="Telepacifico.co" tvg-logo="https://graph.facebook.com/TelepacificoTV/picture?width=200&height=200",Int. América: Telepacifico Colombia
+http://138.121.15.230:9002/TELEPACIFICO/index.m3u8
+#EXTINF:-1 tvg-id="TeleSUR.ve" tvg-logo="https://graph.facebook.com/teleSUR/picture?width=200&height=200",Int. América: TeleSUR Venezuela
+https://cdnesmain.telesur.ultrabase.net/mbliveMain/hd/playlist.m3u8
+#EXTINF:-1 tvg-id="Bolivia72TV.bo" tvg-logo="https://graph.facebook.com/BoliviatvOficial/picture?width=200&height=200",Int. América: Bolivia 7.2 TV
+https://video1.getstreamhosting.com:1936/8224/8224/playlist.m3u8
+#EXTINF:-1 tvg-id="ABCTVParaguay.py" tvg-logo="https://graph.facebook.com/ABCTVpy/picture?width=200&height=200",Int. América: ABC TV Paraguay
+https://d2e809bgs49c6y.cloudfront.net/live/d87c2b7b-9ecf-4e6e-b63b-b32772bd7851/live.isml/d87c2b7b-9ecf-4e6e-b63b-b32772bd7851.m3u8
+#EXTINF:-1 tvg-id="WTVNuevaGuinea.ni" tvg-logo="https://graph.facebook.com/WtvNuevaGuinea/picture?width=200&height=200",Int. América: WTV Nicaragua
+https://cloudvideo.servers10.com:8081/8130/index.m3u8
+#EXTINF:-1 tvg-id="TeleDiario.cr" tvg-logo="https://graph.facebook.com/MultimediosCR/picture?width=200&height=200",Int. América: TeleDiario Costa Rica
+https://mdstrm.com/live-stream-playlist/5a7b1e63a8da282c34d65445.m3u8
+#EXTINF:-1 tvg-id="CGTN.es" tvg-logo="https://graph.facebook.com/cgtnenespanol/picture?width=200&height=200",Int. Asia: CGTN
+https://news.cgtn.com/resource/live/espanol/cgtn-e.m3u8
+#EXTINF:-1 tvg-id="CGTNNews.en" tvg-logo="https://graph.facebook.com/ChinaGlobalTVNetwork/picture?width=200&height=200",Int. Asia: CGTN News EN
+https://news.cgtn.com/resource/live/english/cgtn-news.m3u8
+#EXTINF:-1 tvg-id="CGTNDocumentary.en" tvg-logo="https://graph.facebook.com/ChinaGlobalTVNetwork/picture?width=200&height=200",Int. Asia: CGTN Documentary EN
+https://news.cgtn.com/resource/live/document/cgtn-doc.m3u8
+#EXTINF:-1 tvg-id="AlJazeera.en" tvg-logo="https://graph.facebook.com/aljazeera/picture?width=200&height=200",Int. Asia: Al Jazeera Qatar EN
+https://live-hls-web-aje.getaj.net/AJE/index.m3u8
+#EXTINF:-1 tvg-id="AlJazeera.ar" tvg-logo="https://graph.facebook.com/aljazeera/picture?width=200&height=200",Int. Asia: Al Jazeera Qatar AR
+https://live-hls-web-aja.getaj.net/AJA/index.m3u8
+#EXTINF:-1 tvg-id="NipponNewsTV.jp" tvg-logo="https://graph.facebook.com/ntvnews24/picture?width=200&height=200",Int. Asia: Nippon News TV Japan
+https://n24-cdn-live.ntv.co.jp/ch01/index.m3u8
+#EXTINF:-1 tvg-id="ArirangTV.kr" tvg-logo="https://graph.facebook.com/arirangtv/picture?width=200&height=200",Int. Asia: Arirang TV Korea EN
+https://amdlive-ch01-ctnd-com.akamaized.net/arirang_1ch/smil:arirang_1ch.smil/playlist.m3u8
+#EXTINF:-1 tvg-id="AlArabiya.ar" tvg-logo="https://graph.facebook.com/AlArabiya/picture?width=200&height=200",Int. Asia: Al Arabiya Emiratos Árabes AR
+https://live.alarabiya.net/alarabiapublish/alarabiya.smil/playlist.m3u8
+#EXTINF:-1 tvg-id="IndiaToday.in" tvg-logo="https://graph.facebook.com/IndiaToday/picture?width=200&height=200",Int. Asia: India Today EN
+https://indiatodaylive.akamaized.net/hls/live/2014320/indiatoday/indiatodaylive/playlist.m3u8
+#EXTINF:-1 tvg-id="AajTak.in" tvg-logo="https://graph.facebook.com/IndiaToday/picture?width=200&height=200",Int. Asia: India Today
+https://feeds.intoday.in/aajtak/api/master.m3u8
+#EXTINF:-1 tvg-id="NDTV24x7.in" tvg-logo="https://graph.facebook.com/ndtv/picture?width=200&height=200",Int. Asia: New Delhi TV 24x7 India EN
+https://ndtv24x7elemarchana.akamaized.net/hls/live/2003678/ndtv24x7/ndtv24x7master.m3u8
+#EXTINF:-1 tvg-id="ChannelNewsAsia.sg" tvg-logo="https://graph.facebook.com/ChannelNewsAsia/picture?width=200&height=200",Int. Asia: Channel NewsAsia EN
+https://d2e1asnsl7br7b.cloudfront.net/7782e205e72f43aeb4a48ec97f66ebbe/index.m3u8
+#EXTINF:-1 tvg-id="RTHK31.hk" tvg-logo="https://graph.facebook.com/RTHK.HK/picture?width=200&height=200",Int. Asia: RTHK 31 32 Hong Kong
+https://www.rthk.hk/feeds/dtt/rthktv31_https.m3u8
+#EXTINF:-1 tvg-id="RTHK31.hk" tvg-logo="https://graph.facebook.com/RTHK.HK/picture?width=200&height=200",Int. Asia: RTHK 31 32 Hong Kong
+https://www.rthk.hk/feeds/dtt/rthktv32_https.m3u8
+#EXTINF:-1 tvg-id="TVGE1.gq" tvg-logo="http://www.tvgelive.gq/images/logo-dark.png",Int. África: TVGE 1 Guinea Ecuatorial
+http://rtmp.ott.mx1.com/tvge1/tvge1multi.smil/master.m3u8
+#EXTINF:-1 tvg-id="RASDTV eh" tvg-logo="https://graph.facebook.com/televisionsaharaui/picture?width=200&height=200",Int. África: RASD TV
+https://cloud.streamingconnect.tv/hls/rasdtv/rasdtv.m3u8
+#EXTINF:-1 tvg-id="BloombergQuicktake.en" tvg-logo="https://graph.facebook.com/quicktake/picture?width=200&height=200",Int. Otros: Bloomberg Quicktake EN
+https://www.bloomberg.com/media-manifest/streams/qt.m3u8
+#EXTINF:-1 tvg-id="MiamiTV.us" tvg-logo="https://graph.facebook.com/miamitv/picture?width=200&height=200",Int. Otros: Miami TV
+https://59ec5453559f0.streamlock.net/JennyLive/JennyLive/playlist.m3u8
+#EXTINF:-1 tvg-id="ClassicArtsShowcase.us" tvg-logo="https://pbs.twimg.com/profile_images/956583141245775872/2en3-8Ag_200x200.jpg",Int. Otros: Classic Arts Showcase EN
+https://classicarts.akamaized.net/hls/live/1024257/CAS/master.m3u8
+#EXTINF:-1 tvg-id="RedBullTV.int" tvg-logo="https://graph.facebook.com/RedBull/picture?width=200&height=200",Deportivos Int.: Redbull TV EN
+https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8
+#EXTINF:-1 tvg-id="ActivaTV.es" tvg-logo="https://graph.facebook.com/activafm.radiomusical/picture?width=200&height=200",Musicales: Activa TV España
+https://streamtv.mediasector.es/hls/activatv/index.m3u8
+#EXTINF:-1 tvg-id="CadenaElite.es" tvg-logo="https://graph.facebook.com/cadena.elitegranada/picture?width=200&height=200",Musicales: Cadena Elite España
+https://cloudvideo.servers10.com:8081/8004/index.m3u8
+#EXTINF:-1 tvg-id="LaUrbanTV.es" tvg-logo="https://graph.facebook.com/fmurban/picture?width=200&height=200",Musicales: La Urban TV España
+https://urbanrevolution.es:8443/live/TV/master.m3u8
+#EXTINF:-1 tvg-id="STZTelebista.es" tvg-logo="https://graph.facebook.com/StzGrupo/picture?width=200&height=200",Musicales: STZ Telebista España
+#EXTVLCOPT:http-referrer=https://stztelebista.com
+https://cloudvideo.servers10.com:8081/stztelebista/index.m3u8
+#EXTINF:-1 tvg-id="VIVARTV.es" tvg-logo="https://graph.facebook.com/ProduccionesAudiovisuales.CV/picture?width=200&height=200",Musicales: VIVA RTV España
+https://app.viloud.tv/hls/channel/c0d91440f0b445407e7b7a4e414f64ca.m3u8
+#EXTINF:-1 tvg-id="Kronehit.at" tvg-logo="https://graph.facebook.com/kronehit/picture?width=200&height=200",Musicales: Kronehit Austria
+https://bitcdn-kronehit.bitmovin.com/v2/hls/playlist.m3u8
+#EXTINF:-1 tvg-id="QMusic.nl" tvg-logo="https://graph.facebook.com/QmusicNL/picture?width=200&height=200",Musicales: QMusic Holanda NL
+https://dpp-qmusicnl-live.akamaized.net/streamx/QmusicNL.m3u8
+#EXTINF:-1 tvg-id="4FUN.tv" tvg-logo="https://graph.facebook.com/4FUN.TV/picture?width=200&height=200",Musicales: 4FUN TV Polonia PL
+https://stream.4fun.tv:8888/sd/4fun_sd_high.m3u8
+#EXTINF:-1 tvg-id="RadioItaliaTV.it" tvg-logo="https://graph.facebook.com/radioitalia/picture?width=200&height=200",Musicales: Radio Italia TV IT
+https://radioitaliatv.akamaized.net/hls/live/2093117/RadioitaliaTV/master.m3u8
+#EXTINF:-1 tvg-id="Ocko.cz" tvg-logo="https://graph.facebook.com/tvocko/picture?width=200&height=200",Musicales: Ocko Chequia CZ
+https://ocko-live.ssl.cdn.cra.cz/channels/ocko/playlist/cze/live_hq.m3u8
+#EXTINF:-1 tvg-id="OckoStar.cz" tvg-logo="https://graph.facebook.com/ockostar/picture?width=200&height=200",Musicales: Ocko Star Chequia CZ
+https://ocko-live.ssl.cdn.cra.cz/channels/ocko_gold/playlist/cze/live_hq.m3u8
+#EXTINF:-1 tvg-id="OckoExpres.cz" tvg-logo="https://graph.facebook.com/OckoExpres/picture?width=200&height=200",Musicales: Ocko Expres Chequia CZ
+https://ocko-live.ssl.cdn.cra.cz/channels/ocko_expres/playlist/cze/live_hq.m3u8
+#EXTINF:-1 tvg-id="ONTV.pt" tvg-logo="https://graph.facebook.com/ONFM93.8/picture?width=200&height=200",Musicales: ON TV Portugal
+https://5ce9406b73c33.streamlock.net/ONFM/livestream/master.m3u8
+#EXTINF:-1 tvg-id="NRG91.gr" tvg-logo="https://graph.facebook.com/NRG91/picture?width=200&height=200",Musicales: NRG91 Grecia
+http://tv.nrg91.gr:1935/onweb/live/master.m3u8
+#EXTINF:-1 tvg-id="V2Beat.tv" tvg-logo="https://graph.facebook.com/vtwobeat/picture?width=200&height=200",Musicales: V2Beat TV EN
+https://abr.de1se01.v2beat.live/playlist.m3u8
+#EXTINF:-1 tvg-id="PowerTV.tr" tvg-logo="https://graph.facebook.com/powerapp/picture?width=200&height=200",Musicales: Power TV Turquía
+https://live.artidijitalmedya.com/artidijital_powertv/powertv/playlist.m3u8
+#EXTINF:-1 tvg-id="FirstMusicChannel.by" tvg-logo="https://graph.facebook.com/onemusicchannel/picture?width=200&height=200",Musicales: First Music Channel Bielorrusia
+http://hz1.teleport.cc/HLS/HD.m3u8
+#EXTINF:-1 tvg-id="FirstMusicChannel.by" tvg-logo="https://graph.facebook.com/onemusicchannel/picture?width=200&height=200",Musicales: First Music Channel Bielorrusia
 http://hz1.teleport.cc/HLS/SD.m3u8
-#EXTINF:-1 group-title="🇷🇺 | NGA" tvg-id="prosveschenie" tvg-logo="https://abc.doas.top/picons/prosveschenie.png",Просвещение (540p) [Geo-blocked]
-https://cdn-01.bonus-tv.ru/prosveschenie_edge/playlist.m3u8
-#EXTINF:-1 group-title="🇷🇺 | NGA" tvg-id="" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSGk1Ug0pVYUnp70OhMGVYg-UZ5F_7WPALvzrLk-XuImmA6u4A7a2sWYGP7yA&s",Радио Хит (Орск) (720p)
-https://live-orsk.cdnvideo.ru/orsk/hithd/playlist.m3u8
-#EXTINF:-1 group-title="🇳🇱 | HÀ LAN" tvg-id="Omroep.Brabant.nl" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/f/f0/Omroep_Brabant_logo.png",Omroep Brabant (1080p)
-https://d3slqp9xhts6qb.cloudfront.net/live/omroepbrabant/tv/index.m3u8
-#EXTINF:-1 group-title="🇳🇱 | HÀ LAN" tvg-id="Omroep.Gelderland.nl" tvg-logo="https://staticqbr-prod-nl.gnp.cloud.ziggogo.tv/image-service/intent/NL_000140_019594/channelLogo?type=channel",Omroep Gelderland (1080p)
-https://d2od87akyl46nm.cloudfront.net/live/omroepgelderland/tvgelderland-hls/index.m3u8
-#EXTINF:-1 group-title="🇳🇱 | HÀ LAN" tvg-id="RTV.Drenthe.nl" tvg-logo="https://staticqbr-prod-nl.gnp.cloud.ziggogo.tv/image-service/intent/NL_000138_019591/channelLogo?type=channel",RTV Drenthe (1080p)
-https://cdn.rtvdrenthe.nl/live/rtvdrenthe/tv/index.m3u8
-#EXTINF:-1 group-title="🇳🇱 | HÀ LAN" tvg-id="" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTEwws-xPQ8X_aWLnOAMMsz1M-664aWVLskhcLIUZK6I4ZptkdBKZFHFS704Q&s",RTV Maastricht (720p) [Not 24/7]
-http://stream.rtvmaastricht.nl:8081/rtvm_live/tv/playlist.m3u8
-#EXTINF:-1 group-title="🇳🇱 | HÀ LAN" tvg-id="RTV.Noord.nl" tvg-logo="https://staticqbr-prod-nl.gnp.cloud.ziggogo.tv/image-service/intent/NL_000136_019583/channelLogo?type=channel",RTV Noord (720p) [Not 24/7]
-https://media.rtvnoord.nl/live/rtvnoord/tv/index.m3u8
-#EXTINF:-1 group-title="🇳🇱 | HÀ LAN" tvg-id="" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTOya27vC4IIV1qIk1Z863d1RCoI-GzjYEeD-KkyUH-wue-whYC4zYxHqi48A&s",RTV Noord Extra (1080p) [Not 24/7]
-https://media.rtvnoord.nl/live/rtvnoord/extra/index.m3u8
-#EXTINF:-1 group-title="🇳🇱 | HÀ LAN" tvg-id="Oost.nl" tvg-logo="https://staticqbr-prod-nl.gnp.cloud.ziggogo.tv/image-service/intent/NL_000139_019592/channelLogo?type=channel",RTV Oost (720p)
-https://d34cg2bnc08ruf.cloudfront.net/live/rtvoost/tv/index.m3u8
-#EXTINF:-1 group-title="🇳🇱 | HÀ LAN" tvg-id="" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQxywiJjc1y5hLTdcPuBw-5jxBO1qf0dCeQkRpACFNn_JA5T2fnVNIf_vddnQ&s",RTV Purmerend (720p)
-https://ms2.mx-cd.net/dtv-10/268-2641474/RTV_Purmerend_TV.smil/playlist.m3u8
-#EXTINF:-1 group-title="🇳🇱 | HÀ LAN" tvg-id="RTV.Rijnmond.nl" tvg-logo="https://staticqbr-prod-nl.gnp.cloud.ziggogo.tv/image-service/intent/NL_000145_019208/channelLogo?type=channel",RTV Rijnmond (1080p)
-https://dcur8bjarl5c2.cloudfront.net/live/rijnmond/tv/index.m3u8
-#EXTINF:-1 group-title="🇳🇱 | HÀ LAN" tvg-id="RTV.Utrecht.nl" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRCCv-Iqfww0iXb2hjC9cO3q3K54E5rki1qImiCvJEThXKsxfg4KTMGAczEZw&s",RTV Utrecht (1080p)
-https://d18rwjdhpr8dcw.cloudfront.net/live/rtvutrecht/rtvutrecht/index.m3u8
-#EXTINF:-1 group-title="🇳🇱 | HÀ LAN" tvg-id="" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRjNRBvlDwXCUIyXvoWJl8WaU_ZTlZg5GnH-G0ZYtde8lFXGoyesPOpzpeSnHU&s",RTV Westerwolde (432p)
-https://media.rtvwesterwolde.nl/hls/live/index.m3u8
+#EXTINF:-1 tvg-id="SonusFM.de" tvg-logo="https://graph.facebook.com/sonusfmpage/picture?width=200&height=200",Musicales: Sonus FM Alemania
+#EXTVLCOPT:http-referrer=http://www.sonus.fm
+http://www.sonus.fm:1935/public/stream_source/playlist.m3u8
+#EXTINF:-1 tvg-id="30AMusic.us" tvg-logo="https://graph.facebook.com/30atv/picture?width=200&height=200",Musicales: 30A Music USA EN
+https://30a-tv.com/music.m3u8
+#EXTINF:-1 tvg-id="RetroMusicTV.cz" tvg-logo="https://graph.facebook.com/retromusic/picture?width=200&height=200",Musicales: Retro Music TV Chequia EN
+http://stream.mediawork.cz/retrotv/retrotvHQ1/playlist.m3u8
+#EXTINF:-1 tvg-id="MuzzikTV.rs" tvg-logo="https://graph.facebook.com/muzzik.television/picture?width=200&height=200",Musicales: Muzzik TV Serbia
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/83.0.4103.97 Safari/537.36 CrKey/1.44.191160
+https://muzzik-live.morescreens.com/mts-6/playlist.m3u8
+#EXTINF:-1 tvg-id="MuzzikRockRoll.rs" tvg-logo="https://graph.facebook.com/muzzik.television/picture?width=200&height=200",Musicales: Muzzik Rock&Roll Serbia
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/83.0.4103.97 Safari/537.36 CrKey/1.44.191160
+https://muzzik-live.morescreens.com/mts-1/playlist.m3u8
+#EXTINF:-1 tvg-id="MuzzikCafeClub.rs" tvg-logo="https://graph.facebook.com/muzzik.television/picture?width=200&height=200",Musicales: Muzzik Cafe&Club Serbia
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/83.0.4103.97 Safari/537.36 CrKey/1.44.191160
+https://muzzik-live.morescreens.com/mts-3/playlist.m3u8
+#EXTINF:-1 tvg-id="MuzzikWorldwide.rs" tvg-logo="https://graph.facebook.com/muzzik.television/picture?width=200&height=200",Musicales: Muzzik Worldwide Serbia
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/83.0.4103.97 Safari/537.36 CrKey/1.44.191160
+https://muzzik-live.morescreens.com/mts-5/playlist.m3u8
+#EXTINF:-1 tvg-id="MuzzikRivijera.rs" tvg-logo="https://graph.facebook.com/muzzik.television/picture?width=200&height=200",Musicales: Muzzik Rivijera Serbia
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/83.0.4103.97 Safari/537.36 CrKey/1.44.191160
+https://muzzik-live.morescreens.com/mts-a5/playlist.m3u8
+#EXTINF:-1 tvg-id="MuzzikJeka.rs" tvg-logo="https://graph.facebook.com/muzzik.television/picture?width=200&height=200",Musicales: Muzzik Jeka Serbia
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/83.0.4103.97 Safari/537.36 CrKey/1.44.191160
+https://muzzik-live.morescreens.com/mts-4/playlist.m3u8
+#EXTINF:-1 tvg-id="MuzzikZZTV.rs" tvg-logo="https://graph.facebook.com/muzzik.television/picture?width=200&height=200",Musicales: Muzzik ZZ TV Serbia
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/83.0.4103.97 Safari/537.36 CrKey/1.44.191160
+https://muzzik-live.morescreens.com/mts-a4/playlist.m3u8
+#EXTINF:-1 tvg-id="MuzzikSense.rs" tvg-logo="https://graph.facebook.com/muzzik.television/picture?width=200&height=200",Musicales: Muzzik Sense Serbia
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/83.0.4103.97 Safari/537.36 CrKey/1.44.191160
+https://muzzik-live.morescreens.com/mts-7/playlist.m3u8
+
+#EXTINF:-1 tvg-id="MuzzikGlazba.rs" tvg-logo="https://graph.facebook.com/muzzik.television/picture?width=200&height=200",Musicales: Muzzik Glazzba Serbia
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/83.0.4103.97 Safari/537.36 CrKey/1.44.191160
+https://muzzik-live.morescreens.com/mts-a7/playlist.m3u8
+
+#EXTINF:-1 tvg-id="MuzzikFlashback.rs" tvg-logo="https://graph.facebook.com/muzzik.television/picture?width=200&height=200",Musicales: Muzzik Flashback Serbia
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/83.0.4103.97 Safari/537.36 CrKey/1.44.191160
+https://muzzik-live.morescreens.com/mts-8/playlist.m3u8
+
+#EXTINF:-1 tvg-id="MuzzikOKK.rs" tvg-logo="https://graph.facebook.com/muzzik.television/picture?width=200&height=200",Musicales: Muzzik OKK Serbia
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/83.0.4103.97 Safari/537.36 CrKey/1.44.191160
+https://muzzik-live.morescreens.com/mts-2/playlist.m3u8
+
+#EXTINF:-1 tvg-id="SpiritTV.us" tvg-logo="https://graph.facebook.com/MySpirittv/picture?width=200&height=200",Musicales: Spirit TV USA EN
+https://cdnlive.myspirit.tv/LS-ATL-43240-2/index.m3u8
+
+#EXTINF:-1 tvg-id="EWTNEspana.es" tvg-logo="https://graph.facebook.com/ewtnespanol/picture?width=200&height=200",Religiosos: EWTN España
+https://cdn3.wowza.com/1/SmVrQmZCUXZhVDgz/b3J3MFJv/hls/live/playlist.m3u8
+
+#EXTINF:-1 tvg-id="EWTN.us" tvg-logo="https://graph.facebook.com/ewtnespanol/picture?width=200&height=200",Religiosos: EWTN España EN
+https://cdn3.wowza.com/1/SmVrQmZCUXZhVDgz/b3J3MFJv/hls/live/playlist.m3u8
+
+#EXTINF:-1 tvg-id="Ecclesia.es" tvg-logo="https://graph.facebook.com/ecclesiacope/picture?width=200&height=200",Religiosos: Ecclesia COPE España
+https://cope-religion-video.flumotion.com/playlist.m3u8
+
+#EXTINF:-1 tvg-id="RTVVida.es" tvg-logo="https://pbs.twimg.com/profile_images/1359486927406321664/WZXLfd2h_200x200.jpg",Religiosos: RTV Vida España
+https://vidartv2.todostreaming.es/live/radiovida-emisiontvhd.m3u8
+
+#EXTINF:-1 tvg-id="SolidariaTV.es" tvg-logo="https://graph.facebook.com/solidariatv/picture?width=200&height=200",Religiosos: Solidaria TV España
+https://canadaremar2.todostreaming.es/live/solidariatv-webhd.m3u8
+
+#EXTINF:-1 tvg-id="TBNEspana.es" tvg-logo="https://graph.facebook.com/TBNEspana/picture?width=200&height=200",Religiosos: TBN España
+https://edge.xn--tbnespaa-j3a.es/LiveApp/streams/tbnlive.m3u8
+
+#EXTINF:-1 tvg-id="CetelmonTV.es" tvg-logo="https://graph.facebook.com/cetelmon.television/picture?width=200&height=200",Religiosos: Cetelmon TV España
+http://player.cetelmon.tv/protecteddfd43c2f3a8b41f3f28582bf8993aca6/992_high.m3u8
+
+#EXTINF:-1 tvg-id="CBN.us" tvg-logo="https://graph.facebook.com/cbnonline/picture?width=200&height=200",Religiosos: CBN USA
+https://bcovlive-a.akamaihd.net/r21fb8503a4a74d098b798f16922b2a36/us-east-1/734546207001/playlist.m3u8
+
+#EXTINF:-1 tvg-id="MariaVision.mx" tvg-logo="https://graph.facebook.com/mariavision/picture?width=200&height=200",Religiosos: María Visión Mexico
+https://1601580044.rsc.cdn77.org/live/_jcn_/amlst:Mariavision/master.m3u8
+
+#EXTINF:-1 tvg-id="RedeVida.br" tvg-logo="https://graph.facebook.com/redevida/picture?width=200&height=200",Religiosos: Redevida Brasil PT
+http://186.219.52.187/rede_vida/index.m3u8
