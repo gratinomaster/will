@@ -1,6 +1,6 @@
-#EXTINF:-1 tvg-name="Presidencia USA" tvg-logo="https://raw.githubusercontent.com/punkstarbr/STR-YT/main/logos/whitehouse-live.png" group-title="NEWS WORLD",PRESIDENCIA USA
-https://d3r7ms2cd6ecbc.cloudfront.net/out/v1/302f9e67d0524c55a01f2aece2e77872/index.m3u8
-#EXTINF:-1 tvg-name="US Capitol Cam" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Capitol_Building_Full_View.jpg/330px-Capitol_Building_Full_View.jpg" group-title="NEWS WORLD",CAM CAPITOLIO EEUU
-https://www-senate-gov-media-srs.akamaized.net/hls/live/2036784/capcam/capcam/master.m3u8?DVR
-#EXTINF:-1 tvg-name="Pentagon USA" tvg-logo="https://raw.githubusercontent.com/punkstarbr/STR-YT/main/logos/pentagon-usa.jpg" group-title="NEWS WORLD",PENTAGONO USA
-https://do7ujvb4kwqvb.cloudfront.net/out/v1/434726d616804d87ae523d226d2b6afd/index.m3u8
+#EXTINF:-1 tvg-id="+SBT Silvio Santos" tvg-name="+SBT Raiz" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/4/48/%2BSBT_Logo.png" group-title="Canais | SBT",+SBT Raiz
+http://gopower.click:80/wesleyvitor/58682594/406524
+#EXTINF:-1 tvg-id="+SBT Silvio Santos" tvg-name="+SBT Raiz" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/4/48/%2BSBT_Logo.png" group-title="Canais | SBT",+SBT Raiz
+http://play.dnsrot.vip/live/ramagi777/e4ifqhgjpqf/214331.m3u8
+#EXTINF:-1 tvg-id="+SBT Silvio Santos" tvg-name="+SBT Silvio Santos" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/4/48/%2BSBT_Logo.png" group-title="Canais | SBT",+SBT Silvio Santos
+http://play.1list.vip/live/listatvs/controliptv/214331.ts
