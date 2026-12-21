@@ -90,8 +90,7 @@ jobs:
         shell: bash
         run: |
           cat > "$RUNNER_TEMP/jctv-prompt.txt" <<'PROMPT_EOF'
-          Atualize exclusivamente https://github.com/punkstarbr/STR-YT/raw/refs/heads/main/HOMESHOPPING.m3u
-
+          Atualize MUNDO.m3u
           Objetivo: melhorar a qualidade, disponibilidade e organização da playlist.
 
           Regras obrigatórias:
