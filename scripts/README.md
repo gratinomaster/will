@@ -28,8 +28,10 @@ duplicadas e imprime o resumo. Serve para diagnosticar a playlist publicada.
 | Página "Ao Vivo" | `https://prodapi.univervideo.com/mediaview/api/v1/pagebuilder/menu?country=BR&lang=pt` e `.../pagebuilder/pages/<pageId>/rows` |
 | Logos (tvg-logo) | `new_thumbnail_images` da API servidos por `https://prod-cdn.univervideo.com/` |
 
-As demais páginas "Ao Vivo" do site (`us-lives` e `europe-live`, localizadas
-pelos menus de `country=BR, PT, US, ES, FR`) também são lidas: servem como
+As demais páginas "Ao Vivo" do site (`us-lives`, `europe-live`,
+`africa-live`, `asia-live` e `live-events`, localizadas pelos menus de 23
+códigos de país que cobrem todas as regiões — Brazil, USA and MX, GLOBAL,
+Europe, American Spanish, Africa e Asia) também são lidas: servem como
 conferência para que nenhum canal oficial fique de fora. Um mesmo `slug`
 nunca é repetido — a página BR tem prioridade na ordem e nos títulos, e o
 título oficial em pt (vindo da API) é preferido ao título traduzido de uma
@@ -112,6 +114,25 @@ API — nenhuma trouxe fluxo adicional:
   "Terapia do Amor (20h)" em português `index...`, México
   `mexico-univerlive...` e EUA `eua-univerlive...`). Os nomes nunca são
   inventados.
+* Quando a playlist atual guarda **vários** endereços oficiais com o mesmo
+  título no mesmo host — os três **Encontro com Deus (9h30)** (inglês
+  `tsingles...`, espanhol `tsespanhol...`, português `templo20121...`) —,
+  nenhum deles é absorvido por outro endereço: cada entrada antiga segue com
+  o seu fluxo. Sem essa regra, uma execução em que a API só devolve um dos
+  slugs apagaria os demais canais da playlist (era o que acontecia quando a
+  lista `/live` encolhia ao fim do dia).
+* O CMS **republica** um canal com sufixo numérico no `slug` quando o
+  programa muda (caso real: `morning-show-7-am` → `morning-show-7-am-1`,
+  ambos "Morning Show (7h)"). As duas publicações do mesmo programa viram
+  **uma** entrada — só são unidas quando a base do `slug` e o host
+  coincidem, para nunca misturar canais diferentes que apenas terminem em
+  números. Quando nenhum dos dois está no ar, prevalece o endereço publicado
+  **hoje** na página "Ao Vivo" (`extra["on_page"]`), que é o que o próprio
+  site oferece ao usuário.
+* Itens das páginas regionais que **não** têm endereço HLS e não aparecem em
+  nenhuma lista oficial são conteúdo sob demanda (filmes/séries que as
+  páginas listam junto com os ao vivo) e nunca entram na playlist nem herdam
+  o endereço de um canal pelo título.
 * Todo link vem de fonte oficial (`watch-stream/<slug>` ou a fileira da página
   "Ao Vivo") e é testado no servidor HLS: manifesto + playlist de mídia com
   segmentos. Um fluxo com `#EXT-X-ENDLIST` não é transmissão ao vivo, mas é
@@ -274,3 +295,42 @@ São streams diferentes publicados pelo próprio site; cada um vira uma entrada
 * Nenhum canal foi removido nem duplicado; a única diferença em relação à
   execução anterior foi a reordenação de `Entrelinhas (20h)` e
   `FJU CAST (21h)` na ordem da página "Ao Vivo".
+
+### Execução de 21/12/2026 (18h UTC) — cobertura ampliada e correção da mesclagem
+
+* **Todas as regiões do page builder**: além de `br-ao-vivo`, `us-lives` e
+  `europe-live`, o script passou a localizar também `africa-live`
+  (`country=AO`), `asia-live` (`country=IN`) e `live-events`
+  (`country=CA/GLOBAL`) — menus consultados em **23 códigos de país**, com
+  deduplicação por `pageId` e um único aviso se algum menu falhar. A
+  página BR segue definindo ordem, títulos e completude.
+* **Dois canais oficiais que faltavam** entraram na playlist:
+  **Corrente dos 70 (10h)** (`chain-of-70-10-am`,
+  `.../hls/live/2098925/templo2212/master.m3u8`) e **Inteligência e Fé com
+  Renato Cardoso (8h)** (`intelligence-and-faith-with-renato-cardoso-8-am`,
+  `.../hls/live/2098925/programas2212/master.m3u8`). Ambos já constavam de
+  `stream/list` e da página "Ao Vivo", mas em execuções anteriores a página
+  ainda não os publicava e o `watch-stream` respondia HTTP 406.
+* **Morning Show (7h)** foi atualizado para o endereço republicado hoje
+  (`morning-show-7-am-1` → `.../tvtemplouniver2212/master.m3u8`),
+  substituindo a gravação de 20/12 (`.../tvtemplouniver2112`) **na mesma
+  entrada** — as duas publicações do mesmo programa não viram duas entradas.
+* **Correção importante na mesclagem:** quando a playlist atual tem
+  *vários* endereços oficiais com o mesmo título no mesmo host (os três
+  **Encontro com Deus (9h30)**), nenhum deles é mais absorvido por outro
+  endereço. Antes, uma execução em que `/live` só devolvia um dos slugs
+  apagava os dois fluxos restantes da playlist (era assim que 41 canais
+  tinham caído para 40). Hoje os três seguem presentes.
+* **Guarda contra conteúdo sob demanda**: itens das páginas regionais sem
+  `hls_url` e ausentes das listas oficiais não são registrados como canal —
+  sem isso, um VOD com título parecido poderia herdar o endereço de um
+  canal ao vivo e gerar URL duplicada (o que faria o script recusar a
+  gravação).
+* Resultado: **42 canais**, **42 URLs distintas** (0 duplicadas), **42
+  tvg-logo oficiais confirmados** (42/42), **0 falhas temporárias**,
+  **40/40 canais preservados** da playlist anterior + **2 novos**.
+* Verificação independente (`--verify-only`): **5** fluxos HLS ao vivo
+  (Canal Jejum, TV Templo, TV Universal, Rede Aleluia e Unifé TV), **11**
+  gravações encerradas ainda reproduzíveis e **26** fluxos fora do ar agora
+  com manifesto oficial publicado (programas agendados e versões em outro
+  idioma), **0** falhas temporárias.

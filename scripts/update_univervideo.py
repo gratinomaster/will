@@ -6,11 +6,12 @@ Fontes oficiais usadas (nenhum link é inventado):
   1. Lista contínua      -> /streamingview/api/v1/live/stream/list?type=1
   2. Lista programada    -> /streamingview/api/v1/live/stream/list
   3. Detalhe do canal    -> /streamingview/api/v1/live/watch-stream/<slug>
-  4. Página "Ao Vivo"    -> /mediaview/api/v1/pagebuilder/menu
+  4. Página "Ao Vivo"    -> /mediaview/api/v1/pagebuilder/menu?country=<ISO>
                             /mediaview/api/v1/pagebuilder/pages/<id>/rows
-                            (br-ao-vivo e as páginas equivalentes das outras
-                            regiões: us-lives, europe-live — conferência; um
-                            mesmo slug nunca é repetido)
+                            (todas as regiões do site: br-ao-vivo, us-lives,
+                            europe-live, africa-live, asia-live e
+                            live-events — um mesmo slug nunca é repetido;
+                            a página BR define a ordem e a completude)
   5. Outros canais ao vivo -> /streamingview/api/v1/live (sessionList),
                              usado pela página Live do site (inclui canais
                              fora de /live/stream/list?type=1, como a Unifé
@@ -43,6 +44,14 @@ Comportamento (regras obrigatórias):
     canal com endereço antigo e novo (mesmo host, ex.: ".../programas1712" e
     ".../programas1812") é uma única entrada, com o endereço oficial atual.
     Os nomes nunca são inventados.
+  * O CMS republica um canal com sufixo numérico no slug quando o programa
+    muda (ex.: morning-show-7-am -> morning-show-7-am-1). As duas
+    publicações do mesmo programa viram uma única entrada; quando nenhuma
+    está no ar, prevalece o endereço publicado hoje na página "Ao Vivo".
+  * Itens das páginas regionais que não têm endereço HLS e não aparecem em
+    nenhuma lista oficial são conteúdo sob demanda (filmes/séries listados
+    junto com os ao vivo) e nunca entram na playlist nem herdam endereço de
+    um canal pelo título.
   * Todo link vem de fonte oficial da Univervideo (watch-stream ou página
     "Ao Vivo") e é testado no servidor: manifesto, playlist de mídia com
     segmentos. Um fluxo com #EXT-X-ENDLIST não é transmissão ao vivo, mas é
@@ -465,6 +474,39 @@ def get_json(
 
 API_HEADERS = {"x-language-code": "pt", "x-request-type": "web"}
 
+# Países consultados no page builder para localizar *todas* as páginas
+# "Ao Vivo" do site. O menu é devolvido por região (Brazil, USA and MX,
+# GLOBAL, Europe, American Spanish, Africa, Asia), então um país de cada
+# região já bastaria; vários são usados por região para que uma região nova
+# — ou uma página adicional, como "live-events" — não passe despercebida.
+# Os pedidos são deduplicados por pageId: uma mesma página nunca é lida
+# duas vezes.
+MENU_COUNTRIES = (
+    "BR",
+    "PT",
+    "MX",
+    "US",
+    "CA",
+    "AU",
+    "GB",
+    "ES",
+    "FR",
+    "IT",
+    "DE",
+    "NL",
+    "AR",
+    "AO",
+    "MZ",
+    "CV",
+    "NG",
+    "ZA",
+    "IN",
+    "PH",
+    "JP",
+    "CN",
+    "TL",
+)
+
 
 # ---------------------------------------------------------------------------
 # Descoberta de canais
@@ -556,22 +598,28 @@ def is_live_page(slug: str) -> bool:
 def fetch_live_pages(timeout: float) -> list[tuple[str, str, str]]:
     """Lista (pageId, país, slug) de todas as páginas "Ao Vivo" do site.
 
-    Além de ``br-ao-vivo``, o site publica páginas equivalentes para outras
-    regiões (``us-lives``, ``europe-live``). Elas costumam ser subconjuntos da
-    grade BR, mas são consultadas para que nenhum canal ao vivo oficial fique
-    de fora. Uma falha só gera aviso: a página BR continua sendo a fonte
-    principal e a única que conta para a verificação de completude.
+    Além de ``br-ao-vivo``, o site publica páginas equivalentes para as
+    demais regiões (``us-lives``, ``europe-live``, ``africa-live``,
+    ``asia-live``, ``live-events``). Elas costumam ser subconjuntos da grade
+    BR, mas são consultadas para que nenhum canal ao vivo oficial — inclusive
+    o de uma região que a grade BR ainda não mostra — fique de fora. Uma falha
+    só gera aviso: a página BR continua sendo a fonte principal e a única que
+    conta para a verificação de completude.
     """
     pages: list[tuple[str, str, str]] = []
     seen: set[str] = set()
-    for country in ("BR", "PT", "US", "ES", "FR"):
+    failed: list[str] = []
+    for country in MENU_COUNTRIES:
         try:
             menu = get_json(
                 f"{MEDIA_BASE}/pagebuilder/menu?country={country}&lang=pt",
                 timeout=timeout,
+                headers=API_HEADERS,
             )
-        except FetchError as exc:
-            log(f"AVISO: menu do page builder ({country}) indisponível: {exc}")
+        except FetchError:
+            # Região indisponível agora: não interrompe a descoberta das
+            # demais e não polui o log com um aviso por país.
+            failed.append(country)
             continue
         labels = (menu.get("response") or {}).get("labels") or []
         for label in labels:
@@ -584,6 +632,13 @@ def fetch_live_pages(timeout: float) -> list[tuple[str, str, str]]:
                 continue
             seen.add(page_id)
             pages.append((page_id, country, slug))
+    if failed:
+        log(
+            "AVISO: menus do page builder indisponíveis para: "
+            + ", ".join(failed)
+        )
+    if not pages:
+        log("AVISO: nenhuma página Ao Vivo encontrada no page builder.")
     return pages
 
 
@@ -676,6 +731,11 @@ def fetch_pagebuilder(timeout: float) -> tuple[list[Channel], dict[str, int], bo
                 if logo:
                     channel.attrs["tvg-logo"] = logo
                 channel.extra["row"] = clean_text(row.get("title"))
+                # Marcado como presente na página "Ao Vivo" atual do site:
+                # serve de desempate quando o mesmo canal é publicado em dois
+                # endereços oficiais (ex.: o slug antigo e o republicado com
+                # sufixo numérico).
+                channel.extra["on_page"] = True
                 if regional:
                     # Página de outra região: o título vem no idioma do país
                     # (ex.: "Fasting Channel"); build_channel prefere o título
@@ -864,6 +924,8 @@ def build_channel(
         channel.attrs["tvg-logo"] = logo
     if local is not None and local.extra.get("row"):
         channel.extra["row"] = local.extra["row"]
+    if local is not None and local.extra.get("on_page"):
+        channel.extra["on_page"] = True
     return channel
 
 
@@ -972,6 +1034,13 @@ def discover_channels(
 
     # 4) Itens da página "Ao Vivo" que não apareceram nas listas acima.
     for local in pagebuilder:
+        # Só entra o que é transmissão: um item sem endereço HLS e ausente
+        # das listas oficiais é conteúdo sob demanda que as páginas
+        # regionais listam junto com os ao vivo (ex.: filmes e séries na
+        # página europeia). Ele não pode ser tratado como canal — e nem
+        # herdar o endereço de um canal pelo título.
+        if not (local.url or local.scheduled or local.slug in info):
+            continue
         register(local.slug)
 
     channels: list[Channel] = []
@@ -1422,13 +1491,39 @@ def merge_channels(
       * mesmo título em hosts diferentes => canais distintos usados pelo
         próprio site (ex.: "Terapia do Amor (20h)" transmitida em português,
         México e EUA) e todos são preservados.
+      * quando a playlist atual guarda *vários* endereços oficiais com o
+        mesmo título no mesmo host (os três "Encontro com Deus (9h30)"),
+        nenhum deles é absorvido por outro endereço: cada entrada antiga
+        continua com o seu fluxo. Sem essa regra, uma execução em que a API
+        só devolve um dos slugs apagaria os demais canais da playlist.
     """
     existing_by_url, existing_by_name = build_previous_indexes(existing)
+
+    # Quantos endereços distintos a playlist atual tem por (título, host).
+    # Um grupo com várias entradas é um conjunto de fluxos oficiais
+    # diferentes com o mesmo nome e jamais pode ser fundido.
+    group_size: dict[tuple[str, str], int] = {}
+    for item in existing:
+        if not item.key():
+            continue
+        group_key = (item.key(), url_host(item.url))
+        group_size[group_key] = group_size.get(group_key, 0) + 1
+
     merged: list[Channel] = []
 
     def same_host(left: str, right: str) -> bool:
         host = url_host(left)
         return bool(host) and host == url_host(right)
+
+    def slug_base(value: str) -> str:
+        """Slug sem o sufixo numérico de republicação do CMS.
+
+        O site republica o mesmo canal com um "-N" quando o programa muda
+        (ex.: ``morning-show-7-am`` -> ``morning-show-7-am-1``); sem isso as
+        duas publicações do mesmo programa virariam duas entradas iguais na
+        playlist.
+        """
+        return re.sub(r"-\d+$", "", value or "")
 
     def same_channel(left: Channel, right: Channel) -> bool:
         if normalize_url(left.url) == normalize_url(right.url):
@@ -1440,10 +1535,22 @@ def merge_channels(
         # sendo comparadas por título + host, preservando a regra que une o
         # mesmo programa quando o endereço muda com a data.
         if left.slug and right.slug:
-            return left.slug == right.slug
+            if left.slug == right.slug:
+                return True
+            # Mesmo canal republicado com sufixo numérico: só une quando a
+            # base do slug e o host coincidem (nunca mistura canais
+            # diferentes que apenas terminem em números).
+            return (
+                slug_base(left.slug) == slug_base(right.slug)
+                and same_host(left.url, right.url)
+            )
         if left.key() != right.key():
             return False
         return same_host(left.url, right.url)
+
+    def on_page(channel: Channel) -> bool:
+        """Está na página "Ao Vivo" atual do site?"""
+        return bool(channel.extra.get("on_page"))
 
     def should_replace(current: Channel, candidate: Channel) -> bool:
         """Decide qual entrada de um mesmo canal permanece na playlist."""
@@ -1453,11 +1560,22 @@ def merge_channels(
         if current.source == "preserved":
             return True
         # Dois endereços oficiais do mesmo canal: fica o que estiver no ar.
-        return (
-            candidate.verified
-            and candidate.live
-            and not (current.verified and current.live)
-        )
+        if candidate.verified and candidate.live and not (
+            current.verified and current.live
+        ):
+            return True
+        if current.verified and current.live and not (
+            candidate.verified and candidate.live
+        ):
+            return False
+        # Nenhum dos dois no ar agora (programa fora do horário): fica o
+        # endereço que a página "Ao Vivo" do site publica hoje — é ele que o
+        # próprio site oferece ao usuário e que passará a valer na exibição.
+        if on_page(candidate) and not on_page(current):
+            return True
+        if on_page(current) and not on_page(candidate):
+            return False
+        return False
 
     def schedule_rank(channel: Channel) -> tuple[float, int]:
         """Ordem de preferência entre dois programas do mesmo fluxo.
@@ -1472,11 +1590,35 @@ def merge_channels(
         delta = (moment - datetime.now(timezone.utc)).total_seconds()
         return (abs(delta), 0 if delta >= 0 else 1)
 
+    def protected(channel: Channel) -> bool:
+        """A playlist atual tem vários endereços oficiais com esse título+host?"""
+        if not channel.key():
+            return False
+        return group_size.get((channel.key(), url_host(channel.url)), 0) > 1
+
+    def keep_distinct(left: Channel, right: Channel) -> bool:
+        """Dois registros que não podem ser fundidos em um só.
+
+        Só entra em conflito quem é uma entrada antiga de um grupo com
+        vários endereços oficiais: ela representa um fluxo próprio e não
+        pode ser substituída — nem absorver — outro endereço. Entradas com
+        a mesma URL continuam unidas (é o mesmo fluxo).
+        """
+        if normalize_url(left.url) == normalize_url(right.url):
+            return False
+        if left.source == "preserved" and protected(left):
+            return True
+        if right.source == "preserved" and protected(right):
+            return True
+        return False
+
     def add(channel: Channel) -> bool:
         if not normalize_url(channel.url) or not channel.key():
             return False
         for index, other in enumerate(merged):
             if not same_channel(channel, other):
+                continue
+            if keep_distinct(channel, other):
                 continue
             replace = should_replace(other, channel)
             if (
