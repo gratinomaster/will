@@ -1627,12 +1627,19 @@ def merge_channels(
                 and channel.source != "preserved"
                 and other.scheduled
                 and channel.scheduled
+                and channel.key() != other.key()
                 and schedule_rank(channel) < schedule_rank(other)
             ):
-                # Dois programas oficiais publicados no mesmo fluxo (ex.:
-                # "Fala Que Eu Te Escuto (0h45)" e "Ensino da fé (9h30)",
-                # ambos em .../programas1912/master.m3u8): uma única entrada
-                # por URL, com o nome do programa em exibição/próxima exibição.
+                # Dois programas oficiais diferentes publicados no mesmo
+                # fluxo (ex.: "Fala Que Eu Te Escuto (0h45)" e "Ensino da fé
+                # (9h30)", ambos em .../programas1912/master.m3u8): uma única
+                # entrada por URL, com o nome do programa em
+                # exibição/próxima exibição. Quando o título é o mesmo
+                # (republicação do mesmo programa no dia seguinte, ex.:
+                # "Palavra Amiga (23h)" -> .../programas22123), prevalece o
+                # endereço oficial da página "Ao Vivo" atual; não pode uma
+                # gravação de ontem substituir o fluxo de hoje por estar
+                # cronologicamente mais perto do momento atual.
                 replace = True
                 log(
                     f"  [PROGRAMA] {channel.title} substitui {other.title} "
@@ -2091,6 +2098,26 @@ def run(argv: list[str] | None = None) -> int:
         1 for channel in merged if channel.source == "preserved"
     )
 
+    # Cobertura da grade oficial: todo endereço oficial descoberto nesta
+    # execução precisa aparecer na playlist final (a mesclagem só une
+    # publicações do mesmo fluxo — uma entrada por URL normalizada). Um
+    # endereço ausente aqui indicaria que um canal oficial foi perdido;
+    # é apenas um aviso diagnóstico e nunca bloqueia a gravação.
+    official_urls = {normalize_url(channel.url) for channel in discovered if channel.url}
+    covered_urls = len(official_urls & merged_urls)
+    uncovered = sorted(
+        channel.title
+        for channel in discovered
+        if channel.url and normalize_url(channel.url) not in merged_urls
+    )
+    if uncovered:
+        log(
+            f"AVISO: {len(uncovered)} canal(is) oficial(is) sem endereço "
+            "na playlist final:"
+        )
+        for title in uncovered:
+            log(f"  - {title}")
+
     # ------------------------------------------------------------------
     # Validação dos tvg-logo (imagens oficiais do CDN da Univervideo)
     # ------------------------------------------------------------------
@@ -2197,6 +2224,10 @@ def run(argv: list[str] | None = None) -> int:
     log(f"Links HLS válidos: {len(valid_urls)}")
     log(f"Canais preservados da playlist anterior: {preserved}")
     log(f"Entradas antigas sem descoberta nova (mantidas): {preserved_only}")
+    log(
+        f"Cobertura da grade oficial: {covered_urls}/{len(official_urls)} "
+        "endereços oficiais na playlist final"
+    )
     log(f"Logos verificados: {len(logo_results)}")
     log(f"Logos válidos: {sum(1 for ok, _ in logo_results.values() if ok)}")
     log(f"Canais com tvg-logo: {len(merged) - len(without_logo)}/{len(merged)}")

@@ -334,3 +334,62 @@ São streams diferentes publicados pelo próprio site; cada um vira uma entrada
   gravações encerradas ainda reproduzíveis e **26** fluxos fora do ar agora
   com manifesto oficial publicado (programas agendados e versões em outro
   idioma), **0** falhas temporárias.
+
+### Execução de 22/12/2026 (05h30 UTC)
+
+* Descoberta oficial: **19** canais/programas na página `br-ao-vivo` + API
+  (`/live/stream/list?type=1`, `/live/stream/list` e `/live`): **5** canais
+  24h (Canal Jejum, TV Templo, TV Universal, Rede Aleluia (Rádio) e Unifé
+  TV) e **14** programas agendados.
+* **Correção na mesclagem:** programas de mesmo título republicados pelo CMS
+  para o dia atual (ex.: **Palavra Amiga (23h)**, `a-friendly-word-11-pm-1`,
+  `.../programas22123/master.m3u8`) não são mais substituídos pela gravação
+  do dia anterior (`.../programas21122/master.m3u8`) pela regra de "horário
+  mais próximo". A escolha por horário continua valendo apenas entre
+  programas **diferentes** que dividem o mesmo fluxo (ex.: Live FJU e True
+  Podcast em `.../podcast/playlist.m3u8`).
+* Resultado: **46 canais**, **46 URLs distintas** (0 duplicadas), **46/46
+  tvg-logo oficiais confirmados**, **46/46 canais preservados** da playlist
+  anterior. Palavra Amiga (23h) passou a usar o endereço e o logotipo oficiais
+  publicados hoje na página "Ao Vivo".
+* Verificação dos links: **47** URLs testadas, **5** fluxos HLS ao vivo,
+  **11** gravações encerradas ainda reproduzíveis, **9** programas agendados
+  fora do ar agora com URL oficial mantida e **21** fluxos com master HLS
+  publicado e variantes ainda em 404 (preservados), **0** falhas temporárias.
+
+### Execução de 22/12/2026 (05h35–05h45 UTC) — reanálise e verificação independente
+
+* **Fontes reconfirmadas** sem depender do script: página `br-ao-vivo`
+  (page builder, `pageId=6ac2f10694f37355e8e5c860`) com **4 fileiras e 14
+  entradas** (2 Reuniões + 8 Programas + 4 canais 24h; fileira "Outros
+  idiomas" vazia no país BR); `/live` (`sessionList`) com **19 itens** (5
+  contínuos + 14 agendados); `/live/stream/list?type=1` com **4 itens**.
+  Os endpoints foram localizados novamente no bundle do site
+  (`chunk-BINZ4RWE.js`: `live.{streamList,watchStream,sessionList,streamById}`
+  = `/live/stream/list`, `/live/watch-stream`, `/live`, `/live/stream-by-id`).
+* Resultado da atualização: **46 canais**, **46 URLs distintas** (0
+  duplicadas), **46/46 tvg-logo oficiais confirmados**, **46/46 canais
+  preservados**, **0 canais removidos**, **0 falhas temporárias**.
+* **Nova checagem de cobertura** (adição ao resumo do script): todos os
+  endereços oficiais descobertos na execução são comparados com a playlist
+  final — `Cobertura da grade oficial: 17/17 endereços oficiais` (19 canais
+  descobertos, 17 URLs distintas: os dois "Palavra Amiga (23h)" e a dupla
+  Live FJU/True Podcast publicam o mesmo fluxo). Havendo endereço oficial
+  fora da playlist, o script imprime `AVISO` na execução do GitHub Actions
+  (diagnóstico apenas; nunca bloqueia a gravação).
+* **Verificação independente** (`--verify-only`, nada gravado): **46** URLs
+  testadas, **46 distintas** (0 duplicadas), **5** fluxos HLS ao vivo (Canal
+  Jejum, TV Templo, TV Universal, Rede Aleluia e Unifé TV), **9** gravações
+  encerradas ainda reproduzíveis, **32** fluxos fora do ar agora com
+  manifesto oficial publicado, **0** falhas temporárias, **46/46** logos
+  válidos.
+* **Execução idempotente:** uma nova passagem do script gerou exatamente o
+  mesmo arquivo (SHA-256 `b47ed4ab…` antes e depois), confirmando que
+  nenhuma entrada é duplicada nem perdida entre execuções consecutivas.
+* Títulos oficiais repetidos na playlist (**Encontro com Deus (9h30)** ×3,
+  **Terapia do Amor (20h)** ×2, **Live FJU (16h)** ×2) correspondem a
+  fluxos distintos (host, slug e logotipo diferentes), tal como aparecem no
+  site — **46 URLs distintas** provam que não há duplicata. O único título
+  da API ausente como rótulo é **True Podcast (20h)**, que publica o mesmo
+  endereço da **Live FJU (16h)**: uma entrada por URL, com o nome do
+  programa mais próximo do momento atual.
