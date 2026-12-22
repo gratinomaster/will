@@ -9,18 +9,10 @@ https://644398c.ha.azioncdn.net/primary/tvuniversal_480p.sdp/playlist.m3u8
 https://cdn-redealeluia.azrmcsoftbroadcast.com.br/live/redealeluia.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/11-11-2026/1794421253066-blob.jpg",Unifé TV
 https://view.dacast.com/24b61c472d976075ed46ad1eb530e6ae-live-fdc85437d7631afb59fe3767dcc464dd/adaptive.m3u8
-#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/20-12-2026/1797781202638-blob.jpg",Prosperidade com Deus (18h30)
-https://index.akamaized.net/hls/live/2098925/templo2112/master.m3u8
-#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/21-12-2026/1797886738869-blob.jpg",Inauguração da Catedral de Altamira (19h)
-https://index.akamaized.net/hls/live/2098925/viagemmissionaria2112/master.m3u8
-#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/20-12-2026/1797781435087-blob.jpg",Prosperidade com Deus (22h)
-https://index.akamaized.net/hls/live/2098925/templo21121/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/21-12-2026/1797875464416-blob.jpg",Corrente dos 70 (10h)
 https://index.akamaized.net/hls/live/2098925/templo2212/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/21-12-2026/1797876832054-blob.jpg",Corrente dos 70 (20h)
 https://index.akamaized.net/hls/live/2098925/templo22121/master.m3u8
-#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/20-12-2026/1797781010407-blob.jpg",Palavra Amiga (23h)
-https://index.akamaized.net/hls/live/2098925/programas21122/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/21-12-2026/1797875089070-blob.jpg",Morning Show (7h)
 https://index.akamaized.net/hls/live/2098925/tvtemplouniver2212/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/21-12-2026/1797875239123-blob.jpg",Inteligência e Fé com Renato Cardoso (8h)
@@ -33,6 +25,14 @@ https://index.akamaized.net/hls/live/2098925/programas22121/master.m3u8
 https://index.akamaized.net/hls/live/2098925/podcast/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/21-12-2026/1797880036192-blob.jpg",Obreiros em foco (22h)
 https://index.akamaized.net/hls/live/2098925/programas22122/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/21-12-2026/1797886738869-blob.jpg",Inauguração da Catedral de Altamira (19h)
+https://index.akamaized.net/hls/live/2098925/viagemmissionaria2112/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/20-12-2026/1797781435087-blob.jpg",Prosperidade com Deus (22h)
+https://index.akamaized.net/hls/live/2098925/templo21121/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/20-12-2026/1797781202638-blob.jpg",Prosperidade com Deus (18h30)
+https://index.akamaized.net/hls/live/2098925/templo2112/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/20-12-2026/1797781010407-blob.jpg",Palavra Amiga (23h)
+https://index.akamaized.net/hls/live/2098925/programas21122/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/20-12-2026/1797768998546-blob.jpg",Live FJU (16h)
 https://bramd.akamaized.net/hls/live/20005656/podcast/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/20-12-2026/1797768815578-blob.jpg",Meditação da Palavra - Francês (8h)
