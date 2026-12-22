@@ -28,14 +28,30 @@ duplicadas e imprime o resumo. Serve para diagnosticar a playlist publicada.
 | Página "Ao Vivo" | `https://prodapi.univervideo.com/mediaview/api/v1/pagebuilder/menu?country=BR&lang=pt` e `.../pagebuilder/pages/<pageId>/rows` |
 | Logos (tvg-logo) | `new_thumbnail_images` da API servidos por `https://prod-cdn.univervideo.com/` |
 
-As demais páginas "Ao Vivo" do site (`us-lives`, `europe-live`,
-`africa-live`, `asia-live` e `live-events`, localizadas pelos menus de 23
-códigos de país que cobrem todas as regiões — Brazil, USA and MX, GLOBAL,
-Europe, American Spanish, Africa e Asia) também são lidas: servem como
-conferência para que nenhum canal oficial fique de fora. Um mesmo `slug`
-nunca é repetido — a página BR tem prioridade na ordem e nos títulos, e o
-título oficial em pt (vindo da API) é preferido ao título traduzido de uma
-página regional.
+As demais páginas do site também são lidas. São **36 páginas** no total,
+localizadas pelos menus de 23 códigos de país (Brazil, USA and MX, GLOBAL,
+Europe, American Spanish, Africa e Asia):
+
+* **7 páginas de transmissão** — `br-ao-vivo`, `us-lives`, `europe-live`,
+  `africa-live`, `asia-live`, `live-events` e **`en-vivo`** (a página da
+  Argentina, nome "En Vivo": o slug não contém "live", por isso o nome da
+  página entra na detecção). Elas vêm primeiro, definem a ordem exibida no
+  site e a completitude da descoberta; a página BR é a principal.
+* **29 páginas auxiliares** (Home, Catálogo, Filmes, Séries, Busca) — lidas
+  como conferência. Elas publicam fileiras como "Ao vivo", "Eventos ao vivo"
+  e "Free Live Channels 24h" e só contribuem com itens que publicam endereço
+  HLS: conteúdo sob demanda nunca entra na playlist.
+
+Um mesmo `slug` nunca é repetido — a primeira ocorrência (página Ao Vivo)
+prevalece, a página BR tem prioridade na ordem e nos títulos, e o título
+oficial em pt (vindo da API) é preferido ao título traduzido de uma página
+regional.
+
+A leitura das fileiras é paginada duas vezes (`page` para as fileiras e
+`inside_page` para os itens de cada fileira, seguindo o `totalPages` que a
+própria fileira declara): sem isso, uma fileira com mais de 50 canais — a de
+idiomas, por exemplo — ficaria truncada. O limite de corpo das respostas é
+de 8 MB porque a página Home do BR devolve ~1,4 MB de JSON por chamada.
 
 Cabeçalhos usados nas chamadas da API: `x-language-code: pt`,
 `x-request-type: web`, `Referer`/`Origin: https://www.univervideo.com/`.
@@ -61,6 +77,11 @@ não são mais descartados e, quando nenhuma fonte traz endereço, o script
 reaproveita o endereço oficial já registrado na playlist (busca por título ou
 por logotipo oficial, só quando a correspondência é única).
 
+Os erros da API são reportados com a mensagem do corpo da resposta (ex.:
+`HTTP 406 (This content is currently unavailable or private.)` para
+`watch-stream` de um programa fora do horário), então o aviso do log já
+explica o motivo sem precisar de nova consulta.
+
 ### Verificação de completude
 
 Para garantir que nenhum canal ao vivo ficasse de fora, além da página
@@ -77,6 +98,7 @@ API — nenhuma trouxe fluxo adicional:
 | `/live` (sessionList) | 26 itens em 20/12/2026: os 5 contínuos (inclui a Unifé TV `unife-tv`) + 21 programas agendados — é a fonte da Unifé TV (HLS válido no CDN Dacast/CloudFront); em 19/12/2026 eram 11 itens e a lista também trazia a Palavra Amiga (23h), que não publicava `hls_url` |
 | `br-ao-vivo` (page builder) | 4 fileiras e 25 entradas em 20/12/2026 no BR (6 reuniões + 3 programas + 4 canais 24h + 12 em "Outros idiomas"), 26 com `country=PT` (acrescenta a Unifé TV) — é a grade oficial; em 19/12/2026 havia 9 entradas e em 18/12/2026, 11 |
 | Páginas "Ao Vivo" de outras regiões (`us-lives` e `europe-live`, conferidas em 20/12/2026) | subconjunto da grade BR: mesmos slugs e mesmas URLs (só muda o idioma do título) — nenhum canal adicional |
+| Varredura das **36 páginas** do site (`menu?country=` de 23 países, conferida em 22/12/2026) | 11 slugs com `hls_url`, todos já na grade: 6 também na página argentina `en-vivo` e 7 nas páginas Home/Catálogo (a `unife-tv` aparece só nas Home quando a página "Ao Vivo" não a lista) — nenhum canal adicional; nenhum item de VOD traz `hls_url`, por isso o filtro das páginas auxiliares é seguro |
 
 ### Regras do script
 
@@ -393,3 +415,50 @@ São streams diferentes publicados pelo próprio site; cada um vira uma entrada
   da API ausente como rótulo é **True Podcast (20h)**, que publica o mesmo
   endereço da **Live FJU (16h)**: uma entrada por URL, com o nome do
   programa mais próximo do momento atual.
+
+### Execução de 22/12/2026 (15h40–16h10 UTC) — varredura completa do site
+
+* **Análise do site fora do script:** os menus de 23 países devolvem **36
+  páginas** distintas — 7 de transmissão (`br-ao-vivo`, `us-lives`,
+  `europe-live`, `africa-live`, `asia-live`, `live-events` e `en-vivo`) e 29
+  auxiliares (Home, Catálogo, Filmes, Séries, Busca). A varredura das 36
+  (`rows?limit=50&inside_limit=50`) achou **11 slugs com `hls_url`**, todos
+  já conhecidos: nenhuma página escondia canal novo. A página argentina
+  `en-vivo` e as páginas Home (`unife-tv`, presente nelas quando a página
+  "Ao Vivo" não a lista) eram as únicas fontes ainda não lidas pelo script.
+* **Endpoints reconfirmados** no bundle do site (`chunk-BINZ4RWE.js`):
+  `streamingview/api/v1` → `/live/stream/list`, `/live/watch-stream`,
+  `/live`, `/live/stream-by-id` e `/fast-channel/*` (estes respondem 404 —
+  recurso desativado); `mediaview/api/v1` → `/pagebuilder/menu` e
+  `/pagebuilder/pages/<id>/rows`. A página `br-ao-vivo` tem `pageId`
+  `6ac2f10694f37355e8e5c860`.
+* **Melhorias aplicadas ao script** (o mesmo arquivo, sem duplicatas):
+  1. `is_live_page` passou a considerar também o **nome** da página, para
+     incluir `en-vivo` ("En Vivo"), que não contém "live" no slug;
+  2. leitura de **todas as páginas do site** (`fetch_site_pages`), com as
+     páginas de transmissão primeiro — a ordem, o `on_page` e a completitude
+     continuam definidos pela página BR;
+  3. paginação **`inside_page`** das fileiras (antes uma fileira com mais de
+     50 itens era truncada);
+  4. erros da API com a **mensagem do corpo** (`HTTP 406 (This content is
+     currently unavailable or private.)`);
+  5. limite de corpo das respostas de 2 MB para **8 MB** (a Home do BR
+     devolve ~1,4 MB por chamada).
+* **Grade oficial na execução:** 10 canais descobertos — 5 contínuos (Canal
+  Jejum, Rede Aleluia (Rádio), TV Templo, TV Universal e Unifé TV) + 5
+  agendados (Corrente dos 70 (20h), Live FJU (16h), True Podcast (20h),
+  Obreiros em foco (22h) e Palavra Amiga (23h)). `Cobertura da grade
+  oficial: 9/9 endereços na playlist final` (o 10º comparte URL com outro
+  programa). Entre uma execução e outra o CMS retirou da lista a **Palavra
+  Amiga (12h)** e a **Fogo & Poder (11h)**, já exibidas: ambas continuam na
+  playlist como gravações reproduzíveis — nada é removido por sair da grade.
+* **Playlist final:** **46 canais**, **46 URLs distintas** (0 duplicadas),
+  **46/46 tvg-logo** oficiais e válidos, **46/46 canais preservados** da
+  playlist anterior (0 removidos).
+* **Verificação independente** (`--verify-only`, nada gravado): 46 URLs
+  testadas, **5** fluxos HLS ao vivo, **9** gravações ainda reproduzíveis,
+  **32** fora do ar agora com manifesto oficial publicado, **0** falhas
+  temporárias, **46/46** logos válidos.
+* **Execução idempotente:** um `--dry-run` em seguida produziu exatamente o
+  arquivo gravado (diff vazio), confirmando ausência de duplicatas e de
+  perda de entradas entre execuções consecutivas.
