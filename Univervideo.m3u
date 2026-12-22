@@ -11,32 +11,40 @@ https://cdn-redealeluia.azrmcsoftbroadcast.com.br/live/redealeluia.m3u8
 https://view.dacast.com/24b61c472d976075ed46ad1eb530e6ae-live-fdc85437d7631afb59fe3767dcc464dd/adaptive.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/21-12-2026/1797876832054-blob.jpg",Corrente dos 70 (20h)
 https://index.akamaized.net/hls/live/2098925/templo22121/master.m3u8
-#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/21-12-2026/1797879284015-blob.jpg",Live FJU (16h)
-https://index.akamaized.net/hls/live/2098925/podcast/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/22-12-2026/1797971703423-blob.jpg",Estudo da Palavra de Deus (20h)
+https://index.akamaized.net/hls/live/2098925/templo2312/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/21-12-2026/1797879649777-blob.jpg",True Podcast (20h)
+https://mexico-univerlive.akamaized.net/hls/live/2099504/mexico/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/21-12-2026/1797880036192-blob.jpg",Obreiros em foco (22h)
 https://index.akamaized.net/hls/live/2098925/programas22122/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/21-12-2026/1797880541193-blob.jpg",Palavra Amiga (23h)
 https://index.akamaized.net/hls/live/2098925/programas22123/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/22-12-2026/1797967469756-blob.jpg",Fala Que Eu Te Escuto (0h45)
+https://index.akamaized.net/hls/live/2098925/programas2312/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/22-12-2026/1797967605834-blob.jpg",Morning Show (7h)
+https://index.akamaized.net/hls/live/2098925/tvtemplouniver2312/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/22-12-2026/1797967749797-blob.jpg",Inteligência e Fé com Renato Cardoso (8h)
+https://index.akamaized.net/hls/live/2098925/programas23121/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/22-12-2026/1797967910953-blob.jpg",Fogo & Poder (11h)
+https://index.akamaized.net/hls/live/2098925/tvtemplouniver23121/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/22-12-2026/1797967975501-blob.jpg",Palavra Amiga (12h)
+https://index.akamaized.net/hls/live/2098925/programas23122/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/22-12-2026/1797972871545-blob.jpg",Live FJU (16h)
+https://index.akamaized.net/hls/live/2098925/podcast/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/22-12-2026/1797965725506-blob.jpg",Escola da Fé Inteligente (17h30)
 https://africadosul.akamaized.net/hls/live/2099177/africa/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/22-12-2026/1797965578905-blob.jpg",Escola da Fé (19h30)
 https://franca-univerlive.akamaized.net/hls/live/2099443/franca/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/22-12-2026/1797973342193-blob.jpg",Escola da Fé - Holanda (19h30)
+https://franca-univerlive.akamaized.net/hls/live/2099443/holanda/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/22-12-2026/1797965312877-blob.jpg",Escola da Fé - Inglaterra (19h30)
 https://reinounido.akamaized.net/hls/live/2099176/reinounido/playlist.m3u8
-#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/22-12-2026/1797965080063-blob.jpg",Estudo da Palavra de Deus (20h)
-https://index.akamaized.net/hls/live/2098925/tsespanho2312/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/22-12-2026/1797974572914-blob.jpg",Estudo da Palavra de Deus (20h)
+https://index.akamaized.net/hls/live/2098925/tsingles2312/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/22-12-2026/1797964713981-blob.jpg",Estudo da Palavra de Deus | Argentina (20h)
 https://argentina.akamaized.net/hls/live/20007527/argentina/playlist.m3u8
-#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/21-12-2026/1797878518458-blob.jpg",Palavra Amiga (12h)
-https://index.akamaized.net/hls/live/2098925/programas22121/master.m3u8
-#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/21-12-2026/1797877935390-blob.jpg",Fogo & Poder (11h)
-https://index.akamaized.net/hls/live/2098925/tvtemplouniver22121/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/21-12-2026/1797875464416-blob.jpg",Corrente dos 70 (10h)
 https://index.akamaized.net/hls/live/2098925/templo2212/master.m3u8
-#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/21-12-2026/1797875089070-blob.jpg",Morning Show (7h)
-https://index.akamaized.net/hls/live/2098925/tvtemplouniver2212/master.m3u8
-#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/21-12-2026/1797875239123-blob.jpg",Inteligência e Fé com Renato Cardoso (8h)
-https://index.akamaized.net/hls/live/2098925/programas2212/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/21-12-2026/1797886738869-blob.jpg",Inauguração da Catedral de Altamira (19h)
 https://index.akamaized.net/hls/live/2098925/viagemmissionaria2112/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/20-12-2026/1797781435087-blob.jpg",Prosperidade com Deus (22h)
@@ -61,8 +69,6 @@ https://index.akamaized.net/hls/live/2098925/tsingles2012/master.m3u8
 https://index.akamaized.net/hls/live/2098925/tsespanhol2012/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/19-12-2026/1797697705171-blob.jpg",Encontro com Deus - Houston (9h)
 https://eua-univerlive.akamaized.net/hls/live/2099505/houston/playlist.m3u8
-#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/19-12-2026/1797697465115-blob.jpg",Encontro com Deus - México (10h)
-https://mexico-univerlive.akamaized.net/hls/live/2099504/mexico/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/19-12-2026/1797697006415-blob.jpg",Encontro com Deus Los Angeles (10h)
 https://eua-univerlive.akamaized.net/hls/live/2099505/losangeles/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/19-12-2026/1797682010241-blob.jpg",Encontro com Deus (9h30)
@@ -75,10 +81,6 @@ https://index.akamaized.net/hls/live/2098925/templo20123/master.m3u8
 https://portugal-univerlive.akamaized.net/hls/live/2099506/portugal/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/19-12-2026/1797710200792-blob.jpg",Primícias de Deus (7h)
 https://index.akamaized.net/hls/live/2098925/templo2012/master.m3u8
-#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/19-12-2026/1797699116232-blob.jpg",Encontro com Deus dos Países Baixos (10h)
-https://franca-univerlive.akamaized.net/hls/live/2099443/holanda/playlist.m3u8
-#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/19-12-2026/1797699694523-blob.jpg",Fala Que Eu Te Escuto (0h45)
-https://index.akamaized.net/hls/live/2098925/programas2012/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/19-12-2026/1797699016205-blob.jpg",Transmissão ao vivo da Itália (10h)
 https://italia.akamaized.net/hls/live/2099178/italia/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/18-12-2026/1797610771628-blob.jpg",Ensino da fé (9h30)
