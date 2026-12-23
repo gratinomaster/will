@@ -50,8 +50,13 @@ Comportamento (regras obrigatórias):
     Os nomes nunca são inventados.
   * O CMS republica um canal com sufixo numérico no slug quando o programa
     muda (ex.: morning-show-7-am -> morning-show-7-am-1). As duas
-    publicações do mesmo programa viram uma única entrada; quando nenhuma
-    está no ar, prevalece o endereço publicado hoje na página "Ao Vivo".
+    publicações do mesmo programa viram uma única entrada — inclusive
+    quando o logotipo muda a cada republicação, desde que os dois fluxos
+    sejam o mesmo caminho com a data trocada
+    (.../programas2312 -> .../programas2412); versões em outros idiomas
+    (templo2312 x tsespanho2312) continuam em entradas distintas. Quando
+    nenhuma está no ar, prevalece o endereço publicado hoje na página
+    "Ao Vivo".
   * Itens das páginas regionais que não têm endereço HLS e não aparecem em
     nenhuma lista oficial são conteúdo sob demanda (filmes/séries listados
     junto com os ao vivo) e nunca entram na playlist nem herdam endereço de
@@ -252,6 +257,37 @@ def url_host(value: str) -> str:
     except ValueError:
         return ""
     return (parts.hostname or "").casefold()
+
+
+def same_dated_stream(left: str, right: str) -> bool:
+    """Os dois endereços são o mesmo fluxo publicado com data diferente?
+
+    Quando o CMS republica o mesmo programa para outro dia, o caminho do
+    manifesto muda só nos dígitos (data), com o restante idêntico — caso real
+    de "Fala Que Eu Te Escuto (0h45)": ``.../programas2312/master.m3u8`` (hoje)
+    e ``.../programas2412/master.m3u8`` (amanhã), slugs
+    ``speak-im-listening-1245-am`` e ``speak-im-listening-1245-am-1``.
+
+    Versões em outros idiomas do mesmo programa usam nomes de fluxo
+    diferentes (``templo2312`` x ``tsespanho2312``, ambos com o slug base
+    ``study-of-the-word-of-god-8-pm`` e o mesmo título oficial) e por isso
+    nunca são unidas por esta regra.
+    """
+    try:
+        left_parts = urllib.parse.urlsplit((left or "").strip())
+        right_parts = urllib.parse.urlsplit((right or "").strip())
+    except ValueError:
+        return False
+    if (left_parts.hostname or "").casefold() != (right_parts.hostname or "").casefold():
+        return False
+    left_path = left_parts.path
+    right_path = right_parts.path
+    if not left_path or not right_path:
+        return False
+    if left_path == right_path:
+        return True
+    digits = re.compile(r"\d+")
+    return digits.sub("#", left_path) == digits.sub("#", right_path)
 
 
 def clean_text(value: Any) -> str:
@@ -1703,12 +1739,32 @@ def merge_channels(
             if left.slug == right.slug:
                 return True
             # Mesmo canal republicado com sufixo numérico: só une quando a
-            # base do slug e o host coincidem (nunca mistura canais
-            # diferentes que apenas terminem em números).
-            return (
-                slug_base(left.slug) == slug_base(right.slug)
-                and same_host(left.url, right.url)
-            )
+            # base do slug e o host coincidem. Também exige o mesmo título
+            # oficial e o mesmo logotipo (ou ausente) — ou, havendo logotipos
+            # diferentes, o mesmo fluxo com os dígitos (data) trocados. Sem
+            # isso, versões em idiomas diferentes do mesmo programa — que o
+            # CMS publica com títulos iguais e slugs que diferem apenas pelo
+            # sufixo, como ``study-of-the-word-of-god-8-pm`` (pt) e
+            # ``study-of-the-word-of-god-8-pm-1`` (es) — seriam fundidas numa
+            # única entrada e um canal oficial ficaria fora da playlist.
+            if slug_base(left.slug) != slug_base(right.slug):
+                return False
+            if not same_host(left.url, right.url) or left.key() != right.key():
+                return False
+            left_logo = normalize_url(left.logo)
+            right_logo = normalize_url(right.logo)
+            if not (left_logo and right_logo and left_logo != right_logo):
+                return True
+            # Logos diferentes: em geral são versões em outro idioma do mesmo
+            # programa (ex.: "Estudo da Palavra de Deus (20h)" em português
+            # ``templo2312`` e em espanhol ``tsespanho2312``), que precisam
+            # continuar em entradas separadas. Mas o CMS também gera um
+            # logotipo novo a cada republicação do mesmo programa para outro
+            # dia (``speak-im-listening-1245-am`` -> ``...-1``,
+            # ``programas2312`` -> ``programas2412``): nesse caso os caminhos
+            # dos fluxos são o mesmo com os dígitos (data) trocados e as duas
+            # publicações seguem como uma única entrada.
+            return same_dated_stream(left.url, right.url)
         if left.key() != right.key():
             return False
         return same_host(left.url, right.url)
@@ -1767,9 +1823,16 @@ def merge_channels(
         Só entra em conflito quem é uma entrada antiga de um grupo com
         vários endereços oficiais: ela representa um fluxo próprio e não
         pode ser substituída — nem absorver — outro endereço. Entradas com
-        a mesma URL continuam unidas (é o mesmo fluxo).
+        a mesma URL continuam unidas (é o mesmo fluxo), e também as que são
+        o mesmo programa republicado com a data trocada no caminho do fluxo
+        (``.../programas2312`` -> ``.../programas2412``): nesse caso a
+        entrada antiga é absorvida pela atual, que é o endereço publicado
+        hoje na página "Ao Vivo" — sem isso a playlist acumularia uma
+        entrada para cada dia do mesmo programa.
         """
         if normalize_url(left.url) == normalize_url(right.url):
+            return False
+        if same_dated_stream(left.url, right.url):
             return False
         if left.source == "preserved" and protected(left):
             return True

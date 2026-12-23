@@ -146,11 +146,24 @@ API — nenhuma trouxe fluxo adicional:
 * O CMS **republica** um canal com sufixo numérico no `slug` quando o
   programa muda (caso real: `morning-show-7-am` → `morning-show-7-am-1`,
   ambos "Morning Show (7h)"). As duas publicações do mesmo programa viram
-  **uma** entrada — só são unidas quando a base do `slug` e o host
-  coincidem, para nunca misturar canais diferentes que apenas terminem em
-  números. Quando nenhum dos dois está no ar, prevalece o endereço publicado
-  **hoje** na página "Ao Vivo" (`extra["on_page"]`), que é o que o próprio
-  site oferece ao usuário.
+  **uma** entrada — só são unidas quando a base do `slug`, o host e o título
+  oficial coincidem e, havendo logotipos diferentes, os dois fluxos são o
+  mesmo caminho com a **data trocada** (`same_dated_stream`:
+  `.../programas2312/master.m3u8` → `.../programas2412/master.m3u8`). Assim
+  nunca se misturam canais diferentes que apenas terminem em números nem
+  versões em outros idiomas (ex.: `study-of-the-word-of-god-8-pm` em
+  português e `study-of-the-word-of-god-8-pm-1` em espanhol, com
+  `templo2312` e `tsespanho2312`, logos e fluxos próprios), ao mesmo tempo
+  em que uma publicação diária do mesmo programa não vira uma entrada por
+  dia na playlist. Quando nenhum dos dois está no ar, prevalece o endereço
+  publicado **hoje** na página "Ao Vivo" (`extra["on_page"]`), que é o que o
+  próprio site oferece ao usuário.
+* A regra que mantém distintas **várias** entradas antigas com o mesmo
+  título+host (os três "Encontro com Deus (9h30)") não se aplica aos fluxos
+  com data trocada no caminho: nesse caso a entrada antiga é absorvida pela
+  atual, senão a playlist acumularia uma entrada para cada dia do mesmo
+  programa (caso real: "Fala Que Eu Te Escuto (0h45)", `programas2312` e
+  `programas2412`).
 * Itens das páginas regionais que **não** têm endereço HLS e não aparecem em
   nenhuma lista oficial são conteúdo sob demanda (filmes/séries que as
   páginas listam junto com os ao vivo) e nunca entram na playlist nem herdam
@@ -462,3 +475,82 @@ São streams diferentes publicados pelo próprio site; cada um vira uma entrada
 * **Execução idempotente:** um `--dry-run` em seguida produziu exatamente o
   arquivo gravado (diff vazio), confirmando ausência de duplicatas e de
   perda de entradas entre execuções consecutivas.
+
+### Execução de 23/12/2026 (05h UTC) — versão em espanhol do Estudo da Palavra
+
+* **Canal novo identificado na grade oficial:** a fileira "Outros idiomas" da
+  página `br-ao-vivo` publicou a versão em espanhol do **Estudo da Palavra
+  de Deus (20h)** (`study-of-the-word-of-god-8-pm-1`, logotipo
+  `.../22-12-2026/1797965080063-blob.jpg`,
+  `https://index.akamaized.net/hls/live/2098925/tsespanho2312/master.m3u8`),
+  ao lado das versões em português (`.../templo2312/master.m3u8`) e em
+  inglês (`.../tsingles2312/master.m3u8`).
+* **Correção na mesclagem:** as três versões têm o mesmo título oficial e
+  usam o mesmo host; a versão em espanhol difere do slug português apenas
+  pelo sufixo `-1`. A regra de republicação do CMS (`slug_base` + host)
+  fundia as duas e descartava o fluxo em espanhol. Agora a união por sufixo
+  numérico também exige **título e logotipo oficiais iguais** (ou logotipo
+  ausente), preservando as versões em idiomas diferentes como entradas
+  distintas.
+* **Grade oficial na execução:** 21 canais descobertos — 5 contínuos (Canal
+  Jejum, TV Templo, TV Universal, Rede Aleluia (Rádio) e Unifé TV) + 16
+  programas agendados. `Cobertura da grade oficial: 19/19 endereços
+  oficiais na playlist final`.
+* **Playlist final:** **48 canais**, **48 URLs distintas** (0 duplicadas),
+  **48/48 tvg-logo** oficiais e válidos, **0 falhas temporárias**. A única
+  entrada removida foi **Obreiros em foco (22h)** (`.../programas22122`),
+  fora da grade oficial e com link HTTP 404 confirmado após nova
+  verificação; as demais 47 entradas foram preservadas.
+* **Verificação independente** (`--verify-only`): 48 URLs testadas,
+  **6** fluxos HLS ao vivo (Canal Jejum, TV Templo, TV Universal, Rede
+  Aleluia, Unifé TV e Fala Que Eu Te Escuto), **6** gravações ainda
+  reproduzíveis, **36** fluxos fora do ar agora com manifesto oficial
+  publicado, **0** falhas temporárias, **48/48** logos válidos.
+
+### Execução de 23/12/2026 (05h20–05h45 UTC) — republicação diária do mesmo programa
+
+* **Fontes reconfirmadas fora do script:** página `br-ao-vivo` (pageId
+  `6ac2f10694f37355e8e5c860`) com **4 fileiras e 20 entradas** às 05h20
+  (1 Reuniões + 8 Programas + 4 canais 24h + 7 "Outros idiomas"), **19
+  entradas** alguns minutos depois, quando o CMS retirou a publicação de
+  ontem; `/live` (`sessionList`) com **22 itens** (5 contínuos + 17
+  agendados, incluindo a Unifé TV) e `/live/stream/list?type=1` com **4**.
+* **Novo endereço oficial:** a página passou a publicar
+  `speak-im-listening-1245-am-1` ("Fala Que Eu Te Escuto (0h45)",
+  `.../programas2412/master.m3u8`) e a retirar `speak-im-listening-1245-am`
+  (`.../programas2312/master.m3u8`) das listas — o CMS republica o mesmo
+  programa para o dia seguinte com **logotipo novo**, e as duas publicações
+  têm o mesmo título oficial, o mesmo host e slugs que só diferem pelo
+  sufixo `-1`.
+* **Bug corrigido na mesclagem:** a exigência de "mesmo logotipo" (que
+  protege as versões em idiomas) fazia as duas publicações do mesmo
+  programa virarem **duas entradas iguais** na playlist, e a regra que
+  mantém distintos os vários endereços de um mesmo título+host impedia a
+  absorção da entrada antiga. Agora a fusão também aceita os dois fluxos
+  quando são o **mesmo caminho com a data trocada**
+  (`same_dated_stream`: `.../programas2312` → `.../programas2412`), o que
+  não se aplica a `templo2312` x `tsespanho2312` (idiomas) nem a
+  `tsingles2012` x `tsespanhol2012` — essas seguem em entradas separadas.
+  A entrada antiga é substituída pelo endereço publicado **hoje** na página
+  "Ao Vivo", que é o que passará a ir ao ar no horário do programa.
+* **Grade oficial na execução:** 20 canais descobertos — 5 contínuos (Canal
+  Jejum, TV Templo, TV Universal, Rede Aleluia (Rádio) e Unifé TV) + 15
+  programas agendados. `Cobertura da grade oficial: 19/19 endereços
+  oficiais na playlist final` (20 endereços distintos → 19 após a fusão das
+  duas publicações de "Fala Que Eu Te Escuto (0h45)").
+* **Playlist final:** **48 canais**, **48 URLs distintas** (0 duplicadas),
+  **48/48 tvg-logo** oficiais e válidos, **48/48 canais da playlist
+  anterior preservados** (nada foi removido por falha temporária: **0
+  falhas temporárias**). A única mudança em relação ao início da execução
+  foi o endereço de "Fala Que Eu Te Escuto (0h45)" (`programas2312` →
+  `programas2412`), com a fusão da entrada duplicada.
+* **Verificação independente** (`--verify-only`): 48 URLs testadas, **48
+  distintas** (0 duplicadas), **5** fluxos HLS ao vivo (Canal Jejum, TV
+  Templo, TV Universal, Rede Aleluia e Unifé TV), **6** gravações ainda
+  reproduzíveis, **37** fluxos fora do ar agora com manifesto oficial
+  publicado, **0** falhas temporárias, **48/48** logos válidos.
+* **Execução idempotente:** uma nova passagem do script em seguida gerou
+  exatamente o mesmo arquivo (diff vazio entre as duas gravações), com
+  `Cobertura da grade oficial: 19/19` e `48/48 tvg-logo` — nenhuma entrada
+  é duplicada nem perdida entre execuções consecutivas, que é o que
+  acontece a cada 8 horas no GitHub Actions.
