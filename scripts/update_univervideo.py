@@ -79,6 +79,14 @@ Comportamento (regras obrigatórias):
     para funcionarem na hora da exibição.
   * URLs antigas de canais já existentes são atualizadas para o endereço
     oficial atual quando a antiga deixa de responder (ex.: URLs com data).
+  * Endereço oficial antigo de um canal que já é publicado em outro lugar
+    (ex.: "Live FJU (16h)" saiu de .../2098925/podcast e passou a usar
+    .../20005656/podcast) é absorvido — o canal continua na playlist, com o
+    endereço atual —, e só quando a descoberta oficial está completa, o
+    endereço antigo não é publicado por nenhuma fonte, existe exatamente uma
+    outra entrada com o mesmo título oficial, nada reproduz nele agora e o
+    master continua publicado mas sem atualização há 7 dias ou mais
+    (prova de abandono, não de falha temporária).
   * Cada tvg-logo é uma imagem oficial da API, verificada antes de ser gravada.
   * Escrito apenas com a biblioteca padrão do Python (roda no GitHub Actions).
 
@@ -92,6 +100,7 @@ Uso:
 from __future__ import annotations
 
 import argparse
+import email.utils
 import json
 import os
 import re
@@ -176,6 +185,10 @@ class ValidationResult:
     # (#EXT-X-ENDLIST) continua *reproduzível* e por isso não pode ser
     # descartado como link morto (regra: preservar o que ainda funciona).
     playable: bool = False
+    # Última atualização do manifesto master (header Last-Modified). Um valor
+    # antigo indica que o encoder parou de publicar aquele endereço há dias —
+    # endereço abandonado, e não indisponibilidade momentânea.
+    last_modified: str = ""
 
 
 @dataclass
@@ -199,6 +212,11 @@ class Channel:
     extra: dict[str, Any] = field(default_factory=dict)
     # Atributos EXTINF preservados (tvg-id, tvg-logo, group-title, ...).
     attrs: dict[str, str] = field(default_factory=dict)
+    # URLs oficiais absorvidas nesta mesclagem (ex.: duas publicações do
+    # mesmo programa com a data trocada no caminho). Usadas só no diagnóstico
+    # de cobertura, para não acusar um canal oficial como ausente quando ele
+    # foi unido à entrada atual do mesmo fluxo.
+    aliases: set[str] = field(default_factory=set)
 
     def key(self) -> str:
         return normalize_name(self.title)
@@ -1394,6 +1412,35 @@ def typo_url_candidates(url: str) -> list[str]:
     return [fixed]
 
 
+def master_age_hours(last_modified: str, now: datetime | None = None) -> float | None:
+    """Idade em horas do ``Last-Modified`` do manifesto master.
+
+    Devolve ``None`` quando o header está ausente ou ilegível: nesse caso o
+    endereço é mantido (nunca se remove algo por falta de prova).
+    """
+    text = clean_text(last_modified)
+    if not text:
+        return None
+    try:
+        moment = email.utils.parsedate_to_datetime(text)
+    except (TypeError, ValueError, IndexError):
+        return None
+    if moment is None:
+        return None
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone.utc)
+    reference = now or datetime.now(timezone.utc)
+    return (reference - moment).total_seconds() / 3600.0
+
+
+# Idade mínima do manifesto master para tratar um endereço antigo como
+# abandonado em vez de indisponibilidade momentânea. Um encoder que parou de
+# publicar aquele caminho há dias não é falha temporária — e o endereço só
+# sai da playlist se o mesmo canal já estiver presente com o endereço
+# oficial atual (mesmo título oficial).
+SUPERSEDED_MASTER_MIN_AGE_HOURS = 24 * 7
+
+
 def validate_live_hls(url: str, timeout: float) -> ValidationResult:
     """Confirma que a URL entrega um fluxo HLS de transmissão ao vivo.
 
@@ -1427,6 +1474,7 @@ def validate_live_hls(url: str, timeout: float) -> ValidationResult:
     # Caminhos relativos do manifesto (variantes/segmentos) são resolvidos
     # contra o endereço final após redirecionamentos (ex.: azion/dacast).
     final_url = response.url or url
+    master_last_modified = clean_text(response.headers.get("last-modified", ""))
     text = decode_body(response.body).lstrip("\ufeff \t\r\n")
     if not text.upper().startswith("#EXTM3U"):
         content_type = response.headers.get("content-type", "desconhecido")
@@ -1508,6 +1556,7 @@ def validate_live_hls(url: str, timeout: float) -> ValidationResult:
             transient=variant_transient,
             offair=variant_offair and not variant_transient,
             master_ok=True,
+            last_modified=master_last_modified,
         )
 
     if not _is_media_playlist(text):
@@ -1517,6 +1566,7 @@ def validate_live_hls(url: str, timeout: float) -> ValidationResult:
             "manifesto HLS sem playlist de mídia",
             offair=True,
             master_ok=True,
+            last_modified=master_last_modified,
         )
     if not _has_segments(text):
         return ValidationResult(
@@ -1525,6 +1575,7 @@ def validate_live_hls(url: str, timeout: float) -> ValidationResult:
             "playlist de mídia sem segmentos",
             offair=True,
             master_ok=True,
+            last_modified=master_last_modified,
         )
     if "#EXT-X-ENDLIST" in text:
         return ValidationResult(
@@ -1550,6 +1601,7 @@ def validate_live_hls(url: str, timeout: float) -> ValidationResult:
             transient=segment_transient,
             offair=segment_offair,
             master_ok=True,
+            last_modified=master_last_modified,
         )
     return ValidationResult(
         True,
@@ -1558,6 +1610,7 @@ def validate_live_hls(url: str, timeout: float) -> ValidationResult:
         url_checked=url,
         playable=True,
         master_ok=True,
+        last_modified=master_last_modified,
     )
 
 
@@ -1877,7 +1930,12 @@ def merge_channels(
                 for name, value in other.attrs.items():
                     if not clean_text(channel.attrs.get(name)):
                         channel.attrs[name] = value
+                channel.aliases.update(other.aliases)
+                if other.url and normalize_url(other.url) != normalize_url(channel.url):
+                    channel.aliases.add(normalize_url(other.url))
                 merged[index] = channel
+            elif normalize_url(channel.url) != normalize_url(other.url):
+                other.aliases.add(normalize_url(channel.url))
             return False
         merged.append(channel)
         return True
@@ -2314,9 +2372,80 @@ def run(argv: list[str] | None = None) -> int:
         elif pruned:
             log("AVISO: todos os canais seriam removidos; playlist preservada.")
 
+    # ------------------------------------------------------------------
+    # Endereço antigo de um canal que hoje publica outro endereço oficial
+    # ------------------------------------------------------------------
+    # O CMS troca o endereço de um canal ao republicá-lo (o mesmo
+    # "Live FJU (16h)" saiu de
+    # ``index.akamaized.net/hls/live/2098925/podcast/playlist.m3u8`` e passou
+    # a ser publicado em
+    # ``bramd.akamaized.net/hls/live/20005656/podcast/playlist.m3u8``). Sem
+    # esta etapa o canal aparece duas vezes na playlist, com o mesmo nome.
+    #
+    # O endereço antigo só é absorvido quando *todas* as condições valem:
+    #   * descoberta oficial completa (nada é decidido com a API indisponível);
+    #   * ele não é mais publicado por nenhuma fonte oficial da execução;
+    #   * existe exatamente uma outra entrada da playlist com o mesmo título
+    #     oficial e ela já está com o endereço oficial atual;
+    #   * o endereço antigo não reproduz nada agora (não é falha temporária)
+    #     e o manifesto continua publicado, mas sem atualização há dias —
+    #     o encoder parou de publicar aquele caminho, o que não é uma
+    #     indisponibilidade momentânea.
+    # O canal nunca sai da playlist: ele continua representado pela entrada
+    # com o endereço oficial atual. Nada é inventado.
+    if discovery_complete and not args.no_validate and merged:
+        official_now = {normalize_url(c.url) for c in discovered if c.url}
+        superseded: list[tuple[Channel, Channel, ValidationResult]] = []
+        for channel in merged:
+            if channel.source != "preserved" or not channel.key():
+                continue
+            if normalize_url(channel.url) in official_now:
+                continue
+            others = [
+                item
+                for item in merged
+                if item is not channel and item.key() == channel.key()
+            ]
+            if len(others) != 1:
+                continue
+            current = others[0]
+            if normalize_url(current.url) not in official_now:
+                continue
+            confirm = validate_live_hls(channel.url, timeout=args.timeout)
+            checked_urls.add(normalize_url(channel.url))
+            if confirm.playable or confirm.transient or not confirm.master_ok:
+                # Ainda reproduz, falhou por motivo temporário ou o manifesto
+                # já foi retirado (caso da poda normal acima).
+                continue
+            age = master_age_hours(confirm.last_modified)
+            if age is None or age < SUPERSEDED_MASTER_MIN_AGE_HOURS:
+                # Sem prova de que o endereço está abandonado: mantido.
+                continue
+            superseded.append((channel, current, confirm))
+
+        if superseded:
+            remaining = [
+                item
+                for item in merged
+                if id(item) not in {id(entry) for entry, _current, _confirm in superseded}
+            ]
+            if remaining:
+                merged = remaining
+                for channel, current, confirm in superseded:
+                    since = confirm.last_modified or "data desconhecida"
+                    log(
+                        f"  [SUBSTITUIDO] {channel.title}: {channel.url} não é "
+                        "mais publicado pela Univervideo e o manifesto está "
+                        f"parado desde {since}; o canal continua na playlist "
+                        f"com o endereço oficial atual ({current.url})."
+                    )
+
     # Canais da playlist anterior que continuam presentes na nova.
     merged_names = {channel.key() for channel in merged}
     merged_urls = {normalize_url(channel.url) for channel in merged}
+    covered_urls_set = set(merged_urls)
+    for channel in merged:
+        covered_urls_set.update(channel.aliases)
     preserved = sum(
         1
         for item in existing
@@ -2332,11 +2461,11 @@ def run(argv: list[str] | None = None) -> int:
     # endereço ausente aqui indicaria que um canal oficial foi perdido;
     # é apenas um aviso diagnóstico e nunca bloqueia a gravação.
     official_urls = {normalize_url(channel.url) for channel in discovered if channel.url}
-    covered_urls = len(official_urls & merged_urls)
+    covered_urls = len(official_urls & covered_urls_set)
     uncovered = sorted(
         channel.title
         for channel in discovered
-        if channel.url and normalize_url(channel.url) not in merged_urls
+        if channel.url and normalize_url(channel.url) not in covered_urls_set
     )
     if uncovered:
         log(

@@ -597,3 +597,71 @@ São streams diferentes publicados pelo próprio site; cada um vira uma entrada
   (hoje ele retorna HTTP 406 na API), por isso não aparece nesse cenário.
   No repositório, onde a playlist anterior está presente, ele é preservado
   pelo reuso do endereço oficial.
+
+### Execução de 23/12/2026 (após correção do diagnóstico de cobertura)
+
+* **Diagnóstico de cobertura corrigido:** o CMS publicou o mesmo
+  **Palavra Amiga (23h)** em duas variantes de slug
+  (`a-friendly-word-11-pm`, fluxo antigo `programas23122`, já gravado, e
+  `a-friendly-word-11-pm-1`, fluxo atual `programas24122`). A mesclagem une
+  as duas publicações numa única entrada com o endereço atual, mas o
+  diagnóstico comparava apenas a URL final e acusava `18/19` endereços
+  oficiais. Agora a entrada mesclada guarda as URLs oficiais absorvidas
+  (`Channel.aliases`) e a cobertura fica correta (`19/19`), sem duplicar o
+  canal na playlist.
+* **Grade oficial na execução:** 19 canais descobertos (5 contínuos + 14
+  programas agendados), `Cobertura da grade oficial: 19/19`.
+* **Playlist final:** **49 canais**, **49 URLs distintas** (0 duplicadas),
+  **49/49 tvg-logo** oficiais e válidos, **49/49 canais preservados** da
+  playlist anterior, **0 falhas temporárias**.
+* **Verificação independente** (`--verify-only`, nada gravado): 49 URLs
+  testadas, **5** fluxos HLS ao vivo, **4** gravações ainda reproduzíveis,
+  **40** fluxos fora do ar agora com manifesto oficial publicado, **0**
+  falhas temporárias e **49/49** logos válidos.
+
+### Execução de 23/12/2026 (21h05–21h40 UTC) — fim do endereço antigo do Live FJU
+
+* **Fontes reconfirmadas fora do script:** menus de 23 países → **36
+  páginas**; página `br-ao-vivo` (`pageId=6ac2f10694f37355e8e5c860`) com
+  **4 fileiras e 18 entradas** (2 Reuniões + 7 Programas + 4 canais 24h +
+  5 "Outros idiomas"); `/live/stream/list?type=1` com **4 itens**; `/live`
+  (`sessionList`) com **20 itens** (5 contínuos + 15 agendados). Varredura
+  das **36 páginas** (com paginação `inside_page`): **16 endereços HLS
+  distintos**, todos já conhecidos — nenhum canal novo no site.
+* **Canal duplicado encontrado e absorvido:** a playlist trazia **Live FJU
+  (16h) ×2** — o endereço oficial atual
+  (`bramd.akamaized.net/hls/live/20005656/podcast/playlist.m3u8`, publicado
+  em todas as páginas do site) e um endereço antigo
+  (`index.akamaized.net/hls/live/2098925/podcast/playlist.m3u8`) que nenhuma
+  fonte oficial publica mais e cujo master não é atualizado desde
+  **09/12/2026 18h51** (14 dias), com as variantes em 404
+  (`Not found in all storage`). Era o mesmo canal em dois endereços, não
+  dois canais.
+* **Nova etapa no script** (mesmo arquivo, sem duplicatas): *endereço
+  oficial antigo do mesmo canal*. Ela só remove uma entrada quando
+  **todas** as condições valem — descoberta oficial completa, endereço não
+  publicado por nenhuma fonte da execução, exatamente **uma** outra entrada
+  da playlist com o mesmo título oficial já com o endereço oficial atual,
+  nada reproduzindo agora (não é falha temporária) e master ainda publicado
+  mas **sem atualização há 7 dias ou mais** (`Last-Modified`, campo novo em
+  `ValidationResult`). O canal nunca sai: ele continua na playlist com o
+  endereço do site. Sem essas condições nada é removido.
+* **Grade oficial na execução:** 19 canais descobertos (5 contínuos + 14
+  agendados), `Cobertura da grade oficial: 19/19`.
+* **Playlist final:** **48 canais**, **48 URLs distintas** (0 duplicadas),
+  **48/48 tvg-logo** oficiais e válidos, **49/49 canais da playlist
+  anterior preservados** (nenhum canal perdido: o único registro absorvido
+  era o endereço antigo do Live FJU), **0 falhas temporárias**. Títulos
+  repetidos restantes são fluxos oficiais distintos (idioma/região):
+  "Estudo da Palavra de Deus (20h)" ×3, "Terapia do Amor (18h)" ×3,
+  "Encontro com Deus (9h30)" ×3.
+* **Verificação independente** (`--verify-only`, nada gravado): 48 URLs
+  testadas, **48 distintas** (0 duplicadas), **5** fluxos HLS ao vivo
+  (Canal Jejum, TV Templo, TV Universal, Rede Aleluia e Unifé TV), **4**
+  gravações ainda reproduzíveis, **39** fluxos fora do ar agora com
+  manifesto oficial publicado, **0** falhas temporárias, **48/48** logos
+  válidos.
+* **Execução idempotente:** a segunda passagem em seguida gerou exatamente
+  o mesmo arquivo (SHA-256 `db412f79…` antes e depois), com
+  `Cobertura da grade oficial: 19/19`, **48/48 tvg-logo** e **0**
+  `[SUBSTITUIDO]` — o endereço antigo já não existe mais para ser absorvido.
