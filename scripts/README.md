@@ -554,3 +554,46 @@ São streams diferentes publicados pelo próprio site; cada um vira uma entrada
   `Cobertura da grade oficial: 19/19` e `48/48 tvg-logo` — nenhuma entrada
   é duplicada nem perdida entre execuções consecutivas, que é o que
   acontece a cada 8 horas no GitHub Actions.
+
+### Execução de 23/12/2026 (15h35–15h55 UTC) — conferência independente da completude
+
+* **Varredura fora do script:** os menus de `country=BR, PT, MX, US, CA,
+  AU, GB, ES, FR, IT, DE, NL, AR, AO, MZ, CV, NG, ZA, IN, PH, JP, CN, TL`
+  continuam devolvendo **36 páginas**, das quais **7** são de transmissão
+  (`br-ao-vivo`, `us-lives`, `live-events`, `europe-live`, `en-vivo`,
+  `africa-live`, `asia-live`). Lendo **todas as 36 páginas** (e não só as
+  de transmissão) aparecem **16 endereços HLS distintos** — todas as páginas
+  regionais e auxiliares reutilizam os mesmos 16 fluxos — e **16/16 já
+  estavam na playlist**: nenhuma URL do site ficou de fora.
+* **Listas da API conferidas à parte:** `/live/stream/list` (10 `slug`s),
+  `/live/stream/list?type=1` (contínuos) e `/live` (`sessionList`, 18
+  `slug`s) → **0 URLs da API ausentes na playlist**; os 18 `slug`s foram
+  consultados um a um em `watch-stream/<slug>` e os que hoje não publicam
+  HLS (ex.: `fire-power-11-am`, HTTP 406) usam o endereço oficial já
+  registrado (`[REUSO]`), nunca um endereço novo.
+* **Grade oficial na execução:** 18 canais/programas descobertos (5
+  contínuos + 13 agendados) → 17 endereços distintos (os dois horários de
+  "Palavra Amiga" publicam o mesmo fluxo). `Cobertura da grade oficial:
+  17/17 endereços oficiais na playlist final`.
+* **Playlist final:** **48 canais**, **48 URLs distintas** (0 duplicadas),
+  **48/48 tvg-logo** oficiais do `prod-cdn.univervideo.com` confirmados como
+  imagem, **48/48 canais da playlist anterior preservados** (0 removidos, 0
+  duplicados, 0 falhas temporárias). Títulos repetidos com URL e logotipo
+  diferentes ("Estudo da Palavra de Deus (20h)" ×3, "Encontro com Deus
+  (9h30)" ×3, "Live FJU (16h)" ×2, "Terapia do Amor (20h)" ×2) são fluxos
+  oficiais distintos (idioma/região), não duplicatas.
+* **Verificação independente** (`--verify-only`, nada gravado): 48 URLs
+  testadas, **7** fluxos HLS ao vivo, **7** gravações ainda reproduzíveis,
+  **34** fora do ar agora (programa fora do horário, manifesto publicado),
+  **0** falhas temporárias, **48/48** logos válidos.
+* **Execução idempotente:** a segunda passagem do script em seguida gerou
+  exatamente o mesmo arquivo (diff vazio); a única alteração da primeira
+  passagem foi a reordenação de `Fogo & Poder (11h)` conforme a ordem da
+  página "Ao Vivo".
+* **Teste de checkout limpo** (diretório temporário, sem `Univervideo.m3u`):
+  o script recriou a playlist com **16 canais oficiais**, `Cobertura da
+  grade oficial: 16/16`, **16/16 tvg-logo** válidos e nenhuma URL inventada
+  — o endereço de `Fogo & Poder (11h)` só existe na playlist existente
+  (hoje ele retorna HTTP 406 na API), por isso não aparece nesse cenário.
+  No repositório, onde a playlist anterior está presente, ele é preservado
+  pelo reuso do endereço oficial.
