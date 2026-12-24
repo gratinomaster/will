@@ -23,7 +23,7 @@ https://d2ah48mnofquik.cloudfront.net/Backstage.m3u8
 https://pbs.lls.cdn.pbs.org/est/index.m3u8
 #EXTINF:-1 tvg-id="ABC.News.Live.us2" tvg-name="ABC News Live" tvg-logo="https://dtil.tmsimg.com/assets/s113380_ll_h15_ab.png?w=360&h=270" group-title="News",ABC News Live
 https://abcnews-livestreams.akamaized.net/out/v1/42a9b78d0a1f4b6599bbdfb1ae512bc4/abcn-live-01-cmaf-manifest/abcn-live-01-index.m3u8
-#EXTINF:-1 tvg-id="BBC.NEWS.HD.uk" tvg-name="BBC News" tvg-logo="https://schedulesdirect-api20141201-logos.s3.dualstack.us-east-1.amazonaws.com/stationLogos/s89542_dark_360w_270h.png" group-title="News",BBC News
+#EXTINF:-1 tvg-id="BBC.NEWS.HD.uk" tvg-name="BBC News" tvg-logo="https://dtil.tmsimg.com/assets/s89542_ll_h15_aa.png?w=360&h=270" group-title="News",BBC News
 https://vs-hls-push-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_news_channel_hd/t=3840/v=pv14/b=5070016/main.m3u8
 #EXTINF:-1 tvg-id="Bloomberg.HD.us2" tvg-name="Bloomberg TV (US)" tvg-logo="https://dtil.tmsimg.com/assets/s14755_ll_h15_ab.png?w=360&h=270" group-title="News",Bloomberg TV (US)
 https://bloomberg.com/media-manifest/streams/us.m3u8
@@ -55,6 +55,10 @@ https://english-livebkali.cgtn.com/live/encgtn.m3u8
 https://tv-trtworld.medya.trt.com.tr/master.m3u8
 #EXTINF:-1 tvg-id="Russia.Today.cz" tvg-name="RT" tvg-logo="https://dtil.tmsimg.com/assets/s142401_ld_h15_aa.png?lock=720x540" group-title="News",RT
 https://rt-glb.rttv.com/live/rtnews/playlist.m3u8
+#EXTINF:-1 tvg-id="France.24.English.ch" tvg-name="France 24 English" tvg-logo="https://services.sg101.prd.sctv.ch/content/images/tv/channel/2d852797-bf91-8010-7048-bdbaa361d045_W90.png" group-title="News",France 24 English
+https://live.france24.com/hls/live/2037218-b/F24_EN_HI_HLS/master_5000.m3u8
+#EXTINF:-1 tvg-id="NHK.World.TV.us2" tvg-name="NHK World-Japan" tvg-logo="https://dtil.tmsimg.com/assets/s59155_ll_h15_aa.png?w=360&h=270" group-title="News",NHK World-Japan
+https://masterpl.hls.nhkworld.jp/hls/w/live/smarttv.m3u8
 #EXTINF:-1 tvg-id="ESPN8.The.Ocho.us2" tvg-name="ESPN8 The Ocho" tvg-logo="https://dtil.tmsimg.com/assets/s161567_ll_h15_aa.png?w=360&h=270" group-title="Sports",ESPN8 The Ocho
 https://d3pnbvng3bx2nj.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-rds8g35qfqrnv/TSN_The_Ocho.m3u8
 #EXTINF:-1 tvg-id="QVC.HD.us2" tvg-name="QVC" tvg-logo="https://static.epg.best/us/QVC.us.png" group-title="Shopping",QVC
