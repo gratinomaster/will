@@ -13,10 +13,6 @@ https://view.dacast.com/24b61c472d976075ed46ad1eb530e6ae-live-fdc85437d7631afb59
 https://portugal-univerlive.akamaized.net/hls/live/2099506/portugal/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/24-12-2026/1798146146798-blob.jpg",Sessão do Descarrego (18h)
 https://index.akamaized.net/hls/live/2098925/templo2512/master.m3u8
-#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/24-12-2026/1798133211494-blob.jpg",Palavra Amiga (23h)
-https://index.akamaized.net/hls/live/2098925/programas24123/master.m3u8
-#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/24-12-2026/1798138547759-blob.jpg",Fala Que Eu Te Escuto (0h45)
-https://index.akamaized.net/hls/live/2098925/programas2512/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/24-12-2026/1798133843889-blob.jpg",Morning Show (7h)
 https://index.akamaized.net/hls/live/2098925/tvtemplouniver2512/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/24-12-2026/1798136747029-blob.jpg",Inteligência e Fé com Renato Cardoso (8h)
@@ -29,6 +25,10 @@ https://index.akamaized.net/hls/live/2098925/tvtemplouniver25121/master.m3u8
 https://index.akamaized.net/hls/live/2098925/programas25122/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/24-12-2026/1798144672512-blob.jpg",Live FJU (16h)
 https://bramd.akamaized.net/hls/live/20005656/podcast/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/25-12-2026/1798166327816-blob.jpg",Palavra Amiga (23h)
+https://index.akamaized.net/hls/live/2098925/programas25123/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/25-12-2026/1798166473517-blob.jpg",Fala Que Eu Te Escuto (0h45)
+https://index.akamaized.net/hls/live/2098925/programas2612/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/24-12-2026/1798135243823-blob.jpg",Meditação da Palavra - Spanish (8h)
 https://index.akamaized.net/hls/live/2098925/meditacaoespanhol/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/24-12-2026/1798135032674-blob.jpg",Meditação da Palavra - Inglês (8h)
