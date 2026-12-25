@@ -9,14 +9,10 @@ https://644398c.ha.azioncdn.net/primary/tvuniversal_480p.sdp/playlist.m3u8
 https://cdn-redealeluia.azrmcsoftbroadcast.com.br/live/redealeluia.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/11-11-2026/1794421253066-blob.jpg",Unifé TV
 https://view.dacast.com/24b61c472d976075ed46ad1eb530e6ae-live-fdc85437d7631afb59fe3767dcc464dd/adaptive.m3u8
-#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/24-12-2026/1798146146798-blob.jpg",Sessão do Descarrego (18h)
-https://index.akamaized.net/hls/live/2098925/templo2512/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/25-12-2026/1798211600154-blob.jpg",Jejum Coletivo (7h)
 https://index.akamaized.net/hls/live/2098925/templo2612/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/25-12-2026/1798222648029-blob.jpg",IntelliMen (18h)
 https://index.akamaized.net/hls/live/2098925/templo26121/master.m3u8
-#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/24-12-2026/1798144672512-blob.jpg",Live FJU (16h)
-https://bramd.akamaized.net/hls/live/20005656/podcast/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/25-12-2026/1798166327816-blob.jpg",Palavra Amiga (23h)
 https://index.akamaized.net/hls/live/2098925/programas25123/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/25-12-2026/1798166473517-blob.jpg",Fala Que Eu Te Escuto (0h45)
@@ -33,6 +29,10 @@ https://index.akamaized.net/hls/live/2098925/tsingles2612/master.m3u8
 https://index.akamaized.net/hls/live/2098925/tsespanhol2612/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/24-12-2026/1798141242177-blob.jpg",Palavra Amiga (12h)
 https://index.akamaized.net/hls/live/2098925/programas25122/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/24-12-2026/1798146146798-blob.jpg",Sessão do Descarrego (18h)
+https://index.akamaized.net/hls/live/2098925/templo2512/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/24-12-2026/1798144672512-blob.jpg",Live FJU (16h)
+https://bramd.akamaized.net/hls/live/20005656/podcast/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/24-12-2026/1798137643977-blob.jpg",Fogo & Poder (11h)
 https://index.akamaized.net/hls/live/2098925/tvtemplouniver25121/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/24-12-2026/1798150493835-blob.jpg",Reunião dos Servos com o Bispo Macedo | Portugal
