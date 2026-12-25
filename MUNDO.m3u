@@ -34,7 +34,7 @@ https://d1bl6tskrpq9ze.cloudfront.net/hls/master.m3u8?ads.xumo_channelId=9998400
 https://content.uplynk.com/channel/4bb4901b934c4e029fd4c1abfc766c37.m3u8
 
 #EXTINF:-1 tvg-id="plex.tv.USA.TODAY.plex" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USBB1500001GD_20250325T020255SQUARE.png" group-title="News US",USA TODAY
-https://amg00457-amg00457c1-stirr-us-8143.playouts.now.amagi.tv/playlist.m3u8
+https://a-cdn.klowdtv.com/live3/usatoday_720p/playlist.m3u8
 
 #EXTINF:-1 tvg-id="Newsmax.TV.HD.us2" tvg-logo="https://dtil.tmsimg.com/assets/s97163_ll_h15_ab.png?w=360&h=270" group-title="News US",Newsmax TV
 https://nmx1ota.akamaized.net/hls/live/2107010/Live_1/index.m3u8
@@ -84,11 +84,14 @@ https://player-tvcultura.stream.uol.com.br/live/tvcultura.m3u8
 #EXTINF:-1 tvg-logo="https://canalgov.ebc.com.br/@@site-logo/Artboard%201@2x.png" group-title="News Brazil",Canal Gov
 https://canalgov-stream.ebc.com.br/index.m3u8
 
+#EXTINF:-1 tvg-id="canaleducação.br" tvg-logo="https://canaleducacao.ebc.com.br/@@site-logo/logo-canal.webp" group-title="News Brazil",Canal Educação
+https://canaleducacao-stream.ebc.com.br/index.m3u8
+
 #EXTINF:-1 tvg-id="RecordNews.br" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Record_News_Logo_2023.png/500px-Record_News_Logo_2023.png" group-title="News Brazil",Record News
 https://rnw-rn.otteravision.com/rnw/rn/rnw_rn.m3u8
 
-#EXTINF:-1 tvg-id="SBTNEWS" tvg-logo="https://sbtnews.sbt.com.br/images/statics/news-logo-vertical.png" group-title="News Brazil",SBT News
-https://dai.google.com/linear/hls/event/1XSOdtQ0SH2G8OEmEfGgjQ/master.m3u8
+#EXTINF:-1 tvg-id="CNNBrasil.br" tvg-logo="https://iptv-epg.org/images/tBVpwfYcZK2qy8NBFMQX46Z6CN7sAi2HRHwTABmHCS24NTsLxOihM88JSWb7_wyEtPvghbZcQ3fdPMjNC_qbd3ZVcDaQkM_aRqdrqf7u5rI4qA" group-title="News Brazil",CNN Brasil
+https://cdn-6.nxplay.com.br/CNN_BRASIL/index.m3u8
 
 #EXTINF:-1 tvg-id="JovemPanNews.br" tvg-logo="https://images.pluto.tv/channels/6317ba014d4d040007227f72/colorLogoPNG.png" group-title="News Brazil",Jovem Pan News
 https://jmp2.uk/plu-6317ba014d4d040007227f72.m3u8
