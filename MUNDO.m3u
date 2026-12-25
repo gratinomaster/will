@@ -76,7 +76,13 @@ https://jmp2.uk/plu-61de96114757070008d33cae.m3u8
 https://tvbrasil-stream.ebc.com.br/index.m3u8
 
 #EXTINF:-1 tvg-id="TVCamara.br" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/3/3d/TV_C%C3%A2mara_logo_2018.png" group-title="News Brazil",TV Câmara
-https://stream3.camara.gov.br/tv1/manifest.m3u8
+https://cdn.vialuxinternet.com.br/tv_camara/index.m3u8
+
+#EXTINF:-1 tvg-id="TVSenado.br" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/c/c4/TV_Senado_Logo.png" group-title="News Brazil",TV Senado
+https://cdn.vialuxinternet.com.br/tv_senado/index.m3u8
+
+#EXTINF:-1 tvg-id="TVJustica.br" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/b/bb/TV_Justi%C3%A7a_logo.png" group-title="News Brazil",TV Justiça
+https://cdn.vialuxinternet.com.br/tv_justica/index.m3u8
 
 #EXTINF:-1 tvg-id="Cultura.br" tvg-logo="https://cultura.uol.com.br/_img/tvcultura/header/logotipo-tvcultura.png" group-title="News Brazil",TV Cultura
 https://player-tvcultura.stream.uol.com.br/live/tvcultura.m3u8
