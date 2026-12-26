@@ -1308,6 +1308,51 @@ def confirm_site_api(timeout: float) -> None:
         )
 
 
+# Rotas conhecidas da página "Ao Vivo" no site. A primeira é o endereço
+# documentado do projeto; a segunda é a rota que o bundle Angular define
+# hoje (``path:"live"``, componente Live) e a terceira é a mesma rota sem
+# o prefixo de idioma. O site troca de rota — o endereço documentado já
+# respondeu HTTP 404 enquanto ``/pt/live`` respondia 200 — e este check
+# deixa a mudança visível no log das execuções do GitHub Actions.
+SITE_LIVE_ROUTES = ("/pt/br-ao-vivo", "/pt/live", "/live")
+
+
+def check_live_routes(timeout: float) -> None:
+    """Registra qual rota do site responde para a página "Ao Vivo".
+
+    Diagnóstico puro, como ``confirm_site_api``: nenhuma falha interrompe a
+    atualização e a descoberta de canais não depende destas páginas HTML (as
+    fileiras vêm do page builder). O objetivo é avisar, em cada execução, se
+    o endereço da página mudou de novo.
+    """
+    statuses: dict[str, str] = {}
+    working: list[str] = []
+    for route in SITE_LIVE_ROUTES:
+        try:
+            response = http_get(f"{SITE_URL}{route}", timeout=timeout, retries=1)
+            statuses[route] = f"HTTP {response.status}"
+            if response.status == 200:
+                working.append(route)
+        except Exception as exc:  # noqa: BLE001 - diagnóstico nunca interrompe
+            statuses[route] = f"falha ({type(exc).__name__})"
+
+    documented = SITE_LIVE_ROUTES[0]
+    if working and documented not in working:
+        log(
+            "AVISO: a página Ao Vivo do site mudou de rota "
+            f"({documented} responde {statuses[documented]}); rota atual: "
+            f"{', '.join(working)}. As fileiras continuam vindo do page builder."
+        )
+    elif working:
+        log(f"Página Ao Vivo do site respondendo em: {', '.join(working)}.")
+    else:
+        log(
+            "AVISO: nenhuma rota da página Ao Vivo respondeu no site ("
+            + "; ".join(f"{route}={status}" for route, status in statuses.items())
+            + "); a descoberta segue pelos endpoints oficiais da API."
+        )
+
+
 def discover_channels(
     timeout: float,
     existing: list[Channel] | None = None,
@@ -1363,6 +1408,31 @@ def discover_channels(
         list_all_ok = True
     except FetchError as exc:
         log(f"AVISO: lista de programas agendados indisponível: {exc}")
+
+    # 2b) As demais consultas que a página "Ao Vivo" do site faz hoje: o
+    #     componente Live (rota ``/live`` do bundle Angular) chama
+    #     ``listStreams(type=1|2|3)`` além de ``listSessions``. ``type=1``
+    #     está no passo 1, ``type=2`` ("upcoming") devolve os mesmos
+    #     programas agendados do passo 2 e ``type=3`` ("recently broadcast")
+    #     traz transmissões já encerradas — das quais só entra o que o CMS
+    #     ainda publica com endereço HLS (continua assistível). Um item sem
+    #     endereço nunca entra: é conteúdo encerrado sem fluxo publicado.
+    #     A cobertura oficial (page builder + as três listas) não depende
+    #     destas consultas: se falharem, nada é removido por causa delas.
+    for extra_type in (2, 3):
+        try:
+            extra_items = fetch_stream_list(extra_type, timeout)
+        except FetchError as exc:
+            log(f"AVISO: lista de transmissões (type={extra_type}) indisponível: {exc}")
+            continue
+        for item in extra_items:
+            remember_list_item(item, info)
+            slug = clean_text(item.get("slug"))
+            if not slug or slug in seen:
+                continue
+            if not clean_text(item.get("hls_url") or item.get("hls_playlist_url")):
+                continue
+            register(slug)
 
     # 3) "Outros canais" da página Live (/live): é a única fonte oficial que
     #    relaciona canais como a Unifé TV, ausente de /live/stream/list?type=1.
@@ -2345,6 +2415,11 @@ def run(argv: list[str] | None = None) -> int:
         confirm_site_api(args.timeout)
     except Exception as exc:  # noqa: BLE001 - diagnóstico é opcional
         log(f"AVISO: conferência do site falhou: {type(exc).__name__}: {exc}")
+
+    try:
+        check_live_routes(args.timeout)
+    except Exception as exc:  # noqa: BLE001 - diagnóstico é opcional
+        log(f"AVISO: conferência das rotas do site falhou: {type(exc).__name__}: {exc}")
 
     discovered: list[Channel] = []
     discovery_ok = True

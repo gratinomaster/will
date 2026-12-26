@@ -23,10 +23,28 @@ duplicadas e imprime o resumo. Serve para diagnosticar a playlist publicada.
 | --- | --- |
 | Canais 24h | `https://prodapi.univervideo.com/streamingview/api/v1/live/stream/list?page=1&limit=100&type=1` |
 | Programas agendados | `https://prodapi.univervideo.com/streamingview/api/v1/live/stream/list?page=1&limit=100` |
+| "Upcoming" e "recently broadcast" (chamadas da página Live do site) | `https://prodapi.univervideo.com/streamingview/api/v1/live/stream/list?type=2` e `...&type=3` |
 | Detalhe do canal | `https://prodapi.univervideo.com/streamingview/api/v1/live/watch-stream/<slug>` |
 | Outros canais ao vivo | `https://prodapi.univervideo.com/streamingview/api/v1/live?page=1&limit=100` |
 | Página "Ao Vivo" | `https://prodapi.univervideo.com/mediaview/api/v1/pagebuilder/menu?country=BR&lang=pt` e `.../pagebuilder/pages/<pageId>/rows` |
 | Logos (tvg-logo) | `new_thumbnail_images` da API servidos por `https://prod-cdn.univervideo.com/` |
+
+O endereço documentado do projeto — `https://www.univervideo.com/pt/br-ao-vivo`
+— responde **HTTP 404** desde a reestruturação do site: as rotas do Angular
+agora são `live` (componente `LiveComponent`) e `live-streams/:type`, ou seja
+a página está em **`https://www.univervideo.com/pt/live`** (200), e o mesmo
+conteúdo também responde em `/live`. O `page builder` continua publicando a
+página com `slug: br-ao-vivo` (`pageId 6ac2f10694f37355e8e5c860`) nos menus de
+todos os países, então a descoberta das fileiras não muda — mas a rota do HTML
+muda, e por isso `check_live_routes()` testa as três rotas a cada execução e
+registra no log quando a documentada deixa de responder. A página `/pt/live`
+não renderiza dados no servidor (nenhum `.m3u8` no HTML): as linhas vêm do
+bundle, que chama `listSessions(1, limit)` e `listStreams(type, 1, limit)` —
+`type=1` (no ar), `type=2` (upcoming) e `type=3` (recently broadcast).
+`listStreams(type=2)` devolve hoje os mesmos itens do endpoint sem `type`, e
+`listStreams(type=3)` está vazio; por isso a descoberta passou a consultar os
+dois também, registrando de `type=3` apenas o que o CMS ainda publica com
+`hls_url` (transmissão encerrada que continua assistível).
 
 As demais páginas do site também são lidas. São **36 páginas** no total,
 localizadas pelos menus de 23 códigos de país (Brazil, USA and MX, GLOBAL,
@@ -757,3 +775,76 @@ São streams diferentes publicados pelo próprio site; cada um vira uma entrada
   playlist e o SHA-256 não mudou (`e306117c5f04ebbf…` antes e depois):
   **51 canais**, cobertura **13/13**, **51/51** logos, **51/51 preservados**,
   **0** `[REMOVER]` e **0** `[SUBSTITUIDO]`.
+
+### Execução de 26/12/2026 (15h UTC) — rota nova da página "Ao Vivo" e mais duas fontes da página Live
+
+* **Site reestruturado:** `https://www.univervideo.com/pt/br-ao-vivo` (o
+  endereço documentado no prompt) passou a responder **HTTP 404**; as rotas
+  do bundle Angular são `live` (componente `LiveComponent`) e
+  `live-streams/:type`, ou seja a página está em
+  **`https://www.univervideo.com/pt/live`** (200, título "Ao Vivo | Univer
+  Vídeo") e também responde em `/live`. O `page builder` continua
+  publicando a página com `slug: br-ao-vivo` (`pageId
+  6ac2f10694f37355e8e5c860`) nos menus de todos os países, então as fileiras
+  e a completitude da descoberta não mudam. O HTML da página nova não
+  contém nenhum `.m3u8` (dados vêm do bundle), por isso a descoberta segue
+  pelos endpoints oficiais.
+* **Arquivos JavaScript:** os 11 JS referenciados no HTML + 152 chunks
+  alcançados por imports (**163 arquivos**, mais do que os 93 da execução
+  das 04h40) foram baixados e varridos. Confirmado em
+  `chunk-QJNHDOFU.js`: `endpoints.live = {sessionList:"/live",
+  session:"/live", stream:"/live/stream", streamList:"/live/stream/list",
+  watchStream:"/live/watch-stream", streamById:"/live/stream-by-id",
+  notify, requestRelease, pageview, timezones:"/live/common/gettimezones"}`,
+  com `streamingviewBaseUrl: ${apiUrl}/streamingview/api/v1`.
+  `fast-channel/{list,details,epg-programs,...}` continua respondendo
+  **HTTP 404** na API (não há "fast channels" a incluir).
+* **`stream-by-id` não substitui `watch-stream`:** consultado com os `_id` da
+  lista `/live`, responde 200 mas devolve apenas `_id`, `slug`,
+  `is_published`, `is_public` e `status` — **sem `hls_url`** (o endereço só
+  existe em `watch-stream/<slug>` e nas fileiras).
+* **Chamadas da página Live do site:** o `LiveComponent` faz
+  `listSessions(1, limit)` + `listStreams(type, 1, limit)` para `type=1`,
+  `2` e `3`. Conferido fora do script: `type=1` → **4** itens (canais 24h),
+  sem `type` e `type=2` → os mesmos **7** programas agendados, `type=3`
+  ("recently broadcast") → **0**.
+* **Descoberta reconferida fora do script:** menus de 72 códigos de país →
+  as mesmas **36 páginas** (7 de transmissão + 29 auxiliares); fileiras
+  paginadas nas duas dimensões de **todas** as 36 páginas → **12 slugs com
+  `hls_url`** (grade BR/PT: Reuniões 1 + Programas 4 + Canais 24h 4 no BR
+  e 5 com `country=PT` [acrescenta a Unifé TV] + Outros idiomas 2) — todos
+  já na playlist; `/live` (`sessionList`) → **15 itens** (5 contínuos +
+  10 agendados, 3 deles com `publish_status: 4`); `watch-stream` nos 15:
+  5 devolvem `hls_url` e 3 respondem HTTP 406 (fora do horário), com o
+  endereço publicado nas fileiras ou reaproveitado da playlist (`[REUSO]`).
+  União das fontes: **15 oficiais**, nenhum endereço fora da playlist.
+* **Grade de hoje:** 4 fileiras (Reuniões 1, Programas 4, Canais 24h 4/5,
+  Outros idiomas 2) — mais enxuta do que as 4 fileiras e 25 entradas de
+  20/12, porque os "Encontro com Deus" por país sairam da página.
+* **Duas melhorias no `update_univervideo.py`** (sem criar scripts novos):
+  **(1)** `check_live_routes()` — testa a cada execução as três rotas da
+  página "Ao Vivo" (`/pt/br-ao-vivo`, `/pt/live`, `/live`) e avisa quando a
+  documentada deixa de responder: hoje o log traz
+  `AVISO: a página Ao Vivo do site mudou de rota (/pt/br-ao-vivo responde
+  HTTP 404); rota atual: /pt/live, /live`; **(2)** a descoberta passou a
+  consultar `type=2` e `type=3` de `/live/stream/list`, exatamente como o
+  site faz — de `type=3` só entra item que o CMS publica com `hls_url`
+  (transmissão encerrada que continua assistível), e as duas consultas não
+  entram na cobertura oficial: se falharem, nada é removido por causa
+  delas.
+* **Execução real (com validação):** **2min18s**, dentro do horário do
+  workflow. Resultado: **51 canais**, **51 URLs distintas** (0 duplicadas),
+  **51/51 tvg-logo** oficiais e válidos, **51/51 preservados** da playlist
+  anterior, cobertura da grade oficial **15/15**, **0** `[REMOVER]` e **0**
+  `[SUBSTITUIDO]`; 33 entradas fora da grade foram reconfirmadas após
+  pausa e todas mantidas porque o manifesto HLS continua publicado. Em
+  relação ao commit anterior só mudaram 2 URLs com data no caminho:
+  `programas20121` → `programas27121` (**Entrelinhas (20h)**) e
+  `programas2612` → `programas2712` (**Fala Que Eu Te Escuto (0h45)**) — a
+  lista de nomes ficou idêntica, nenhum canal saiu.
+* **Verificação final** (`--verify-only`, nada gravado): **51 URLs**
+  testadas, **51 distintas** (0 duplicadas), **6** fluxos HLS ao vivo, **6**
+  gravações ainda reproduzíveis, **39** com manifesto publicado mas fora do
+  ar agora (programa fora do horário), **0** falhas temporárias e **51/51**
+  logos válidos. SHA-256 da playlist:
+  `aebb73d7d5d128ebb5a7eb626b0f5710f64a7ccda19388962ad355a6cfd4a047`.
