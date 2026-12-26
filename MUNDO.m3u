@@ -76,7 +76,7 @@ https://jmp2.uk/plu-61de96114757070008d33cae.m3u8
 https://tvbrasil-stream.ebc.com.br/index.m3u8
 
 #EXTINF:-1 tvg-id="TVCamara.br" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/3/3d/TV_C%C3%A2mara_logo_2018.png" group-title="News Brazil",TV Câmara
-https://cdn.vialuxinternet.com.br/tv_camara/index.m3u8
+https://stream3.camara.gov.br/tv1/manifest.m3u8
 
 #EXTINF:-1 tvg-id="TVSenado.br" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/c/c4/TV_Senado_Logo.png" group-title="News Brazil",TV Senado
 https://cdn.vialuxinternet.com.br/tv_senado/index.m3u8
@@ -95,6 +95,12 @@ https://canaleducacao-stream.ebc.com.br/index.m3u8
 
 #EXTINF:-1 tvg-id="RecordNews.br" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Record_News_Logo_2023.png/500px-Record_News_Logo_2023.png" group-title="News Brazil",Record News
 https://rnw-rn.otteravision.com/rnw/rn/rnw_rn.m3u8
+
+#EXTINF:-1 tvg-id="RecordTVSP.br" tvg-logo="https://img.r7.com/images/record-tv-06112023200331159" group-title="News Brazil",Record TV SP
+https://cdn-6.nxplay.com.br/RECORD_SP/index.m3u8
+
+#EXTINF:-1 tvg-id="RedeTVSP.br" tvg-logo="https://iptv-epg.org/images/Xrnc3_HBczyG9F8jWlsgDZ0n6T4bkfMmAoy0zr4YhPYMM4SyHTNylSdjGP-TE1QeHcFua3V0AEm_C2h2KYc1rOIuUU6pVa8FFU2d7PFrhZI9" group-title="News Brazil",RedeTV! SP
+https://cdn-6.nxplay.com.br/REDETV_SP/index.m3u8
 
 #EXTINF:-1 tvg-id="CNNBrasil.br" tvg-logo="https://iptv-epg.org/images/tBVpwfYcZK2qy8NBFMQX46Z6CN7sAi2HRHwTABmHCS24NTsLxOihM88JSWb7_wyEtPvghbZcQ3fdPMjNC_qbd3ZVcDaQkM_aRqdrqf7u5rI4qA" group-title="News Brazil",CNN Brasil
 https://cdn-6.nxplay.com.br/CNN_BRASIL/index.m3u8
