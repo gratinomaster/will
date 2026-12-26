@@ -59,6 +59,12 @@ Cabeçalhos usados nas chamadas da API: `x-language-code: pt`,
 Os endpoints acima também foram confirmados nos bundles do site
 (`main-*.js` + `chunk-*.js` de `https://www.univervideo.com/`), onde ficam
 `streamingviewBaseUrl` e `endpoints.live.{streamList,watchStream,streamById,sessionList}`.
+A confirmação é automática: a cada execução `confirm_site_api()` lê a
+página inicial (pega o `apiUrl` de `window.__APP_CONFIG__`), o bundle
+principal e os chunks referenciados por ele (até `SITE_BUNDLE_SCAN_LIMIT`)
+procurando `streamingview/api/v1` e `pagebuilder`, e registra no log a base
+usada pelo site. É diagnóstico — qualquer falha vira apenas aviso e a
+atualização continua.
 
 O endpoint `/live` (`sessionList`) é usado pela página Live do site e é a
 única fonte oficial que relaciona a **Unifé TV** (`unife-tv`) — canal
@@ -200,6 +206,17 @@ API — nenhuma trouxe fluxo adicional:
   caminho, ex.: `.../tvtemplouniver16121/master.m3u8` = 16/12).
 * Falhas transitórias (rede/5xx/429) recebem uma nova tentativa; canais da
   grade oficial nunca saem da playlist por falha temporária.
+* `HTTP 400/401/403/405/451` no manifesto não é link morto: é conteúdo
+  indisponível **no momento** (ex.: `{"error":"Content is unavailable"}` do
+  Dacast quando o canal está fora do ar, restrição geográfica ou
+  autenticação). O caso real é a Unifé TV (`view.dacast.com/.../
+  adaptive.m3u8`), cujo master responde 200 e a variante devolve 400 fora
+  do horário. Agora o validador marca esses status como `transient` +
+  `offair`, o canal recebe nova tentativa e **nunca** entra na lista de
+  candidatos à poda — antes, um master em 403 (geo-bloqueio visto de um
+  runner do GitHub Actions, fora do Brasil) seria tratado como link morto.
+  HTTP 404/410 continua sendo "fluxo ainda não publicado" (definitivo),
+  que é o que permite a poda de entradas antigas realmente abandonadas.
 * Cada `tvg-logo` é conferido (status HTTP + assinatura binária da imagem);
   em falha temporária o logo oficial é mantido.
 * Gravação atômica (arquivo temporário + `os.replace`).
@@ -665,3 +682,78 @@ São streams diferentes publicados pelo próprio site; cada um vira uma entrada
   o mesmo arquivo (SHA-256 `db412f79…` antes e depois), com
   `Cobertura da grade oficial: 19/19`, **48/48 tvg-logo** e **0**
   `[SUBSTITUIDO]` — o endereço antigo já não existe mais para ser absorvido.
+
+### Execução de 26/12/2026 (04h35 UTC)
+
+* **Fontes oficiais conferidas:** página `br-ao-vivo` (page builder), as
+  demais páginas regionais/auxiliares e as listas `/live/stream/list`,
+  `/live/stream/list?type=1` e `/live` (`sessionList`) devolveram **13
+  canais/programas oficiais** — 5 canais 24h (Canal Jejum, TV Templo, TV
+  Universal, Rede Aleluia (Rádio) e Unifé TV) + 8 programas (os 7 agendados
+  do dia e "Fala Que Eu Te Escuto (0h45)", no ar). `Cobertura da grade
+  oficial: 13/13 endereços oficiais na playlist final`.
+* **Playlist final:** **51 canais**, **51 URLs distintas** (0 duplicadas),
+  **51/51 tvg-logo** oficiais e válidos, **51 dos 52** canais da playlist
+  anterior preservados. A única entrada removida foi **Palavra Amiga (12h)**
+  (`.../programas25122/master.m3u8`): fora da grade oficial e com HTTP 404
+  confirmado em nova verificação após pausa (não é falha temporária).
+* **Verificação independente** (`--verify-only`, nada gravado): 51 URLs
+  testadas, 51 distintas, **6** fluxos HLS ao vivo (Canal Jejum, TV Templo,
+  TV Universal, Rede Aleluia, Unifé TV e Fala Que Eu Te Escuto), **6**
+  gravações ainda reproduzíveis, **37** fluxos fora do ar agora com manifesto
+  oficial publicado, **2** falhas temporárias de rede (TLS) em URLs antigas
+  de "Meditação da Palavra" — preservadas, e **51/51** logos válidos.
+
+### Execução de 26/12/2026 (04h40–05h10 UTC) — verificação independente e duas melhorias
+
+* **Descoberta reconferida fora do script** (mesmos endpoints, código
+  próprio de conferência): `pagebuilder/menu` de 23 países → **36 páginas**
+  (7 de transmissão + 29 auxiliares), fileiras paginadas em duas dimensões
+  → **213 itens**; `/live/stream/list?type=1` → **5**, `/live/stream/list`
+  → **7** e `/live` (`sessionList`) → **13**; `watch-stream` nos 13 slugs:
+  5 devolvem `hls_url` (canais 24h) e 8 respondem `406`/`hls_url: null`
+  (fora do horário), com o endereço publicado nas fileiras da página
+  "Ao Vivo". Resultado: **13 fontes oficiais com HLS publicado**, **13/13
+  já na playlist** (a única divergência aparente é o espaço duplo do título
+  oficial "IntelliMen - Espanhol  (18h)", normalizado pelo script).
+* **Arquivos JavaScript do site:** `main-45A2SNDL.js` + **93** chunks
+  baixados e varridos: `streamingviewBaseUrl: ${apiUrl}/streamingview/api/v1`
+  e `endpoints.live.{sessionList,stream,streamList,watchStream,streamById,requestRelease}`
+  em `chunk-BINZ4RWE.js`; `endpoints.pagebuilder.{menu,pageRows}` em
+  `chunk-NC54GC3N.js`. `fast-channel/list` existe no bundle, mas responde
+  **HTTP 404** na API — não há canais rápidos a incluir. Nenhum endpoint
+  novo com transmissão.
+* **Playlist conferida:** **51 entradas**, **51 URLs distintas** (0
+  duplicadas), **51/51 tvg-logo** apontando para a CDN oficial
+  `prod-cdn.univervideo.com` e respondendo como imagem. Os 3 títulos
+  repetidos ("Terapia do Amor (18h)", "Estudo da Palavra de Deus (20h)" e
+  "Encontro com Deus (9h30)", 3 entradas cada) são fluxos oficiais
+  distintos por idioma/região — hosts e caminhos diferentes, não duplicatas.
+* **Links testados por verificação independente:** **44** responderam com
+  `#EXTM3U` — **5 ao vivo agora** (Canal Jejum, TV Templo, TV Universal,
+  Rede Aleluia e Fala Que Eu Te Escuto, que saiu do ar entre uma passagem e
+  outra e passou a contar como gravação), **6 gravações** reprodutíveis e
+  **33 masters publicados** com variantes fora do ar (programa fora do
+  horário, manifesto continua no CDN); **7** com HTTP 404 são os programas
+  de hoje, cujo endereço o site ainda não publicou — URLs oficiais
+  mantidas. **51/51 logos** válidos.
+* **Duas melhorias no próprio `update_univervideo.py`** (sem criar scripts
+  duplicados, regra de analisar e melhorar o existente):
+  **(1)** `confirm_site_api()` — a cada execução lê a página inicial
+  (`window.__APP_CONFIG__` → `apiUrl`), o bundle principal e os chunks
+  referenciados (limite `SITE_BUNDLE_SCAN_LIMIT = 60`) procurando
+  `streamingview/api/v1` e `pagebuilder`, registrando no log
+  `Site conferido: apiUrl=https://prodapi.univervideo.com; rotas
+  streamingview/api/v1, pagebuilder localizadas no bundle (41 arquivo(s) JS
+  lido(s))`. Diagnóstico: qualquer falha vira apenas aviso;
+  **(2)** `UNAVAILABLE_STATUS = {400, 401, 403, 405, 451}` — o manifest
+  respondendo "conteúdo indisponível no momento" (ex.: `{"error":"Content
+  is unavailable"}` do Dacast na Unifé TV, restrição geográfica ou
+  autenticação) passa a contar como transitório + fora do ar e **nunca**
+  como link morto, ficando fora da lista de candidatos à poda. HTTP 404/410
+  continua sendo "fluxo ainda não publicado" (definitivo), que é o que
+  permite remover entradas antigas realmente abandonadas.
+* **Execução real idempotente:** com as melhorias o script gravou a
+  playlist e o SHA-256 não mudou (`e306117c5f04ebbf…` antes e depois):
+  **51 canais**, cobertura **13/13**, **51/51** logos, **51/51 preservados**,
+  **0** `[REMOVER]` e **0** `[SUBSTITUIDO]`.

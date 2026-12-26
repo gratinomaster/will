@@ -23,8 +23,12 @@ Fontes oficiais usadas (nenhum link é inventado):
                              como a Palavra Amiga (23h))
   6. Imagens oficiais    -> new_thumbnail_images da API, servidas por
                             https://prod-cdn.univervideo.com/ (usadas como tvg-logo)
-  7. Scripts do site     -> www.univervideo.com (bundle principal) usados apenas
-                            para confirmar as bases de API acima.
+  7. Arquivos do site    -> www.univervideo.com: página inicial
+                            (window.__APP_CONFIG__ com o apiUrl), bundle
+                            principal e chunks referenciados por ele, lidos
+                            por confirm_site_api() só para confirmar que as
+                            bases de API acima continuam sendo as que o site
+                            usa (diagnóstico; nunca fatal).
 
 Comportamento (regras obrigatórias):
   * Nunca grava uma playlist vazia.
@@ -42,6 +46,10 @@ Comportamento (regras obrigatórias):
   * Falhas aparentemente transitórias (rede, 5xx, 429) recebem uma nova
     tentativa; canais da grade oficial nunca saem da playlist por falha
     temporária.
+  * HTTP 400/401/403/405/451 no manifesto significa conteúdo indisponível
+    no momento (ex.: "Content is unavailable" do Dacast, restrição
+    geográfica ou autenticação), não link morto: o canal recebe nova
+    tentativa e é preservado na playlist.
   * Nada é duplicado: uma entrada por URL normalizada. Canais distintos com
     o mesmo título oficial (ex.: "Terapia do Amor (20h)" em português,
     México e EUA) ficam em hosts diferentes e são todos mantidos; já o mesmo
@@ -131,6 +139,20 @@ DEFAULT_PLAYLIST = Path(__file__).resolve().parent.parent / "Univervideo.m3u"
 # uma resposta truncada quebraria a leitura das fileiras.
 MAX_BODY_BYTES = 8 * 1024 * 1024
 RETRYABLE_STATUS = {408, 425, 429, 500, 502, 503, 504}
+
+# Status que um CDN devolve quando o conteúdo existe, mas não está
+# disponível *neste momento* — ex.: "Content is unavailable" do Dacast
+# (canal fora do ar), restrição geográfica (403) ou exigência de
+# autenticação. Não é um link morto: o canal é preservado na playlist e
+# ganha nova tentativa, conforme as regras de não remover canais por
+# indisponibilidade momentânea.
+UNAVAILABLE_STATUS = {400, 401, 403, 405, 451}
+
+# Confirmação das bases de API no bundle do site (diagnóstico): quantos
+# arquivos JS referenciados pelo bundle principal são lidos, no máximo,
+# antes de desistir de localizar as rotas (o Angular divide o código em
+# dezenas de chunks).
+SITE_BUNDLE_SCAN_LIMIT = 60
 
 DEFAULT_HEADERS = {
     "User-Agent": (
@@ -1178,6 +1200,114 @@ def build_identity_indexes(
     return by_title, by_logo
 
 
+# ---------------------------------------------------------------------------
+# Conferência das bases de API nos arquivos do site (diagnóstico)
+# ---------------------------------------------------------------------------
+
+# Rotas que o bundle do site define para a API de transmissões: a primeira é
+# montada como ``{apiUrl}/streamingview/api/v1`` e a segunda alimenta o page
+# builder (``/pagebuilder/menu`` e ``/pagebuilder/pages/<id>/rows``).
+SITE_API_MARKERS = ("streamingview/api/v1", "pagebuilder")
+
+
+def confirm_site_api(timeout: float) -> None:
+    """Confirma, nos arquivos do site, as bases de API usadas pela descoberta.
+
+    A página inicial publica ``window.__APP_CONFIG__`` com o ``apiUrl`` que o
+    bundle usa para montar ``{apiUrl}/streamingview/api/v1``; o bundle
+    principal e os chunks por ele referenciados (code splitting do Angular)
+    contêm as rotas ``streamingview/api/v1`` e ``pagebuilder``. Ler esses
+    arquivos mostra que os endpoints consultados pelo script continuam sendo
+    os que o próprio site usa.
+
+    É apenas diagnóstico: qualquer falha vira aviso e a atualização segue
+    normalmente — nenhuma regra permite interromper por indisponibilidade
+    momentânea.
+    """
+    try:
+        home = http_get(f"{SITE_URL}/", timeout=timeout, retries=1)
+        if home.status != 200:
+            raise FetchError(f"HTTP {home.status}")
+        html = decode_body(home.body)
+    except Exception as exc:  # noqa: BLE001 - diagnóstico nunca interrompe
+        log(f"AVISO: não foi possível ler a página inicial do site: {exc}")
+        return
+
+    api_url = ""
+    match = re.search(r'"apiUrl"\s*:\s*"([^"]+)"', html)
+    if match:
+        api_url = match.group(1).strip().rstrip("/")
+    if api_url and api_url != API_BASE:
+        log(
+            f"AVISO: o site passou a usar outra base de API ({api_url}) e o "
+            f"script continua consultando {API_BASE}."
+        )
+        return
+
+    match = re.search(r'<script[^>]+src="([^"]+\.js[^"]*)"', html)
+    if not match:
+        log("AVISO: bundle principal do site não encontrado no HTML.")
+        return
+    bundle_url = urllib.parse.urljoin(f"{SITE_URL}/", match.group(1))
+
+    def scan(text: str, found: set[str]) -> None:
+        for marker in SITE_API_MARKERS:
+            if marker in text:
+                found.add(marker)
+
+    found: set[str] = set()
+    scanned = 0
+    try:
+        asset = http_get(bundle_url, timeout=timeout, retries=1)
+    except Exception as exc:  # noqa: BLE001
+        log(f"AVISO: não foi possível ler o bundle do site: {exc}")
+        return
+    if asset.status != 200:
+        log(f"AVISO: bundle do site respondeu HTTP {asset.status}.")
+        return
+    scanned = 1
+    bundle_text = decode_body(asset.body)
+    scan(bundle_text, found)
+
+    # Chunks referenciados pelo bundle, na ordem em que aparecem.
+    queue: list[str] = []
+    seen_assets = {bundle_url}
+    for name in re.findall(r'"((?:\./)?chunk-[A-Za-z0-9]+\.js)"', bundle_text):
+        target = urllib.parse.urljoin(bundle_url, name)
+        if target not in seen_assets:
+            seen_assets.add(target)
+            queue.append(target)
+
+    while (
+        queue
+        and scanned < SITE_BUNDLE_SCAN_LIMIT
+        and not all(marker in found for marker in SITE_API_MARKERS)
+    ):
+        url = queue.pop(0)
+        scanned += 1
+        try:
+            asset = http_get(url, timeout=timeout, retries=1)
+        except Exception:  # noqa: BLE001 - chunk indisponível não é erro
+            continue
+        if asset.status == 200:
+            scan(decode_body(asset.body), found)
+
+    missing = [marker for marker in SITE_API_MARKERS if marker not in found]
+    if missing:
+        log(
+            "AVISO: rota(s) "
+            + ", ".join(missing)
+            + f" não localizada(s) nos {scanned} arquivo(s) JS lidos do site; "
+            "a descoberta continua pelos endpoints oficiais da API."
+        )
+    else:
+        log(
+            f"Site conferido: apiUrl={api_url or API_BASE}; rotas "
+            f"{', '.join(SITE_API_MARKERS)} localizadas no bundle "
+            f"({scanned} arquivo(s) JS lido(s))."
+        )
+
+
 def discover_channels(
     timeout: float,
     existing: list[Channel] | None = None,
@@ -1465,6 +1595,19 @@ def validate_live_hls(url: str, timeout: float) -> ValidationResult:
             definitive=True,
             offair=True,
         )
+    if response.status in UNAVAILABLE_STATUS:
+        # O servidor respondeu, mas o conteúdo não está disponível agora
+        # (fora do ar, restrição geográfica ou autenticação). Tratado como
+        # falha temporária: recebe nova tentativa e nunca serve de base para
+        # remover um canal da playlist.
+        return ValidationResult(
+            False,
+            False,
+            f"HTTP {response.status} (conteúdo indisponível no momento; "
+            "não é link morto)",
+            transient=True,
+            offair=True,
+        )
     if response.status != 200:
         transient = response.status in RETRYABLE_STATUS or response.status >= 500
         return ValidationResult(
@@ -1506,7 +1649,10 @@ def validate_live_hls(url: str, timeout: float) -> ValidationResult:
                     or variant_response.status >= 500
                 ):
                     variant_transient = True
-                if variant_response.status in (404, 410):
+                if variant_response.status in (404, 410) or (
+                    variant_response.status in UNAVAILABLE_STATUS
+                ):
+                    # Fora do ar agora (o manifesto continua publicado).
                     variant_offair = True
                 continue
             variant_text = decode_body(variant_response.body).lstrip("\ufeff \t\r\n")
@@ -2193,6 +2339,13 @@ def run(argv: list[str] | None = None) -> int:
     # ------------------------------------------------------------------
     # Descoberta
     # ------------------------------------------------------------------
+    # Conferência dos arquivos do site (bundle + config): diagnóstico
+    # opcional, sempre antes da consulta à API e nunca fatal.
+    try:
+        confirm_site_api(args.timeout)
+    except Exception as exc:  # noqa: BLE001 - diagnóstico é opcional
+        log(f"AVISO: conferência do site falhou: {type(exc).__name__}: {exc}")
+
     discovered: list[Channel] = []
     discovery_ok = True
     discovery_complete = False
