@@ -848,3 +848,86 @@ São streams diferentes publicados pelo próprio site; cada um vira uma entrada
   ar agora (programa fora do horário), **0** falhas temporárias e **51/51**
   logos válidos. SHA-256 da playlist:
   `aebb73d7d5d128ebb5a7eb626b0f5710f64a7ccda19388962ad355a6cfd4a047`.
+
+### Execução de 27/12/2026 (15h UTC)
+
+* **Descoberta oficial:** página `br-ao-vivo` (page builder), demais páginas
+  regionais/auxiliares e listas `/live/stream/list` (com e sem `type`),
+  `type=2/3` e `/live` (`sessionList`) devolveram **23 canais/programas
+  oficiais** — 5 contínuos (Canal Jejum, TV Templo, TV Universal, Rede
+  Aleluia (Rádio) e Unifé TV) e 18 agendados — em **22 endereços HLS
+  distintos**. `Cobertura da grade oficial: 22/22 endereços oficiais na
+  playlist final` (dois programas argentinos dividem o mesmo fluxo).
+* **Rota do site:** `https://www.univervideo.com/pt/br-ao-vivo` segue
+  respondendo **HTTP 404**; a página "Ao Vivo" responde em `/pt/live` e
+  `/live` (HTTP 200), e os endpoints foram reconfirmados nos arquivos JS do
+  bundle (`streamingview/api/v1`, `pagebuilder` — 41 arquivos lidos).
+* **Playlist final:** **53 canais**, **53 URLs distintas** (0 duplicadas),
+  **53/53 tvg-logo** oficiais e válidos, **53/53 canais da playlist anterior
+  preservados** (nenhuma URL removida ou adicionada; apenas a entrada do
+  fluxo argentino passou a exibir o título oficial do programa mais próximo
+  do horário atual, "Encuentro de hombres - Argentina (13h)", no lugar de
+  "Encontro com Deus - Argentina (9h30)", mantendo o mesmo endereço).
+* **Mudanças no arquivo:** apenas reordenação das entradas de programas
+  conforme a ordem atual da página "Ao Vivo" e o título do fluxo argentino;
+  nenhuma URL foi alterada. **0** `[REMOVER]`, **0** `[SUBSTITUIDO]`, **0**
+  falhas temporárias. As 22 entradas fora da grade oficial seguem
+  preservadas porque o manifesto HLS continua publicado.
+* **Verificação independente** (`--verify-only`, nada gravado): **53 URLs**
+  testadas, **53 distintas** (0 duplicadas), **6** fluxos HLS ao vivo,
+  **13** gravações ainda reproduzíveis, **34** fluxos fora do ar agora com
+  manifesto/URL oficial publicada, **0** falhas temporárias e **53/53**
+  logos válidos. SHA-256 da playlist:
+  `637597a6fe4af0184a09e2362baa3d162821051c98b4bd4142e295ce7e2b79e3`.
+
+### Execução de 27/12/2026 (passagem subsequente) — reconferência e idempotência
+
+* **Análise independente das fontes (fora do script):** página
+  `br-ao-vivo` (pageId `6ac2f10694f37355e8e5c860`, `country=BR`) com **4
+  fileiras e 13 itens** (Reuniões 3 + Programas 2 + Canais 24h 4 + Outros
+  idiomas 4); `/live/stream/list?type=1` com **5 itens** (4 canais
+  contínuos + "Encontro com Deus - Houston (9h)", que está no ar);
+  `/live` (`sessionList`) com **23 itens** (5 contínuos + 18 agendados).
+  Os dois slugs argentinos (`mens-meeting-argentina-1-pm` e
+  `encounter-with-god-argentina-930`) publicam o **mesmo** fluxo
+  (`argentina.akamaized.net/.../argentina/playlist.m3u8`) — a playlist
+  mantém **uma** entrada, sem duplicata. Rota do site confirmada:
+  `/pt/br-ao-vivo` = **HTTP 404**, `/pt/live` e `/live` = **HTTP 200**.
+* **Fluxos de referência testados:** o endereço documentado da **TV
+  Templo** (`644398c.ha.azioncdn.net/primary/tvtemplo_480p.sdp/
+  playlist.m3u8`), a **Canal Jejum** (`index.akamaized.net/.../
+  canaldojejum/playlist.m3u8`) e a **Rede Aleluia**
+  (`cdn-redealeluia.azrmcsoftbroadcast.com.br/live/redealeluia.m3u8`)
+  responderam **HTTP 200** começando com `#EXTM3U` — a API continua
+  publicando HLS real nos CDNs (Azion, Akamai e próprio da rádio).
+* **Execução do script (EXIT 0):** `confirm_site_api()` reconfirmou
+  `apiUrl=https://prodapi.univervideo.com` e as rotas
+  `streamingview/api/v1` + `pagebuilder` em **41 arquivos JS** do bundle;
+  `check_live_routes()` registrou a mudança de rota documentada. Descoberta
+  oficial: **22 canais/programas** (5 contínuos + 17 agendados) em **22
+  endereços HLS distintos**, `Cobertura da grade oficial: 22/22`. Um slug
+  (`encounter-with-god-argentina-930`) foi descartado por não publicar
+  `hls_url` em nenhuma fonte — o fluxo argentino segue na playlist pelo
+  outro slug oficial. Os programas com `watch-stream` em HTTP 406
+  ("conteúdo indisponível no momento") reaproveitaram o endereço oficial
+  registrado (`[REUSO]`); os que ainda não publicaram o manifesto (HTTP
+  404) entraram/mantiveram como `[AGENDADO]`.
+* **Resultado:** **53 canais**, **53 URLs distintas** (0 duplicadas),
+  **53/53 tvg-logo** oficiais e válidos, **53/53 canais da playlist
+  anterior preservados** (0 removidos, 0 `[REMOVER]`, 0 `[SUBSTITUIDO]`,
+  **0 falhas temporárias**). SHA-256 idêntico ao da execução das 15h —
+  `637597a6fe4af0184a09e2362baa3d162821051c98b4bd4142e295ce7e2b79e3`
+  —, ou seja a passagem subsequente foi **idempotente**: nenhuma entrada
+  nova, nenhuma perdida, nenhuma duplicada.
+* **Verificação independente** (`--verify-only`, nada gravado): **53 URLs**
+  testadas, **53 distintas** (0 duplicadas), **6** fluxos HLS ao vivo,
+  **13** gravações ainda reproduzíveis, **34** fluxos fora do ar agora com
+  manifesto publicado, **0** falhas temporárias e **53/53** logos
+  válidos. Estrutura conferida à parte (cabeçalho `#EXTM3U`, par
+  `#EXTINF`↔URL, sem URL repetida): **válida**, pronta para o validador do
+  workflow. Análise do `update_univervideo.py` concluída sem alterações de
+  código: as 22 regras obrigatórias já estão implementadas (nunca grava
+  playlist vazia, preservação por falha temporária, deduplicação por URL,
+  `tvg-logo` oficial verificado, escrita atômica e checagem estrutural
+  antes de gravar) — criar um segundo script seria duplicata, proibida
+  pela regra 20.
