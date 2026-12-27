@@ -9,8 +9,6 @@ https://644398c.ha.azioncdn.net/primary/tvuniversal_480p.sdp/playlist.m3u8
 https://cdn-redealeluia.azrmcsoftbroadcast.com.br/live/redealeluia.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/11-11-2026/1794421253066-blob.jpg",Unifé TV
 https://view.dacast.com/24b61c472d976075ed46ad1eb530e6ae-live-fdc85437d7631afb59fe3767dcc464dd/adaptive.m3u8
-#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/25-12-2026/1798222648029-blob.jpg",IntelliMen (18h)
-https://index.akamaized.net/hls/live/2098925/templo26121/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/26-12-2026/1798307345878-blob.jpg",Domingo das Coisas Passadas
 https://portugal-univerlive.akamaized.net/hls/live/2099506/portugal/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/26-12-2026/1798308777593-blob.jpg",Primícias de Deus (7h)
@@ -29,10 +27,6 @@ https://index.akamaized.net/hls/live/2098925/programas2712/master.m3u8
 https://index.akamaized.net/hls/live/2098925/programas27121/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/26-12-2026/1798288657803-blob.jpg",FJU CAST (21h)
 https://bramd.akamaized.net/hls/live/20005656/podcast/playlist.m3u8
-#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/25-12-2026/1798225102112-blob.jpg",IntelliMen - Espanhol (18h)
-https://index.akamaized.net/hls/live/2098925/tsespanhol2612/master.m3u8
-#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/25-12-2026/1798225755851-blob.jpg",IntelliMen - Inglês (18h)
-https://index.akamaized.net/hls/live/2098925/tsingles2612/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/26-12-2026/1798305755403-blob.jpg",Encontro com Deus da África do Sul (7h)
 https://africadosul.akamaized.net/hls/live/2099177/africa/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/26-12-2026/1798306301074-blob.jpg",Encontro com Deus (8h)
@@ -55,6 +49,12 @@ https://eua-univerlive.akamaized.net/hls/live/2099505/houston/playlist.m3u8
 https://mexico-univerlive.akamaized.net/hls/live/2099504/mexico/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/26-12-2026/1798310035642-blob.jpg",Encontro com Deus Los Angeles (10h)
 https://eua-univerlive.akamaized.net/hls/live/2099505/losangeles/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/25-12-2026/1798225755851-blob.jpg",IntelliMen - Inglês (18h)
+https://index.akamaized.net/hls/live/2098925/tsingles2612/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/25-12-2026/1798225102112-blob.jpg",IntelliMen - Espanhol (18h)
+https://index.akamaized.net/hls/live/2098925/tsespanhol2612/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/25-12-2026/1798222648029-blob.jpg",IntelliMen (18h)
+https://index.akamaized.net/hls/live/2098925/templo26121/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/25-12-2026/1798211716750-blob.jpg",Morning Show (7h)
 https://index.akamaized.net/hls/live/2098925/tvtemplouniver2612/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/25-12-2026/1798211600154-blob.jpg",Jejum Coletivo (7h)
