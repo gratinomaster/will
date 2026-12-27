@@ -21,16 +21,14 @@ https://index.akamaized.net/hls/live/2098925/viagemmissionaria2712/master.m3u8
 https://index.akamaized.net/hls/live/2098925/templo27122/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/27-12-2026/1798339102542-blob.jpg",Vigília Pela Sua Alma (18h)
 https://index.akamaized.net/hls/live/2098925/templo27123/master.m3u8
-#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/26-12-2026/1798291711176-blob.jpg",Fala Que Eu Te Escuto (0h45)
-https://index.akamaized.net/hls/live/2098925/programas2712/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/26-12-2026/1798288922013-blob.jpg",Entrelinhas (20h)
 https://index.akamaized.net/hls/live/2098925/programas27121/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/26-12-2026/1798288657803-blob.jpg",FJU CAST (21h)
 https://bramd.akamaized.net/hls/live/20005656/podcast/playlist.m3u8
-#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/26-12-2026/1798305755403-blob.jpg",Encontro com Deus da África do Sul (7h)
-https://africadosul.akamaized.net/hls/live/2099177/africa/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/26-12-2026/1798306301074-blob.jpg",Encontro com Deus (8h)
 https://franca-univerlive.akamaized.net/hls/live/2099443/franca/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/26-12-2026/1798306434407-blob.jpg",Encontro com Deus da África do Sul (10h)
+https://index.akamaized.net/hls/live/2098925/tvtemplo/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/26-12-2026/1798306817557-blob.jpg",Transmissão ao vivo da Itália (10h)
 https://italia.akamaized.net/hls/live/2099178/italia/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/26-12-2026/1798306934381-blob.jpg",Encontro com Deus dos Países Baixos (10h)
@@ -63,6 +61,10 @@ https://index.akamaized.net/hls/live/2098925/templo2612/master.m3u8
 https://index.akamaized.net/hls/live/2098925/programas26121/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/25-12-2026/1798211242992-blob.jpg",The Love School (12h)
 https://index.akamaized.net/hls/live/2098925/programas26122/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/26-12-2026/1798291711176-blob.jpg",Fala Que Eu Te Escuto (0h45)
+https://index.akamaized.net/hls/live/2098925/programas2712/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/26-12-2026/1798305755403-blob.jpg",Encontro com Deus da África do Sul (7h)
+https://africadosul.akamaized.net/hls/live/2099177/africa/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/25-12-2026/1798166327816-blob.jpg",Palavra Amiga (23h)
 https://index.akamaized.net/hls/live/2098925/programas25123/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/24-12-2026/1798146146798-blob.jpg",Sessão do Descarrego (18h)
