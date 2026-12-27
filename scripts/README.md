@@ -931,3 +931,64 @@ São streams diferentes publicados pelo próprio site; cada um vira uma entrada
   `tvg-logo` oficial verificado, escrita atômica e checagem estrutural
   antes de gravar) — criar um segundo script seria duplicata, proibida
   pela regra 20.
+
+### Execução de 27/12/2026 (após 21h UTC) — reanálise independente das fontes
+
+* **Análise fora do script (feita com chamadas diretas à API):**
+  * `pagebuilder/menu?country=` de 36 páginas localizadas em 7 páginas de
+    transmissão: `br-ao-vivo` (pageId `6ac2f10694f37355e8e5c860`,
+    `country=BR`), `us-lives`, `live-events` (CA), `europe-live`,
+    `en-vivo` (AR), `africa-live` e `asia-live` — os mesmos 7 slugs já
+    conhecidos, **nenhum canal novo**.
+  * `pagebuilder/pages/<id>/rows` de `br-ao-vivo`: **4 fileiras** (Meetings,
+    Programs, Free 24/7 Live Channels, Other Languages) com **9 itens
+    declarados** (`count`) e **7 hidratados** com `hls_url`. Nas demais
+    páginas regionais os itens hidratados são sempre os mesmos slugs BR.
+    A diferença entre `count`/`total` e `hydratedCount` é do **servidor**:
+    os itens que ainda não valem "agora" não são devolvidos (em `asia-live`
+    a fileira "Programas" declara `total: 30` e devolve 3). Nenhuma outra
+    rota existe — o bundle só publica `pagebuilder/menu` e
+    `pagebuilder/pages/<id>/rows` (e o endpoint de fileira única
+    `pages/<id>/rows/<rowId>` devolve exatamente os mesmos itens
+    hidratados), então o restante não é recuperável por nenhum endpoint
+    público.
+  * `/live/stream/list?type=1` → **4** (Canal Jejum, Rede Aleluia (Rádio),
+    TV Templo, TV Universal); sem `type` e com `type=2` → **3** agendados
+    (Vigília, Entrelinhas, FJU CAST); `type=3` → **0**.
+  * `/live` (`sessionList`) → **10 itens**: 5 contínuos (+ Unifé TV) e 5
+    agendados (`addiction-can-be-cured-3-pm`,
+    `encounter-with-god-los-angeles-10-am`, `vigil-for-your-soul-6-pm`,
+    `between-the-lines-8-pm`, `fju-cast-9-pm`).
+  * `watch-stream/<slug>` consultado para **os 10 slugs**: HTTP 200 em 9,
+    com `hls_url` publicado nos 5 contínuos; HTTP **406** ("conteúdo
+    indisponível no momento") em `encounter-with-god-los-angeles-10-am`.
+    O `new_thumbnail_images.default.to` de cada resposta é a origem dos
+    `tvg-logo` (CDN `prod-cdn.univervideo.com`).
+  * `fast-channel/list` → HTTP 404 (rota inexistente nesta API).
+* **Execução do script (EXIT 0):** descoberta oficial de **10
+  canais/programas** (5 contínuos 24h + 5 agendados) em **10 endereços
+  oficiais**, `Cobertura da grade oficial: 10/10`; **53 canais** na playlist
+  final, **53 URLs distintas** (0 duplicadas), **53/53 tvg-logo** oficiais e
+  válidos, **53/53 canais da playlist anterior preservados** (0 `[REMOVER]`,
+  0 `[SUBSTITUIDO]`, 0 falhas temporárias). A gravação foi **idempotente**:
+  o arquivo final é byte a byte igual ao anterior.
+* **Rota do site:** `/pt/br-ao-vivo` segue em **HTTP 404**; `/pt/live` e
+  `/live` respondem 200. Os endpoints foram reconfirmados no bundle
+  (`streamingview/api/v1`, `pagebuilder` — 41 arquivos JS lidos).
+* **Verificação independente** (`--verify-only`, nada gravado): **53 URLs**
+  testadas, **53 distintas** (0 duplicadas), **6** fluxos HLS ao vivo
+  (TV Templo, TV Universal, Canal Jejum, Rede Aleluia (Rádio), Unifé TV e
+  Vigília Pela Sua Alma (18h)), **15** gravações ainda reproduzíveis, **32**
+  fluxos fora do ar agora com manifesto HLS publicado, **0** falhas
+  temporárias e **53/53** logos válidos. Conferência estrutural com o
+  mesmo validador do workflow: **válida** (53 pares `#EXTINF`↔URL, 53 URLs
+  distintas, 48 títulos distintos — os repetidos são streams oficiais
+  distintos em hosts/idiomas diferentes). SHA-256:
+  `bd7ca11bf6662187ed2a7a2afe7c08003fc7814fe1ca784efe100b7b7cc97a20`.
+* **Análise do `update_univervideo.py`:** sem alterações de código. As 22
+  regras obrigatórias já estão implementadas (descoberta por 7 páginas
+  "Ao Vivo" + 4 listas da API + `watch-stream`, preservação por falha
+  temporária e por manifesto publicado, deduplicação por URL, `tvg-logo`
+  oficial verificado, escrita atômica e checagem estrutural antes de
+  gravar) e a passagem atual provou idempotência; um segundo script seria
+  duplicata, proibida pela regra 20.
