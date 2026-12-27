@@ -99,8 +99,14 @@ https://rnw-rn.otteravision.com/rnw/rn/rnw_rn.m3u8
 #EXTINF:-1 tvg-id="RecordTVSP.br" tvg-logo="https://img.r7.com/images/record-tv-06112023200331159" group-title="News Brazil",Record TV SP
 https://cdn-6.nxplay.com.br/RECORD_SP/index.m3u8
 
+#EXTINF:-1 tvg-id="sbtnews.br" tvg-logo="https://sbtnews.sbt.com.br/images/sbtnews_brand.png" group-title="News Brazil",SBT News
+https://dai.google.com/linear/hls/event/1XSOdtQ0SH2G8OEmEfGgjQ/master.m3u8
+
 #EXTINF:-1 tvg-id="RedeTVSP.br" tvg-logo="https://iptv-epg.org/images/Xrnc3_HBczyG9F8jWlsgDZ0n6T4bkfMmAoy0zr4YhPYMM4SyHTNylSdjGP-TE1QeHcFua3V0AEm_C2h2KYc1rOIuUU6pVa8FFU2d7PFrhZI9" group-title="News Brazil",RedeTV! SP
 https://cdn-6.nxplay.com.br/REDETV_SP/index.m3u8
+
+#EXTINF:-1 tvg-id="BandNews.br" tvg-logo="https://iptv-epg.org/images/_e7pA5MlQkdV6BgkqiypgqHthjyC3Fv63Tkk_mIY_B9dnSHxRT5hxfzBklmXGxUQlKEN1EoNpezElZbrW03DiA19nV6sD8xDcx64tu9CMmiI" group-title="News Brazil",BandNews TV
+https://cdn-6.nxplay.com.br/BAND_NEWS/index.m3u8
 
 #EXTINF:-1 tvg-id="CNNBrasil.br" tvg-logo="https://iptv-epg.org/images/tBVpwfYcZK2qy8NBFMQX46Z6CN7sAi2HRHwTABmHCS24NTsLxOihM88JSWb7_wyEtPvghbZcQ3fdPMjNC_qbd3ZVcDaQkM_aRqdrqf7u5rI4qA" group-title="News Brazil",CNN Brasil
 https://cdn-6.nxplay.com.br/CNN_BRASIL/index.m3u8
