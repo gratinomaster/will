@@ -330,6 +330,24 @@ def same_dated_stream(left: str, right: str) -> bool:
     return digits.sub("#", left_path) == digits.sub("#", right_path)
 
 
+def stream_path_signature(url: str) -> str:
+    """Caminho do fluxo sem host e sem o identificador numérico do live.
+
+    O CMS já migrou um canal para outro host de CDN mantendo o mesmo caminho
+    (ex.: ``index.akamaized.net/hls/live/2098925/meditacao/playlist.m3u8`` ->
+    ``meditacao.akamaized.net/hls/live/20007904/meditacao/playlist.m3u8``).
+    Ignorar o host e o número do live permite reconhecer que é o mesmo canal
+    e substituir o endereço antigo em vez de duplicá-lo na playlist.
+    """
+    try:
+        path = urllib.parse.urlsplit((url or "").strip()).path
+    except ValueError:
+        return ""
+    path = re.sub(r"^/(?:hls/)?live/\d+/", "/", path, flags=re.IGNORECASE)
+    path = re.sub(r"/+", "/", path)
+    return path if path not in ("", "/") else ""
+
+
 def clean_text(value: Any) -> str:
     if not isinstance(value, str):
         return ""
@@ -2036,7 +2054,18 @@ def merge_channels(
             return same_dated_stream(left.url, right.url)
         if left.key() != right.key():
             return False
-        return same_host(left.url, right.url)
+        if same_host(left.url, right.url):
+            return True
+        # Endereço oficial atual do mesmo canal migrado para outro host/CDN:
+        # a entrada antiga (preservada, sem slug) e a nova (oficial, com
+        # slug) têm o mesmo título e o mesmo caminho de fluxo, mudando apenas
+        # o host e o número do live. É o mesmo canal, não dois fluxos.
+        if (left.source == "preserved") != (right.source == "preserved"):
+            left_path = stream_path_signature(left.url)
+            right_path = stream_path_signature(right.url)
+            if left_path and left_path == right_path:
+                return True
+        return False
 
     def on_page(channel: Channel) -> bool:
         """Está na página "Ao Vivo" atual do site?"""

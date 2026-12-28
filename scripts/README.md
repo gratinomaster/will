@@ -992,3 +992,102 @@ São streams diferentes publicados pelo próprio site; cada um vira uma entrada
   oficial verificado, escrita atômica e checagem estrutural antes de
   gravar) e a passagem atual provou idempotência; um segundo script seria
   duplicata, proibida pela regra 20.
+
+### Execução de 28/12/2026 — migração de CDN da Meditação da Palavra (Português)
+
+* **Análise independente das fontes:** a página `br-ao-vivo` (page builder,
+  `country=BR`) e `/live/stream/list` publicam **Meditação da Palavra (8h) -
+  Português** (`meditation-on-the-word-8-am-portuguese`) com o novo endereço
+  `https://meditacao.akamaized.net/hls/live/20007904/meditacao/playlist.m3u8`
+  (master atualizado em 28/12/2026 e variantes 720p/480p/360p/240p
+  publicadas). O endereço antigo
+  `https://index.akamaized.net/hls/live/2098925/meditacao/playlist.m3u8`
+  continua publicando apenas o master (variantes em 404, `Last-Modified` de
+  25/12/2026) e não é mais publicado por nenhuma fonte oficial.
+* **Melhoria no script (mesmo `update_univervideo.py`, sem duplicatas):**
+  novo helper `stream_path_signature()` + regra na mesclagem — quando uma
+  entrada preservada (sem slug) e um canal oficial descoberto agora têm o
+  **mesmo título** e o **mesmo caminho de fluxo** ignorando host e número do
+  live (`/hls/live/<id>/...`), trata-se do mesmo canal migrado de CDN; a
+  entrada antiga é absorvida e substituída pelo endereço oficial atual, sem
+  duplicar o canal. Canais distintos com o mesmo título em hosts/idiomas
+  diferentes (ex.: **Terapia do Amor**, **Estudo da Palavra de Deus**,
+  **Encontro com Deus**) continuam separados porque seus caminhos de fluxo
+  são diferentes.
+* **Execução do script (EXIT 0):** descoberta oficial de **22 canais**
+  (5 contínuos + 17 programas agendados), **21/21** endereços oficiais
+  cobertos na playlist final; **55 canais**, **55 URLs distintas** (0
+  duplicadas), **55/55 tvg-logo** oficiais e válidos, **0 canais removidos**
+  por falha temporária (55 preservados; a única mudança de endereço foi a
+  migração acima, na mesma entrada).
+* **Verificação dos links:** os 5 canais 24h responderam HLS ao vivo (Canal
+  Jejum, TV Templo, TV Universal, Rede Aleluia (Rádio) e Unifé TV); 12
+  gravações encerradas seguem reproduzíveis; 13 programas agendados fora do
+  horário mantêm a URL oficial; 25 masters de programas/versões regionais
+  seguem publicados com variantes em 404 e foram preservados.
+
+### Execução de 28/12/2026 — verificação cruzada independente (site, bundle e links)
+
+Nesta passagem o script **não precisou de alteração de código**: a análise
+independente das fontes confirmou tudo o que ele já implementa. Os números
+abairam de verificações feitas fora do próprio script, com consultas
+separadas à API, ao page builder e aos arquivos do site.
+
+* **Varredura de todas as páginas do site (regras 1 e 2):** os menus do page
+  builder de 23 países devolvem **36 páginas**; a leitura de todas as
+  fileiras (com paginação interna) encontrou **419 itens** únicos, dos quais
+  apenas **17 têm endereço HLS publicado hoje** — e **os 17 já estão na
+  playlist** (0 ausentes). Os demais 402 são filmes/séries (VOD, sem
+  `hls_url`) e nunca podem entrar na playlist. As fileiras com
+  `count>0, hydratedCount=0` (ex.: `Meetings` da Argentina e `United
+  Kingdom` da Europa) estão vazias também para o próprio site, em qualquer
+  `country`: não há canal a adicionar ali.
+* **Mapa completo de endpoints no bundle (regras 3 e 5):** o objeto
+  `endpoints` extraído dos 93 chunks do site confirma
+  `live.sessionList=/live`, `live.streamList=/live/stream/list`,
+  `live.watchStream=/live/watch-stream`, `live.streamById=/live/stream-by-id`,
+  `pagebuilder.menu=/pagebuilder/menu`,
+  `pagebuilder.pageRows=/pagebuilder/pages/<id>/rows`, além de
+  `fastChannel.{list,details,epgPrograms,program-guide,...}=/fast-channel/*`
+  — **todos respondem HTTP 404**, ou seja, não existe "fast channel" a
+  incluir (nenhum endpoint restante de listagem foi encontrado). As
+  varreduras de `type=1` (4 canais), `type=2` (12 agendados), `type=3`
+  (0 itens) e `/live` (22 itens) batem com o que o script já consulta.
+* **Cobertura e nomes (regras 8 e 11):** os **22 slugs** publicados em
+  `/live` têm título oficial em português conferido um a um na playlist:
+  **21/22 idênticos**; o único sem par direto é `fju-live-4-pm`
+  (**Live FJU (16h)**, `publish_status=1`, sem `hls_url`), que divide o
+  mesmo fluxo oficial de `fju-cast-9-pm` (**FJU CAST (21h)**,
+  `publish_status=3`, `bramd.akamaized.net/.../podcast/playlist.m3u8`) —
+  uma entrada por URL, com o nome do programa cuja exibição está mais
+  próxima do momento atual. Os 3 títulos repetidos da playlist
+  (**Encontro com Deus (9h30)** ×3, **Terapia do Amor (18h)** ×2,
+  **Estudo da Palavra de Deus (20h)** ×3) são versões oficiais distintas
+  (português/espanhol/inglês) em hosts e caminhos diferentes: 55 URLs
+  distintas, 50 títulos distintos, **0 URLs duplicadas**.
+* **Rota do site (regra 1):** reconfirmado que
+  `https://www.univervideo.com/pt/br-ao-vivo` responde **HTTP 404** e a
+  página de transmissões está em `/pt/live` e `/live` (HTTP 200); as
+  fileiras continuam vindo do page builder pelo `pageId` `br-ao-vivo`, que
+  segue ativo.
+* **Verificação independente dos 55 links (regra 9):** todas as 55 URLs
+  foram requisitadas fora do script — **48 devolvem `#EXTM3U` válido**
+  agora (incluindo a Unifé TV, que exige seguir o redirecionamento do
+  Dacast para `cdn-cloudfront.../master.m3u8`); as **7** restantes são os
+  endereços oficiais de hoje ainda não publicados
+  (`templo2812`, `templo28121`, `tvtemplouniver2812`,
+  `tvtemplouniver28121`, `programas2812`, `programas28121`,
+  `programas28122` → HTTP 404 `Egress retrieve ... not found`), que passam
+  a responder na hora da exibição. Nenhum link é invenção: todos vêm do
+  site.
+* **Execução do script (EXIT 0, 103 s):** descoberta de **22 canais**
+  (5 contínuos + 17 agendados), **21/21** endereços oficiais cobertos,
+  **55 canais**, **55 URLs distintas**, **0 removidos**, **0 duplicados**,
+  **55/55 tvg-logo** oficiais e válidos (amostra de 8 logotipos com HTTP
+  200 `image/*` no CDN). Conteúdo idêntico ao da execução anterior:
+  idempotência comprovada. SHA-256:
+  `91510ccf510fd0097d30cdb5e21951e7030a717de8d1ad126b027407a0625c58`.
+* **`--verify-only` (EXIT 0):** **5** links HLS ao vivo, **12**
+  reproduzíveis como gravação encerrada, **38** fora do ar agora (13
+  programas agendados + 25 masters com variantes em 404), **0 falhas
+  temporárias**, **55/55 logos** válidos, **0 URLs duplicadas**.
