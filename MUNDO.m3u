@@ -1,4 +1,4 @@
-#EXTM3U url-tvg="https://epgshare01.online/epgshare01/epg_ripper_ALL_SOURCES1.xml.gz,https://iptv-epg.org/files/epg-br.xml.gz,https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/all.xml"
+#EXTM3U url-tvg="https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/all.xml,https://iptv-epg.org/files/epg-br.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_US2.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_PLEX1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_CH1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_DE1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_ALJAZEERA1.xml.gz"
 
 #EXTINF:-1 tvg-id="plex.tv.Bloomberg.TV.plex" tvg-logo="https://provider-static.plex.tv/epg/cms/production/6cdd3f62-4cd0-47a2-b57c-f15ff4318463/bloomtv_white_rdx.png" group-title="Business",Bloomberg TV US
 https://www.bloomberg.com/media-manifest/streams/us.m3u8
@@ -15,7 +15,7 @@ https://content.uplynk.com/channel/f9aafa1f132e40af9b9e7238bc18d128.m3u8
 #EXTINF:-1 tvg-id="666c9c60a7efd40008f552f0" tvg-logo="https://images.pluto.tv/channels/666c9c60a7efd40008f552f0/colorLogoPNG.png" group-title="Business",BM&C News
 https://jmp2.uk/plu-666c9c60a7efd40008f552f0.m3u8
 
-#EXTINF:-1 tvg-id="Fox.Weather.us" tvg-logo="https://provider-static.plex.tv/epg/cms/production/e29b4344-3b1d-4fb1-b00d-5f0204466380/PLEX_1500X1000_LOGO_LIGHT.png" group-title="Weather",Fox Weather
+#EXTINF:-1 tvg-id="plex.tv.FOX.Weather.plex" tvg-logo="https://provider-static.plex.tv/epg/cms/production/e29b4344-3b1d-4fb1-b00d-5f0204466380/PLEX_1500X1000_LOGO_LIGHT.png" group-title="Weather",Fox Weather
 https://247wlive.foxweather.com/stream/index.m3u8
 
 #EXTINF:-1 tvg-id="63da370e2e477400081cf8b6" tvg-logo="https://images.pluto.tv/channels/63da370e2e477400081cf8b6/colorLogoPNG_1785353627634.png" group-title="Weather",The Weather Network
@@ -57,7 +57,7 @@ https://d3r7ms2cd6ecbc.cloudfront.net/out/v1/302f9e67d0524c55a01f2aece2e77872/in
 #EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Capitol_Building_Full_View.jpg/330px-Capitol_Building_Full_View.jpg" group-title="News US",U.S. Capitol
 https://www-senate-gov-media-srs.akamaized.net/hls/live/2036784/capcam/capcam/master.m3u8?DVR
 
-#EXTINF:-1 tvg-id="France.24.English.ae" tvg-logo="https://provider-static.plex.tv/epg/cms/production/d5065d4c-eb84-4fd6-862f-655ff5ca01cd/france24fastenglish_logo_dark_-_David_COURET.png" group-title="News International",France 24 English
+#EXTINF:-1 tvg-id="France.24.English.ch" tvg-logo="https://provider-static.plex.tv/epg/cms/production/d5065d4c-eb84-4fd6-862f-655ff5ca01cd/france24fastenglish_logo_dark_-_David_COURET.png" group-title="News International",France 24 English
 https://live.france24.com/hls/live/2037218/F24_EN_HI_HLS/master_5000.m3u8
 
 #EXTINF:-1 tvg-id="DW.Englisch.ch" tvg-logo="https://yt3.googleusercontent.com/NSOdTQTWlqMy8O_j32dx-ftfTCHMOt04Hm7KZ4pfAK6-eQzQSZMWvvss90kG8KQfJ7iNP3phyA=s900-c-k-c0x00ffffff-no-rj" group-title="News International",DW English
@@ -72,50 +72,56 @@ https://live-hls-apps-aje-fa.getaj.net/AJE/index.m3u8
 #EXTINF:-1 tvg-id="61de96114757070008d33cae" tvg-logo="https://images.pluto.tv/channels/61de96114757070008d33cae/colorLogoPNG.png" group-title="News International",Euronews English
 https://jmp2.uk/plu-61de96114757070008d33cae.m3u8
 
-#EXTINF:-1 tvg-id="tvbrasil.br" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/TvBrasil2023.png/960px-TvBrasil2023.png" group-title="News Brazil",TV Brasil
+#EXTINF:-1 tvg-id="TVBrasil.br" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/TvBrasil2023.png/960px-TvBrasil2023.png" group-title="News Brazil",TV Brasil
 https://tvbrasil-stream.ebc.com.br/index.m3u8
 
-#EXTINF:-1 tvg-id="tvcâmara.br" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/3/3d/TV_C%C3%A2mara_logo_2018.png" group-title="News Brazil",TV Câmara
+#EXTINF:-1 tvg-id="TVCamara.br" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/3/3d/TV_C%C3%A2mara_logo_2018.png" group-title="News Brazil",TV Câmara
 https://stream3.camara.gov.br/tv1/manifest.m3u8
 
-#EXTINF:-1 tvg-id="tvsenado.br" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/c/c4/TV_Senado_Logo.png" group-title="News Brazil",TV Senado
+#EXTINF:-1 tvg-id="TVSenado.br" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/c/c4/TV_Senado_Logo.png" group-title="News Brazil",TV Senado
 https://cdn.vialuxinternet.com.br/tv_senado/index.m3u8
 
-#EXTINF:-1 tvg-id="tvjustiça.br" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/b/bb/TV_Justi%C3%A7a_logo.png" group-title="News Brazil",TV Justiça
+#EXTINF:-1 tvg-id="TVJustica.br" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/b/bb/TV_Justi%C3%A7a_logo.png" group-title="News Brazil",TV Justiça
 https://cdn.vialuxinternet.com.br/tv_justica/index.m3u8
 
-#EXTINF:-1 tvg-id="cultura.br" tvg-logo="https://cultura.uol.com.br/_img/tvcultura/header/logotipo-tvcultura.png" group-title="News Brazil",TV Cultura
+#EXTINF:-1 tvg-id="Cultura.br" tvg-logo="https://cultura.uol.com.br/_img/tvcultura/header/logotipo-tvcultura.png" group-title="News Brazil",TV Cultura
 https://player-tvcultura.stream.uol.com.br/live/tvcultura.m3u8
 
 #EXTINF:-1 tvg-logo="https://canalgov.ebc.com.br/@@site-logo/Artboard%201@2x.png" group-title="News Brazil",Canal Gov
 https://canalgov-stream.ebc.com.br/index.m3u8
 
-#EXTINF:-1 tvg-id="canaleducação.br" tvg-logo="https://canaleducacao.ebc.com.br/@@site-logo/logo-canal.webp" group-title="News Brazil",Canal Educação
+#EXTINF:-1 tvg-logo="https://canaleducacao.ebc.com.br/@@site-logo/logo-canal.webp" group-title="News Brazil",Canal Educação
 https://canaleducacao-stream.ebc.com.br/index.m3u8
 
-#EXTINF:-1 tvg-id="recordnews.br" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Record_News_Logo_2023.png/500px-Record_News_Logo_2023.png" group-title="News Brazil",Record News
+#EXTINF:-1 tvg-id="RecordNews.br" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Record_News_Logo_2023.png/500px-Record_News_Logo_2023.png" group-title="News Brazil",Record News
 https://rnw-rn.otteravision.com/rnw/rn/rnw_rn.m3u8
 
-#EXTINF:-1 tvg-id="recordtvsãopaulo.br" tvg-logo="https://img.r7.com/images/record-tv-06112023200331159" group-title="News Brazil",Record TV SP
+#EXTINF:-1 tvg-id="RecordTVSP.br" tvg-logo="https://img.r7.com/images/record-tv-06112023200331159" group-title="TV Aberta Brasil",Record TV SP
 https://cdn-6.nxplay.com.br/RECORD_SP/index.m3u8
 
-#EXTINF:-1 tvg-id="sbtnews.br" tvg-logo="https://sbtnews.sbt.com.br/images/sbtnews_brand.png" group-title="News Brazil",SBT News
+#EXTINF:-1 tvg-logo="https://sbtnews.sbt.com.br/images/sbtnews_brand.png" group-title="News Brazil",SBT News
 https://dai.google.com/linear/hls/event/1XSOdtQ0SH2G8OEmEfGgjQ/master.m3u8
 
-#EXTINF:-1 tvg-id="redetv!sãopaulo.br" tvg-logo="https://iptv-epg.org/images/Xrnc3_HBczyG9F8jWlsgDZ0n6T4bkfMmAoy0zr4YhPYMM4SyHTNylSdjGP-TE1QeHcFua3V0AEm_C2h2KYc1rOIuUU6pVa8FFU2d7PFrhZI9" group-title="News Brazil",RedeTV! SP
+#EXTINF:-1 tvg-id="RedeTVSP.br" tvg-logo="https://iptv-epg.org/images/Xrnc3_HBczyG9F8jWlsgDZ0n6T4bkfMmAoy0zr4YhPYMM4SyHTNylSdjGP-TE1QeHcFua3V0AEm_C2h2KYc1rOIuUU6pVa8FFU2d7PFrhZI9" group-title="TV Aberta Brasil",RedeTV! SP
 https://cdn-6.nxplay.com.br/REDETV_SP/index.m3u8
 
-#EXTINF:-1 tvg-id="bandnews.br" tvg-logo="https://iptv-epg.org/images/_e7pA5MlQkdV6BgkqiypgqHthjyC3Fv63Tkk_mIY_B9dnSHxRT5hxfzBklmXGxUQlKEN1EoNpezElZbrW03DiA19nV6sD8xDcx64tu9CMmiI" group-title="News Brazil",BandNews TV
+#EXTINF:-1 tvg-id="BandNews.br" tvg-logo="https://iptv-epg.org/images/_e7pA5MlQkdV6BgkqiypgqHthjyC3Fv63Tkk_mIY_B9dnSHxRT5hxfzBklmXGxUQlKEN1EoNpezElZbrW03DiA19nV6sD8xDcx64tu9CMmiI" group-title="News Brazil",BandNews TV
 https://cdn-6.nxplay.com.br/BAND_NEWS/index.m3u8
 
-#EXTINF:-1 tvg-id="cnnbrasil.br" tvg-logo="https://iptv-epg.org/images/tBVpwfYcZK2qy8NBFMQX46Z6CN7sAi2HRHwTABmHCS24NTsLxOihM88JSWb7_wyEtPvghbZcQ3fdPMjNC_qbd3ZVcDaQkM_aRqdrqf7u5rI4qA" group-title="News Brazil",CNN Brasil
+#EXTINF:-1 tvg-id="CNNBrasil.br" tvg-logo="https://iptv-epg.org/images/tBVpwfYcZK2qy8NBFMQX46Z6CN7sAi2HRHwTABmHCS24NTsLxOihM88JSWb7_wyEtPvghbZcQ3fdPMjNC_qbd3ZVcDaQkM_aRqdrqf7u5rI4qA" group-title="News Brazil",CNN Brasil
 https://cdn-6.nxplay.com.br/CNN_BRASIL/index.m3u8
 
-#EXTINF:-1 tvg-id="jovempannews.br" tvg-logo="https://images.pluto.tv/channels/6317ba014d4d040007227f72/colorLogoPNG.png" group-title="News Brazil",Jovem Pan News
+#EXTINF:-1 tvg-id="JovemPanNews.br" tvg-logo="https://images.pluto.tv/channels/6317ba014d4d040007227f72/colorLogoPNG.png" group-title="News Brazil",Jovem Pan News
 https://jmp2.uk/plu-6317ba014d4d040007227f72.m3u8
 
-#EXTINF:-1 tvg-id="bandsãopaulo.br" tvg-logo="https://iptv-epg.org/images/CW8Z8ayBzdd1-KfEzwddLdofc-NNP88FZBxHtfuRq_t64AC8oehbER7GJ7GC9HitMC0ELJyf2yd3iHA" group-title="TV Aberta Brasil",Band SP
+#EXTINF:-1 tvg-id="BandSP.br" tvg-logo="https://iptv-epg.org/images/CW8Z8ayBzdd1-KfEzwddLdofc-NNP88FZBxHtfuRq_t64AC8oehbER7GJ7GC9HitMC0ELJyf2yd3iHA" group-title="TV Aberta Brasil",Band SP
 https://cdn-6.nxplay.com.br/BAND_SP_HD/index.m3u8
 
-#EXTINF:-1 tvg-id="sbtrio.br" tvg-logo="https://iptv-epg.org/images/XEPZbWCeaDtSd8Xad0qukXXpfEb6Xir0JYI1Zyyvh-EOHDSldiiz4dxVXi_Q1IdUHwioUvlcpmMubfW6pwCEuFU" group-title="TV Aberta Brasil",SBT Rio
+#EXTINF:-1 tvg-id="SBTRJ.br" tvg-logo="https://iptv-epg.org/images/XEPZbWCeaDtSd8Xad0qukXXpfEb6Xir0JYI1Zyyvh-EOHDSldiiz4dxVXi_Q1IdUHwioUvlcpmMubfW6pwCEuFU" group-title="TV Aberta Brasil",SBT Rio
 https://cdn-6.nxplay.com.br/SBT_RJ/index.m3u8
+
+#EXTINF:-1 tvg-id="TVGazeta.br" tvg-logo="https://iptv-epg.org/images/Bet2Q6EqVR25j4cOA987PVr9QJJlSPvI2HqZ8N4E3s6S7YmcR03PyqM6Y5-6C7SvqWydm6kaBPdsPd_9bAb1dWTtAtA_AVk82v-S2FGdTP3z" group-title="TV Aberta Brasil",TV Gazeta
+https://tv.nuvemplay.live/hls/40gtv/stream.m3u8
+
+#EXTINF:-1 tvg-id="RedeVida.br" tvg-logo="https://iptv-epg.org/images/eybTqefOZEvlGk8wxA8teZEVl4aYzyJl0WJO5Z_iVLIhjhSVUnJ-NI73nj8OoZIwkyEnBsxDGhwYcdbRwStz2xlIJSYaynlflX_3yDaeaO91" group-title="TV Aberta Brasil",Rede Vida
+https://cdn-6.nxplay.com.br/REDE_VIDA/index.m3u8
