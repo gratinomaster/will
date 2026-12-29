@@ -1091,3 +1091,68 @@ separadas à API, ao page builder e aos arquivos do site.
   reproduzíveis como gravação encerrada, **38** fora do ar agora (13
   programas agendados + 25 masters com variantes em 404), **0 falhas
   temporárias**, **55/55 logos** válidos, **0 URLs duplicadas**.
+
+### Execução de 29/12/2026 (05h55–06h05 UTC) — playlist com 56 canais
+
+* **Fontes reconsultadas fora do script** (regras 1–6): a rota documentada
+  `/pt/br-ao-vivo` segue em **HTTP 404** e a página de transmissões responde
+  em `/pt/live` e `/live` (200) — `check_live_routes()` registrou o aviso;
+  `watch-stream/tv-templo` devolveu `title: "TV Templo"`, `hls_url:
+  https://644398c.ha.azioncdn.net/primary/tvtemplo_480p.sdp/playlist.m3u8`
+  (o mesmo endereço da playlist) e o logotipo oficial
+  `new_thumbnail_images.default.to`, conferido no CDN com HTTP 200 e
+  **308 KB de JPEG** (o CDN devolve `application/octet-stream`, por isso o
+  validador também checa a assinatura binária); o master da TV Templo
+  responde HTTP 200 `application/vnd.apple.mpegurl`. O bundle do site foi
+  relido (**41 arquivos JS**), confirmando `streamingview/api/v1` e
+  `pagebuilder`.
+* **Estado anterior:** a última execução documentada (28/12) tinha gravado
+  **55 canais**; a passagem da madrugada de 29/12 (commit `57a8621`, sem
+  registro no README) levou a **56** — **Obreiros em foco (22h)**
+  (`.../tvtemplouniver29122/master.m3u8`) voltou à grade oficial depois de
+  ter saído em 23/12, o rótulo do fluxo `bramd.akamaized.net/.../podcast/`
+  passou de **FJU CAST (21h)** para **Live FJU (16h)** (uma entrada por URL,
+  com o programa mais próximo da hora) e os fluxos datados de **Corrente dos
+  70 (10h/20h)**, **Morning Show (7h)**, **Inteligência e Fé (8h)**,
+  **Fogo & Poder (11h)**, **Palavra Amiga (12h)** e **Fala Que Eu Te Escuto
+  (0h45)** foram republicados para 29/12 e 30/12 na mesma entrada de cada
+  canal.
+* **Execução do script (EXIT 0):** descoberta de **20 canais** (5 contínuos
+  + 15 programas agendados), `Cobertura da grade oficial: 17/17 endereços
+  oficiais na playlist final`; **56 canais**, **56 URLs distintas** (0
+  duplicadas), **56/56 tvg-logo** oficiais e válidos, **56/56 canais da
+  playlist anterior preservados** (0 removidos, 0 falhas temporárias). 4
+  canais reaproveitaram o endereço oficial já registrado (`[REUSO]`, com
+  `watch-stream` em HTTP 406): **Live FJU (16h)**, **Palavra Amiga (23h)**,
+  **Prosperidade com Deus (18h30)** e **Prosperidade com Deus (22h)** —
+  nenhum endereço novo foi gerado.
+* **Verificação dos links na própria execução:** **5** fluxos HLS ao vivo
+  (Canal Jejum, TV Templo, TV Universal, Rede Aleluia (Rádio) e Unifé TV),
+  **11** gravações encerradas ainda reproduzíveis, **9** programas
+  agendados fora do horário com a URL oficial mantida e **31** masters
+  publicados com variantes em 404 (preservados). Os 9 programas do dia
+  (Corrente dos 70 10h/20h, Morning Show, Inteligência e Fé, Fogo & Poder,
+  Palavra Amiga 12h, Live FJU, Obreiros em foco e Fala Que Eu Te Escuto)
+  publicaram hoje os caminhos `...2912...`/`...3012...`, que respondem 404
+  até a exibição — URLs oficiais mantidas, conforme a regra 16.
+* **`--verify-only` (EXIT 0, nada gravado):** **56** URLs testadas, **56
+  distintas** (0 duplicadas), **5** fluxos HLS ao vivo, **11** gravações
+  reproduzíveis, **40** fora do ar agora com manifesto oficial publicado,
+  **0 falhas temporárias**, **56/56 logos** válidos.
+* **Validação estrutural** (o mesmo script do workflow `uni.yml`): **56
+  pares `#EXTINF`↔URL**, cabeçalho `#EXTM3U`, sem BOM e com finais de linha
+  LF — **playlist estruturalmente válida**.
+* **Idempotência:** três execuções consecutivas geraram exatamente o mesmo
+  arquivo (SHA-256 `c9e589f2b35a8778e847ccc7805e12f9ba93a06ab55fb25e848862667d1c1c70`
+  antes e depois). A única diferença em relação ao commit anterior é a
+  reordenação de **Palavra Amiga (23h)** e **Prosperidade com Deus (22h)**
+  para a ordem exibida hoje na página "Ao Vivo": nenhum canal foi
+  adicionado, removido ou duplicado por esta execução.
+* **Análise do `update_univervideo.py` (regra 20):** sem alteração de
+  código — as 22 regras obrigatórias já estão implementadas (descoberta por
+  7 páginas "Ao Vivo" + 4 listas da API + `watch-stream`, preservação por
+  falha temporária e por manifesto publicado, deduplicação por URL,
+  `tvg-logo` oficial verificado, escrita atômica e checagem estrutural
+  antes de gravar) e a passagem atual provou a idempotência; criar um segundo
+  script seria duplicata desnecessária, proibida pela mesma regra. Os
+  workflows em `.github/workflows/` não foram tocados.
