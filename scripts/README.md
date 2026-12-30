@@ -1174,3 +1174,97 @@ separadas à API, ao page builder e aos arquivos do site.
 * **`--verify-only` (EXIT 0, nada gravado):** **56 URLs** testadas, **56 distintas** (0 duplicadas), **5** fluxos HLS ao vivo (Canal Jejum, TV Templo, TV Universal, Rede Aleluia (Rádio) e Unifé TV), **9** gravações ainda reproduzíveis, **42** fora do ar agora com manifesto oficial publicado, **0 falhas temporárias**, **56/56 logos** válidos.
 * **Validação estrutural** (o mesmo validador do workflow `uni.yml`): **56 pares `#EXTINF`↔URL**, cabeçalho `#EXTM3U`, **56/56 com `tvg-logo` https**, 0 URLs duplicadas — **playlist estruturalmente válida**.
 * **Análise do `update_univervideo.py` (regra 20):** sem alteração de código — as 22 regras obrigatórias já estão implementadas e a passagem atual provou a idempotência; criar um segundo script seria duplicata desnecessária. Os workflows em `.github/workflows/` não foram tocados.
+
+### Execução de 30/12/2026 (04h55–05h35 UTC) — 57 canais, duas melhorias e teste das regras de falha
+
+* **Fontes reconsultadas fora do script (regras 1–6):**
+  * **Rotas do site:** `https://www.univervideo.com/pt/br-ao-vivo` segue em
+    **HTTP 404** (reestruturação do Angular); a página "Ao Vivo" responde em
+    `/pt/live` e `/live` (**HTTP 200**). O `page builder` continua publicando
+    o `slug: br-ao-vivo` (`pageId 6ac2f10694f37355e8e5c860`).
+  * **Endpoint individual:** `watch-stream/tv-templo` devolveu
+    `title: "TV Templo"`, `hls_url:
+    https://644398c.ha.azioncdn.net/primary/tvtemplo_480p.sdp/playlist.m3u8`
+    (o mesmo da referência do prompt) e o logotipo oficial
+    `new_thumbnail_images.default.to`, servido pelo CDN com **HTTP 200** e
+    **308.533 bytes** de JPEG 1920×1080 (`file` confirma `JPEG image data`;
+    o CDN devolve `application/octet-stream`, por isso o validador também
+    checa a assinatura binária).
+  * **Listas da API:** `stream/list?type=1` → **4–5** (varia com o que está
+    no ar; incluiu "Fala Que Eu Te Escuto (0h45)" enquanto ela exibia),
+    `stream/list` e `stream/list?type=2` → **12 agendados**,
+    `stream/list?type=3` → **0**, `/live` (`sessionList`) → **17 itens**
+    (5 contínuos + 12 agendados). Nenhum `hls_url` da API está fora da
+    playlist.
+  * **Varredura das 36 páginas do site (fora do script):** menus de 23
+    países → **36 páginas** (7 de transmissão: `br-ao-vivo`, `us-lives`,
+    `europe-live`, `africa-live`, `asia-live`, `live-events` e `en-vivo`);
+    fileiras paginadas nas duas dimensões → **413 itens únicos**, dos quais
+    **17 têm `hls_url` publicado — e os 17 já estão na playlist** (0
+    ausentes). Os 396 restantes são VOD (filmes/séries) sem `hls_url`.
+  * **`watch-stream` nos 17 slugs oficiais:** nenhum endereço HLS publicado
+    pela API ficou fora da playlist (**0 ausentes**).
+  * **Arquivos JavaScript (regra 5):** `main-45A2SNDL.js` + **60 chunks**
+    baixados e varridos. Em `chunk-BINZ4RWE.js` continua o mapa completo de
+    endpoints: `live.{sessionList:"/live", stream:"/live/stream",
+    streamList:"/live/stream/list", watchStream:"/live/watch-stream",
+    streamById:"/live/stream-by-id", ...}`, `pagebuilder.{menu,pageRows}`
+    e `fastChannel.{list,details,epgPrograms,...}` — `fast-channel/list`
+    segue respondendo **HTTP 404** (não há "fast channels" a incluir).
+    Bases confirmadas no bundle: `` `${apiUrl}/streamingview/api/v1` `` e
+    `` `${apiUrl}/mediaview/api/v1` ``, com `apiUrl:
+    https://prodapi.univervideo.com`.
+* **Estado anterior:** a última execução documentada (29/12) gravou **56
+  canais**; o commit `3d76776` (30/12 00h18, GitHub Actions) levou a **57**
+  com a inclusão de **Estudo da Palavra de Deus | Argentina (20h)**
+  (`.../hls/live/2098925/argentina/playlist.m3u8`).
+* **Execução do script (EXIT 0, ~2 min):** descoberta oficial de **19
+  canais** (5 contínuos + 14 agendados), `Cobertura da grade oficial: 19/19
+  endereços oficiais na playlist final`; **57 canais**, **57 URLs
+  distintas** (0 duplicadas), **57/57 tvg-logo** oficiais e válidos,
+  **57/57 canais da playlist anterior preservados** (0 removidos, 0
+  `[REMOVER]`, 0 `[SUBSTITUIDO]`, **0 falhas temporárias**). Atualizações
+  oficiais do dia refletidas na mesma entrada de cada canal: **Palavra Amiga
+  (23h)** passou a `.../programas30123/master.m3u8` (a gravação de 29/12
+  `programas29122` saiu) e **Fala Que Eu Te Escuto (0h45)** foi republicada
+  para `.../programas3112/master.m3u8` (31/12); os logotipos oficiais de
+  **Live FJU (16h)**, **Fala Que Eu Te Escuto (0h45)** e **Palavra Amiga
+  (23h)** passaram para as imagens publicadas em 30-12-2026.
+* **`--verify-only` (EXIT 0, nada gravado):** **57 URLs** testadas, **57
+  distintas** (0 duplicadas), **5** fluxos HLS ao vivo (Canal Jejum, TV
+  Templo, TV Universal, Rede Aleluia (Rádio) e Unifé TV), **5** gravações
+  ainda reproduzíveis, **47** fora do ar agora — **39** com master HLS
+  publicado e variantes em 404 (programa fora do horário) + **8** URLs
+  oficiais de hoje/amanhã ainda não publicadas (`templo3012`,
+  `tsespanhol3012`, `tvtemplouniver3012`, `tvtemplouniver30121`,
+  `programas30121`, `programas30122`, `programas30123`, `programas3112`)
+  —, **0 falhas temporárias**, **57/57 logos** válidos.
+* **Amostra de links testada diretamente (regra 9):** TV Templo e TV
+  Universal (Azion), Canal Jejum (Akamai), Rede Aleluia (CDN próprio) e
+  Unifé TV (Dacast, seguindo o redirecionamento) — todos **HTTP 200**
+  começando com `#EXTM3U`; as URLs dos programas do dia respondem **404**
+  `{"error":...}` até a exibição (URL oficial mantida, regra 16).
+* **Validação estrutural** (o mesmo validador do workflow `uni.yml`): **57
+  pares `#EXTINF`↔URL**, cabeçalho `#EXTM3U`, **57/57 com `tvg-logo`
+  https**, 57 URLs distintas — **playlist estruturalmente válida**. SHA-256:
+  `5b585dceede111057d293e42c3a3f194866d5b60e862130c7e83b50c8572529b`.
+* **Teste das regras 16/17 (fora do repositório, em diretório temporário):**
+  **(1)** API e site apontando para domínios inexistentes → **EXIT 0** e
+  SHA-256 **idêntico** ("Nenhum canal ao vivo confirmado. Playlist existente
+  preservada."); **(2)** API no ar devolvendo **zero** canais → **EXIT 0** e
+  SHA-256 **idêntico**; **(3)** playlist ausente + API inacessível →
+  **EXIT 1** e **nenhum arquivo criado** (nunca uma M3U vazia). As três
+  passaram.
+* **Duas melhorias no próprio `update_univervideo.py`** (regra 20: melhorar
+  o existente, sem criar scripts duplicados):
+  **(1)** `SITE_API_MARKERS` passou a incluir **`mediaview/api/v1`** — o
+  script usa duas bases de API (`streamingview` e `mediaview`) e só
+  confirmava uma; agora uma troca da base do page builder aparece no log
+  (`Site conferido: apiUrl=https://prodapi.univervideo.com; rotas
+  streamingview/api/v1, mediaview/api/v1, pagebuilder localizadas no bundle
+  (41 arquivo(s) JS lido(s))`), sem aumentar o número de arquivos lidos;
+  **(2)** a checagem estrutural final passou a comparar as URLs **na forma
+  normalizada** (esquema e host em minúsculas), para dois endereços que só
+  diferissem em caixa não chegarem ao arquivo como "canais" diferentes.
+  Nenhuma das duas alterações muda o conteúdo da playlist.
+* **Workflows em `.github/workflows/` não foram tocados.**

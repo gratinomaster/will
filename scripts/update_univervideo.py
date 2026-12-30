@@ -1224,8 +1224,11 @@ def build_identity_indexes(
 
 # Rotas que o bundle do site define para a API de transmissões: a primeira é
 # montada como ``{apiUrl}/streamingview/api/v1`` e a segunda alimenta o page
-# builder (``/pagebuilder/menu`` e ``/pagebuilder/pages/<id>/rows``).
-SITE_API_MARKERS = ("streamingview/api/v1", "pagebuilder")
+# builder (``{apiUrl}/mediaview/api/v1`` + ``/pagebuilder/menu`` e
+# ``/pagebuilder/pages/<id>/rows``). O terceiro marcador confirma a base
+# *mediaview* em si: sem ele, uma troca de base do page builder passaria
+# despercebida — ``pagebuilder`` continuaria presente no caminho da rota.
+SITE_API_MARKERS = ("streamingview/api/v1", "mediaview/api/v1", "pagebuilder")
 
 
 def confirm_site_api(timeout: float) -> None:
@@ -2268,8 +2271,19 @@ def validate_playlist_text(content: str) -> list[str]:
     if not urls:
         errors.append("playlist sem nenhuma URL")
 
-    repeated = sorted({url for url in urls if urls.count(url) > 1})
-    for url in repeated:
+    # Duplicatas são comparadas também na forma normalizada (esquema e host em
+    # minúsculas): dois endereços que só diferem em caixa são o mesmo fluxo e
+    # não podem chegar ao arquivo. Uma entrada repetida literal continua sendo
+    # pega pelo mesmo critério.
+    normalized_seen: dict[str, str] = {}
+    repeated: set[str] = set()
+    for url in urls:
+        key = normalize_url(url)
+        if key in normalized_seen:
+            repeated.add(url)
+        else:
+            normalized_seen[key] = url
+    for url in sorted(repeated):
         errors.append(f"URL duplicada: {url}")
 
     return errors
