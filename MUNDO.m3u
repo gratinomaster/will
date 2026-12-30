@@ -1,4 +1,4 @@
-#EXTM3U url-tvg="https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/all.xml,https://iptv-epg.org/files/epg-br.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_US2.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_PLEX1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_CH1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_DE1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_ALJAZEERA1.xml.gz"
+#EXTM3U url-tvg="https://raw.githubusercontent.com/matthuisman/i.mjh.nz/master/PlutoTV/all.xml,https://iptv-epg.org/files/epg-br.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_BR2.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_US2.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_PLEX1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_CH1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_DE1.xml.gz,https://epgshare01.online/epgshare01/epg_ripper_ALJAZEERA1.xml.gz"
 
 #EXTINF:-1 tvg-id="plex.tv.Bloomberg.TV.plex" tvg-logo="https://provider-static.plex.tv/epg/cms/production/6cdd3f62-4cd0-47a2-b57c-f15ff4318463/bloomtv_white_rdx.png" group-title="Business",Bloomberg TV US
 https://www.bloomberg.com/media-manifest/streams/us.m3u8
@@ -48,7 +48,7 @@ https://oneamericanews-roku-us.amagi.tv/playlist.m3u8
 #EXTINF:-1 tvg-id="63d025db4e83e700086eaa96" tvg-logo="https://images.pluto.tv/channels/63d025db4e83e700086eaa96/colorLogoPNG.png" group-title="News US",LiveNOW from FOX
 https://aka-live1050.delivery.roku.com/eaf7d889-16e0-4c14-a299-a2932df9f467/t2-origin/out/v1/live.m3u8
 
-#EXTINF:-1 tvg-id="CNN.International.us2" tvg-logo="https://provider-static.plex.tv/epg/cms/production/de3851fb-9598-4d13-8e03-f421418c9b5b/CNN_Headlines_ChannelLogo_Dark_1500x1000_2025_-_Grace_Hartwig.png" group-title="News US",CNN International North America
+#EXTINF:-1 tvg-id="CNN.International.us2" tvg-logo="https://raw.githubusercontent.com/RokuIL/Live-From-Israel/master/Logos/CNN.png" group-title="News US",CNN International North America
 https://d2sybdl23b9psq.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-bocx3i7bjz0dg/CNNFAST_GB.m3u8
 
 #EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/punkstarbr/STR-YT/main/logos/whitehouse-live.png" group-title="News US",White House Live
@@ -125,3 +125,9 @@ https://tv.nuvemplay.live/hls/40gtv/stream.m3u8
 
 #EXTINF:-1 tvg-id="RedeVida.br" tvg-logo="https://iptv-epg.org/images/eybTqefOZEvlGk8wxA8teZEVl4aYzyJl0WJO5Z_iVLIhjhSVUnJ-NI73nj8OoZIwkyEnBsxDGhwYcdbRwStz2xlIJSYaynlflX_3yDaeaO91" group-title="TV Aberta Brasil",Rede Vida
 https://cdn-6.nxplay.com.br/REDE_VIDA/index.m3u8
+
+#EXTINF:-1 tvg-id="TV.Aparecida.(aberta).br" tvg-logo="https://upload.wikimedia.org/wikipedia/pt/1/1e/Logotipo_da_TV_Aparecida.png" group-title="TV Aberta Brasil",TV Aparecida
+https://cdn-6.nxplay.com.br/TV_APARECIDA/index.m3u8
+
+#EXTINF:-1 tvg-id="CancaoNova.br" tvg-logo="https://iptv-epg.org/images/fzsM6MecCSJ0TzRO1AD9xzIT00ayNJVARH378ZvYsIA0lCwal-A7vt9tzdQwr7h6sBoKxt_i5p-2GQ_HqWmeWHQWwO9EXfbJbhdsp8hqfwkjWmU" group-title="TV Aberta Brasil",Canção Nova
+https://cdn-6.nxplay.com.br/CANCAO_NOVA/index.m3u8
