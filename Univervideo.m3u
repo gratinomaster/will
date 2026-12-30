@@ -11,12 +11,6 @@ https://cdn-redealeluia.azrmcsoftbroadcast.com.br/live/redealeluia.m3u8
 https://view.dacast.com/24b61c472d976075ed46ad1eb530e6ae-live-fdc85437d7631afb59fe3767dcc464dd/adaptive.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/29-12-2026/1798564139275-blob.jpg",Estudo da Palavra de Deus (20h)
 https://index.akamaized.net/hls/live/2098925/templo3012/master.m3u8
-#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/29-12-2026/1798566941196-blob.jpg",Morning Show (7h)
-https://index.akamaized.net/hls/live/2098925/tvtemplouniver3012/master.m3u8
-#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/29-12-2026/1798572145894-blob.jpg",Inteligência e Fé com Renato Cardoso (8h)
-https://index.akamaized.net/hls/live/2098925/programas30121/master.m3u8
-#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/29-12-2026/1798574722832-blob.jpg",Fogo & Poder (11h)
-https://index.akamaized.net/hls/live/2098925/tvtemplouniver30121/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/29-12-2026/1798575144984-blob.jpg",Palavra Amiga (12h)
 https://index.akamaized.net/hls/live/2098925/programas30122/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/30-12-2026/1798607302506-blob.jpg",Live FJU (16h)
@@ -37,6 +31,12 @@ https://reinounido.akamaized.net/hls/live/2099176/reinounido/playlist.m3u8
 https://index.akamaized.net/hls/live/2098925/tsespanhol3012/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/29-12-2026/1798561650850-blob.jpg",Estudo da Palavra de Deus | Argentina (20h)
 https://index.akamaized.net/hls/live/2098925/argentina/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/29-12-2026/1798574722832-blob.jpg",Fogo & Poder (11h)
+https://index.akamaized.net/hls/live/2098925/tvtemplouniver30121/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/29-12-2026/1798566941196-blob.jpg",Morning Show (7h)
+https://index.akamaized.net/hls/live/2098925/tvtemplouniver3012/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/29-12-2026/1798572145894-blob.jpg",Inteligência e Fé com Renato Cardoso (8h)
+https://index.akamaized.net/hls/live/2098925/programas30121/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/28-12-2026/1798501618098-blob.jpg",Corrente dos 70 (20h)
 https://index.akamaized.net/hls/live/2098925/templo29121/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/28-12-2026/1798501955058-blob.jpg",Obreiros em foco (22h)

@@ -1268,3 +1268,80 @@ separadas à API, ao page builder e aos arquivos do site.
   diferissem em caixa não chegarem ao arquivo como "canais" diferentes.
   Nenhuma das duas alterações muda o conteúdo da playlist.
 * **Workflows em `.github/workflows/` não foram tocados.**
+
+### Execução de 30/12/2026 (15h45–15h55 UTC) — dois programas internacionais no mesmo fluxo
+
+* **Fontes reconsultadas fora do script (regras 1–6):**
+  * **Rotas do site:** `https://www.univervideo.com/pt/br-ao-vivo` segue em
+    **HTTP 404**; `/pt/live` e `/live` respondem **HTTP 200**. O bundle do
+    site foi reconferido pelo script (41 arquivos JS, bases
+    `streamingview/api/v1`, `mediaview/api/v1` e `pagebuilder`).
+  * **Endpoint individual:** `watch-stream/tv-templo` confirmou
+    `title: "TV Templo"`, `hls_url`
+    `https://644398c.ha.azioncdn.net/primary/tvtemplo_480p.sdp/playlist.m3u8`
+    e logotipo oficial no CDN.
+  * **Listas da API:** `stream/list?type=1` → **6** (4 canais 24h + os
+    programas no ar "Palavra Amiga (12h)" e "Escola da Fé Inteligente
+    (17h30)"), `stream/list` / `type=2` → **11**, `type=3` → **0**, `/live`
+    (`sessionList`) → **20 itens** (5 canais contínuos + 15 programas).
+  * **Página `br-ao-vivo` (page builder, `country=BR` e `country=PT`):**
+    **4 fileiras e 18 entradas** — Reuniões 1, Programas 4, Canais 24h 4 no BR
+    (5 no PT, acrescentando **Unifé TV**) e **8 em "Outros idiomas"**.
+* **Novos programas oficiais identificados:** **La Veillée de l’Honneur**
+  (`the-vigil-of-honor`, francês) e **Night Vigil of Honour**
+  (`night-vigil-of-honour`, inglês) entraram nas listas e na fileira "Outros
+  idiomas". Eles compartilham o fluxo de programas já presentes:
+  `franca-univerlive.akamaized.net/.../franca/playlist.m3u8` (também usado
+  por "Escola da Fé (19h30)") e
+  `africadosul.akamaized.net/.../africa/playlist.m3u8` (também usado por
+  "Escola da Fé Inteligente (17h30)"). Pela regra de uma entrada por URL, o
+  script manteve os títulos dos programas mais próximos do horário atual,
+  sem duplicar fluxos nem inventar endereços.
+* **Execução do script (EXIT 0):** descoberta de **20 canais/programas**
+  (5 contínuos + 15 agendados), `Cobertura da grade oficial: 18/18
+  endereços oficiais na playlist final` (os programas que dividem fluxo
+  usam a mesma URL); **57 canais**, **57 URLs distintas** (0 duplicadas),
+  **57/57 tvg-logo** oficiais e válidos, **57/57 canais da playlist anterior
+  preservados** (0 removidos, 0 `[SUBSTITUIDO]`, 0 falhas temporárias).
+  A única mudança no arquivo foi a reordenação de **Fogo & Poder (11h)**,
+  **Morning Show (7h)** e **Inteligência e Fé com Renato Cardoso (8h)** para
+  acompanhar a ordem exibida hoje na página "Ao Vivo".
+* **`--verify-only` (EXIT 0, nada gravado):** **57 URLs** testadas, **57
+  distintas** (0 duplicadas), **7** fluxos HLS ao vivo (Canal Jejum, TV
+  Templo, TV Universal, Rede Aleluia (Rádio), Unifé TV, Palavra Amiga (12h)
+  e Escola da Fé Inteligente (17h30)), **7** gravações encerradas ainda
+  reproduzíveis, **43** fora do ar agora (9 programas agendados com URL
+  oficial + 34 masters publicados com variantes em 404), **0 falhas
+  temporárias** e **57/57 logos** válidos.
+* **Validação estrutural e idempotência:** 57 pares `#EXTINF`↔URL, cabeçalho
+  `#EXTM3U`, 57/57 com `tvg-logo` https e 57 URLs distintas — playlist
+  válida. Nenhuma alteração de código em `update_univervideo.py` foi
+  necessária (regra 20: o script existente já cobre todas as regras e não foi
+  criada duplicata). **Workflows em `.github/workflows/` não foram tocados.**
+
+### Execução de 30/12/2026 (15h50–16h10 UTC) — reconfirmação e verificação
+
+* **Endpoints reconferidos diretamente (fora do script):**
+  `watch-stream/tv-templo` confirmou `title: "TV Templo"`, `hls_url`
+  `https://644398c.ha.azioncdn.net/primary/tvtemplo_480p.sdp/playlist.m3u8`
+  e o logotipo oficial no CDN; `stream/list?type=1` devolveu **6 itens**
+  (4 canais 24h + "Palavra Amiga (12h)" e "Escola da Fé Inteligente
+  (17h30)", agora no ar).
+* **Execução do script (EXIT 0):** descoberta de **20 canais/programas**
+  (5 contínuos + 15 agendados), `Cobertura da grade oficial: 18/18
+  endereços oficiais na playlist final`; **57 canais**, **57 URLs
+  distintas** (0 duplicadas), **57/57 tvg-logo** oficiais e válidos,
+  **57/57 canais da playlist anterior preservados** (0 removidos, 0
+  `[SUBSTITUIDO]`, 0 falhas temporárias). A playlist gravada é idempotente:
+  o único diff em relação ao commit anterior é a reordenação de **Fogo &
+  Poder (11h)**, **Morning Show (7h)** e **Inteligência e Fé com Renato
+  Cardoso (8h)** para a ordem atual da página "Ao Vivo".
+* **`--verify-only` (EXIT 0, nada gravado):** **57 URLs** testadas, **57
+  distintas** (0 duplicadas), **7** fluxos HLS ao vivo, **7** gravações
+  encerradas ainda reproduzíveis, **43** fluxos fora do ar agora com
+  manifesto oficial publicado (variantes em 404 — programas fora do
+  horário), **0 falhas temporárias** e **57/57 logos** válidos.
+* **Checagem estrutural independente:** 57 `#EXTINF`, 57 URLs, 57
+  distintas, 57 com `tvg-logo="https://…"` — playlist válida para o
+  validador do workflow. Nenhuma alteração de código foi necessária;
+  **workflows em `.github/workflows/` não foram tocados.**
