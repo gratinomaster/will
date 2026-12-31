@@ -13,10 +13,6 @@ https://view.dacast.com/24b61c472d976075ed46ad1eb530e6ae-live-fdc85437d7631afb59
 https://index.akamaized.net/hls/live/2098925/argentina/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/30-12-2026/1798658163108-blob.jpg",Virada da Honra
 https://index.akamaized.net/hls/live/2098925/templo3112/master.m3u8
-#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/30-12-2026/1798606663534-blob.jpg",Palavra Amiga (23h)
-https://index.akamaized.net/hls/live/2098925/programas30123/master.m3u8
-#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/30-12-2026/1798607144068-blob.jpg",Fala Que Eu Te Escuto (0h45)
-https://index.akamaized.net/hls/live/2098925/programas3112/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/30-12-2026/1798651214695-blob.jpg",Morning Show (7h)
 https://index.akamaized.net/hls/live/2098925/tvtemplouniver3112/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/30-12-2026/1798651419550-blob.jpg",Fogo & Poder (11h)
@@ -25,6 +21,10 @@ https://index.akamaized.net/hls/live/2098925/tvtemplouniver31121/master.m3u8
 https://index.akamaized.net/hls/live/2098925/programas31121/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/30-12-2026/1798652549288-blob.jpg",Live FJU (16h)
 https://bramd.akamaized.net/hls/live/20005656/podcast/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/30-12-2026/1798654249056-blob.jpg",Palavra Amiga (23h)
+https://index.akamaized.net/hls/live/2098925/programas31122/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/30-12-2026/1798654911353-blob.jpg",Fala Que Eu Te Escuto (0h45)
+https://index.akamaized.net/hls/live/2098925/programas0101/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/30-12-2026/1798644769805-blob.jpg",Night Vigil of Honour
 https://africadosul.akamaized.net/hls/live/2099177/africa/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/30-12-2026/1798660503731-blob.jpg",Night Vigil of Honour - Inglês

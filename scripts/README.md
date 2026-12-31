@@ -1345,3 +1345,47 @@ separadas à API, ao page builder e aos arquivos do site.
   distintas, 57 com `tvg-logo="https://…"` — playlist válida para o
   validador do workflow. Nenhuma alteração de código foi necessária;
   **workflows em `.github/workflows/` não foram tocados.**
+
+### Execução de 31/12/2026 (05h05–05h08 UTC) — 60 canais, cobertura confirmada
+
+* **Fontes reconsultadas fora do script (regras 1–6):**
+  * `watch-stream/tv-templo` devolveu `title: "TV Templo"`, `hls_url:
+    https://644398c.ha.azioncdn.net/primary/tvtemplo_480p.sdp/playlist.m3u8`
+    (o mesmo da referência do prompt) e o logotipo oficial
+    `new_thumbnail_images.default.to` (`gudsho-upload-new_thumbnail_images/
+    30-10-2026/1793389960378-blob.jpg`), o mesmo gravado na playlist; o
+    master da TV Templo responde HTTP 200 `application/vnd.apple.mpegurl`
+    começando com `#EXTM3U`.
+  * **Cruzamento independente** de `stream/list?type=1,2,3`, `/live`
+    (`sessionList`) e das fileiras da página `br-ao-vivo` (pageId
+    `6ac2f10694f37355e8e5c860`, `country=BR`): **28 slugs oficiais**
+    descobertos, **nenhum `hls_url` fora da playlist** (0 ausentes); a
+    página `br-ao-vivo` tinha **17 itens, todos com endereço HLS**.
+* **Execução do script (EXIT 0):** descoberta oficial de **27 canais**
+  (7 canais contínuos + 20 programas agendados), `Cobertura da grade
+  oficial: 23/23 endereços oficiais na playlist final`; **60 canais**,
+  **60 URLs distintas** (0 duplicadas), **60/60 tvg-logo** oficiais e
+  válidos, **60/60 canais da playlist anterior preservados** (0 removidos,
+  0 `[SUBSTITUIDO]`, 0 falhas temporárias), **61 links testados** na
+  própria execução. Dois programas foram republicados para hoje na mesma
+  entrada: **Palavra Amiga (23h)** → `.../programas31122/master.m3u8` e
+  **Fala Que Eu Te Escuto (0h45)** → `.../programas0101/master.m3u8`
+  (os endereços de 30/12 saíram; nenhum canal foi perdido).
+* **Verificação independente dos 60 links (regra 9, fora do script):**
+  requisição paralela de todas as URLs com UA/Referer do site — **52
+  devolvem `#EXTM3U` válido (HTTP 200)** agora; as **8** restantes são
+  `HTTP 404` e são exatamente os endereços **oficiais** dos programas que
+  vão ao ar hoje/amanhã (`templo3112`, `tvtemplouniver3112`,
+  `tvtemplouniver31121`, `programas31121`, `programas31122`, `tsingles3112`,
+  `tsespanhol3112`, `programas0101`) — publicados pelo CMS e mantidos
+  conforme a regra 16 (não são link morto nem falha do canal).
+* **Validação estrutural:** **60 pares `#EXTINF`↔URL**, cabeçalho `#EXTM3U`,
+  **60/60 com `tvg-logo="https://…"`**, 60 URLs distintas, sem BOM e com
+  finais de linha LF — playlist estruturalmente válida. Os **5 títulos
+  repetidos** (Estudo da Palavra de Deus (20h) ×3, Encontro com Deus (9h30)
+  ×3, Terapia do Amor (18h) ×2) são fluxos oficiais distintos em caminhos
+  ou hosts diferentes (português/espanhol/inglês), não duplicatas.
+* **Script (`update_univervideo.py`):** sem alteração de código — a
+  execução atual provou idempotência e cobertura; criar um segundo script
+  seria duplicata desnecessária. **Workflows em `.github/workflows/` não
+  foram tocados.**
