@@ -48,9 +48,6 @@ https://oneamericanews-roku-us.amagi.tv/playlist.m3u8
 #EXTINF:-1 tvg-id="63d025db4e83e700086eaa96" tvg-logo="https://images.pluto.tv/channels/63d025db4e83e700086eaa96/colorLogoPNG.png" group-title="News US",LiveNOW from FOX
 https://aka-live1050.delivery.roku.com/eaf7d889-16e0-4c14-a299-a2932df9f467/t2-origin/out/v1/live.m3u8
 
-#EXTINF:-1 tvg-id="CNN.International.us2" tvg-logo="https://raw.githubusercontent.com/RokuIL/Live-From-Israel/master/Logos/CNN.png" group-title="News US",CNN International North America
-https://d2sybdl23b9psq.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-bocx3i7bjz0dg/CNNFAST_GB.m3u8
-
 #EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/punkstarbr/STR-YT/main/logos/whitehouse-live.png" group-title="News US",White House Live
 https://d3r7ms2cd6ecbc.cloudfront.net/out/v1/302f9e67d0524c55a01f2aece2e77872/index.m3u8
 
@@ -96,14 +93,8 @@ https://canaleducacao-stream.ebc.com.br/index.m3u8
 #EXTINF:-1 tvg-id="RecordNews.br" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Record_News_Logo_2023.png/500px-Record_News_Logo_2023.png" group-title="News Brazil",Record News
 https://rnw-rn.otteravision.com/rnw/rn/rnw_rn.m3u8
 
-#EXTINF:-1 tvg-id="RecordTVSP.br" tvg-logo="https://img.r7.com/images/record-tv-06112023200331159" group-title="TV Aberta Brasil",Record TV SP
-https://cdn-6.nxplay.com.br/RECORD_SP/index.m3u8
-
 #EXTINF:-1 tvg-logo="https://sbtnews.sbt.com.br/images/sbtnews_brand.png" group-title="News Brazil",SBT News
 https://dai.google.com/linear/hls/event/1XSOdtQ0SH2G8OEmEfGgjQ/master.m3u8
-
-#EXTINF:-1 tvg-id="RedeTVSP.br" tvg-logo="https://iptv-epg.org/images/Xrnc3_HBczyG9F8jWlsgDZ0n6T4bkfMmAoy0zr4YhPYMM4SyHTNylSdjGP-TE1QeHcFua3V0AEm_C2h2KYc1rOIuUU6pVa8FFU2d7PFrhZI9" group-title="TV Aberta Brasil",RedeTV! SP
-https://cdn-6.nxplay.com.br/REDETV_SP/index.m3u8
 
 #EXTINF:-1 tvg-id="BandNews.br" tvg-logo="https://iptv-epg.org/images/_e7pA5MlQkdV6BgkqiypgqHthjyC3Fv63Tkk_mIY_B9dnSHxRT5hxfzBklmXGxUQlKEN1EoNpezElZbrW03DiA19nV6sD8xDcx64tu9CMmiI" group-title="News Brazil",BandNews TV
 https://cdn-6.nxplay.com.br/BAND_NEWS/index.m3u8
@@ -114,11 +105,17 @@ https://cdn-6.nxplay.com.br/CNN_BRASIL/index.m3u8
 #EXTINF:-1 tvg-id="JovemPanNews.br" tvg-logo="https://images.pluto.tv/channels/6317ba014d4d040007227f72/colorLogoPNG.png" group-title="News Brazil",Jovem Pan News
 https://jmp2.uk/plu-6317ba014d4d040007227f72.m3u8
 
+#EXTINF:-1 tvg-id="RecordTVSP.br" tvg-logo="https://img.r7.com/images/record-tv-06112023200331159" group-title="TV Aberta Brasil",Record TV SP
+https://cdn-6.nxplay.com.br/RECORD_SP/index.m3u8
+
 #EXTINF:-1 tvg-id="BandSP.br" tvg-logo="https://iptv-epg.org/images/CW8Z8ayBzdd1-KfEzwddLdofc-NNP88FZBxHtfuRq_t64AC8oehbER7GJ7GC9HitMC0ELJyf2yd3iHA" group-title="TV Aberta Brasil",Band SP
 https://cdn-6.nxplay.com.br/BAND_SP_HD/index.m3u8
 
 #EXTINF:-1 tvg-id="SBTRJ.br" tvg-logo="https://iptv-epg.org/images/XEPZbWCeaDtSd8Xad0qukXXpfEb6Xir0JYI1Zyyvh-EOHDSldiiz4dxVXi_Q1IdUHwioUvlcpmMubfW6pwCEuFU" group-title="TV Aberta Brasil",SBT Rio
 https://cdn-6.nxplay.com.br/SBT_RJ/index.m3u8
+
+#EXTINF:-1 tvg-id="RedeTVSP.br" tvg-logo="https://iptv-epg.org/images/Xrnc3_HBczyG9F8jWlsgDZ0n6T4bkfMmAoy0zr4YhPYMM4SyHTNylSdjGP-TE1QeHcFua3V0AEm_C2h2KYc1rOIuUU6pVa8FFU2d7PFrhZI9" group-title="TV Aberta Brasil",RedeTV! SP
+https://cdn-6.nxplay.com.br/REDETV_SP/index.m3u8
 
 #EXTINF:-1 tvg-id="TVGazeta.br" tvg-logo="https://iptv-epg.org/images/Bet2Q6EqVR25j4cOA987PVr9QJJlSPvI2HqZ8N4E3s6S7YmcR03PyqM6Y5-6C7SvqWydm6kaBPdsPd_9bAb1dWTtAtA_AVk82v-S2FGdTP3z" group-title="TV Aberta Brasil",TV Gazeta
 https://tv.nuvemplay.live/hls/40gtv/stream.m3u8
@@ -131,3 +128,9 @@ https://cdn-6.nxplay.com.br/TV_APARECIDA/index.m3u8
 
 #EXTINF:-1 tvg-id="CancaoNova.br" tvg-logo="https://iptv-epg.org/images/fzsM6MecCSJ0TzRO1AD9xzIT00ayNJVARH378ZvYsIA0lCwal-A7vt9tzdQwr7h6sBoKxt_i5p-2GQ_HqWmeWHQWwO9EXfbJbhdsp8hqfwkjWmU" group-title="TV Aberta Brasil",Canção Nova
 https://cdn-6.nxplay.com.br/CANCAO_NOVA/index.m3u8
+
+#EXTINF:-1 tvg-logo="https://www.novotempo.com/wp-content/uploads/2022/07/cropped-logo.png" group-title="TV Aberta Brasil",TV Novo Tempo
+https://streamtv.novotempo.com/CDN-TV-PT/smil:tvnovotempo.smil/playlist.m3u8
+
+#EXTINF:-1 tvg-logo="https://redeseculo21.com.br/wp-content/uploads/2026/01/logo.png" group-title="TV Aberta Brasil",Rede Século 21
+https://cdn.live.br1.jmvstream.com/w/LVW-19954/LVW19954_V2nXt9iI2m/playlist.m3u8
