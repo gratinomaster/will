@@ -1389,3 +1389,37 @@ separadas à API, ao page builder e aos arquivos do site.
   execução atual provou idempotência e cobertura; criar um segundo script
   seria duplicata desnecessária. **Workflows em `.github/workflows/` não
   foram tocados.**
+
+### Execução de 01/01/2027 (05h20 UTC) — 60 canais preservados e logo atualizado
+
+* **Fontes reconsultadas fora do script (regras 1–6):**
+  `watch-stream/tv-templo` confirmou `title: "TV Templo"`, `hls_url`
+  `https://644398c.ha.azioncdn.net/primary/tvtemplo_480p.sdp/playlist.m3u8`
+  e o logotipo oficial no CDN; `stream/list?type=1,2,3` e `/live`
+  (`sessionList`) devolveram **4** canais 24h com `hls_url` (Canal Jejum,
+  TV Templo, TV Universal, Rede Aleluia (Rádio)) e **0 `hls_url` fora da
+  playlist**; a Unifé TV segue vinda da página `br-ao-vivo` (page builder).
+* **Execução do script (EXIT 0):** descoberta oficial de **13 canais**
+  (5 contínuos + 8 programas agendados), `Cobertura da grade oficial:
+  13/13 endereços oficiais na playlist final`; **60 canais**, **60 URLs
+  distintas** (0 duplicadas), **60/60 tvg-logo** oficiais e válidos,
+  **60/60 canais da playlist anterior preservados** (0 removidos,
+  0 `[SUBSTITUIDO]`, 0 falhas temporárias), **60 links testados**.
+  A única alteração de conteúdo foi o logotipo oficial de **Fala Que Eu
+  Te Escuto (0h45)** para a imagem publicada em 01-01-2027 e a
+  reordenação de 4 entradas (Fala Que Eu Te Escuto (0h45), Night Vigil
+  of Honour, Virada da Honra e Vigília da Honra) para acompanhar a ordem
+  atual da página "Ao Vivo" — nenhum canal foi adicionado, removido ou
+  duplicado.
+* **`--verify-only` (EXIT 0, nada gravado):** **60 URLs** testadas,
+  **60 distintas** (0 duplicadas), **5** fluxos HLS ao vivo, **7**
+  gravações encerradas ainda reproduzíveis, **48** fluxos fora do ar
+  agora com manifesto oficial publicado, **0 falhas temporárias** e
+  **60/60 logos** válidos.
+* **Validação estrutural:** 60 pares `#EXTINF`↔URL, cabeçalho `#EXTM3U`,
+  60/60 com `tvg-logo="https://…"`, 60 URLs distintas — playlist
+  estruturalmente válida.
+* **Script (`update_univervideo.py`):** sem alteração de código — a
+  execução atual provou cobertura e idempotência; criar um segundo script
+  seria duplicata desnecessária. **Workflows em `.github/workflows/` não
+  foram tocados.**
