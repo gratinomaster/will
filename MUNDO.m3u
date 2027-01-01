@@ -105,20 +105,26 @@ https://cdn-6.nxplay.com.br/CNN_BRASIL/index.m3u8
 #EXTINF:-1 tvg-id="JovemPanNews.br" tvg-logo="https://images.pluto.tv/channels/6317ba014d4d040007227f72/colorLogoPNG.png" group-title="News Brazil",Jovem Pan News
 https://jmp2.uk/plu-6317ba014d4d040007227f72.m3u8
 
-#EXTINF:-1 tvg-id="RecordTVSP.br" tvg-logo="https://img.r7.com/images/record-tv-06112023200331159" group-title="TV Aberta Brasil",Record TV SP
-https://cdn-6.nxplay.com.br/RECORD_SP/index.m3u8
-
 #EXTINF:-1 tvg-id="BandSP.br" tvg-logo="https://iptv-epg.org/images/CW8Z8ayBzdd1-KfEzwddLdofc-NNP88FZBxHtfuRq_t64AC8oehbER7GJ7GC9HitMC0ELJyf2yd3iHA" group-title="TV Aberta Brasil",Band SP
 https://cdn-6.nxplay.com.br/BAND_SP_HD/index.m3u8
 
+#EXTINF:-1 tvg-id="SBT.br" tvg-logo="https://www.sbt.com.br/logos/logo-sbt.webp" group-title="TV Aberta Brasil",SBT
+https://cdn.live.br1.jmvstream.com/w/LVW-10801/LVW10801_Xvg4R0u57n/chunklist.m3u8
+
 #EXTINF:-1 tvg-id="SBTRJ.br" tvg-logo="https://iptv-epg.org/images/XEPZbWCeaDtSd8Xad0qukXXpfEb6Xir0JYI1Zyyvh-EOHDSldiiz4dxVXi_Q1IdUHwioUvlcpmMubfW6pwCEuFU" group-title="TV Aberta Brasil",SBT Rio
 https://cdn-6.nxplay.com.br/SBT_RJ/index.m3u8
+
+#EXTINF:-1 tvg-id="RecordTVSP.br" tvg-logo="https://img.r7.com/images/record-tv-06112023200331159" group-title="TV Aberta Brasil",Record TV SP
+https://cdn-6.nxplay.com.br/RECORD_SP/index.m3u8
 
 #EXTINF:-1 tvg-id="RedeTVSP.br" tvg-logo="https://iptv-epg.org/images/Xrnc3_HBczyG9F8jWlsgDZ0n6T4bkfMmAoy0zr4YhPYMM4SyHTNylSdjGP-TE1QeHcFua3V0AEm_C2h2KYc1rOIuUU6pVa8FFU2d7PFrhZI9" group-title="TV Aberta Brasil",RedeTV! SP
 https://cdn-6.nxplay.com.br/REDETV_SP/index.m3u8
 
 #EXTINF:-1 tvg-id="TVGazeta.br" tvg-logo="https://iptv-epg.org/images/Bet2Q6EqVR25j4cOA987PVr9QJJlSPvI2HqZ8N4E3s6S7YmcR03PyqM6Y5-6C7SvqWydm6kaBPdsPd_9bAb1dWTtAtA_AVk82v-S2FGdTP3z" group-title="TV Aberta Brasil",TV Gazeta
 https://tv.nuvemplay.live/hls/40gtv/stream.m3u8
+
+#EXTINF:-1 tvg-id="RedeBrasil.br" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/b/b7/RBTV23.png" group-title="TV Aberta Brasil",Rede Brasil
+https://redebrasil.nuvemplay.live/hls/stream.m3u8
 
 #EXTINF:-1 tvg-id="RedeVida.br" tvg-logo="https://iptv-epg.org/images/eybTqefOZEvlGk8wxA8teZEVl4aYzyJl0WJO5Z_iVLIhjhSVUnJ-NI73nj8OoZIwkyEnBsxDGhwYcdbRwStz2xlIJSYaynlflX_3yDaeaO91" group-title="TV Aberta Brasil",Rede Vida
 https://cdn-6.nxplay.com.br/REDE_VIDA/index.m3u8
