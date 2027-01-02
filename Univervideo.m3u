@@ -9,8 +9,6 @@ https://cdn-redealeluia.azrmcsoftbroadcast.com.br/live/redealeluia.m3u8
 https://view.dacast.com/24b61c472d976075ed46ad1eb530e6ae-live-fdc85437d7631afb59fe3767dcc464dd/adaptive.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/31-12-2026/1798744647714-blob.jpg",Live FJU (16h)
 https://bramd.akamaized.net/hls/live/20005656/podcast/playlist.m3u8
-#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/01-01-2027/1798824262331-blob.jpg",Jejum Coletivo (7h)
-https://index.akamaized.net/hls/live/2098925/templo0201/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/01-01-2027/1798829053548-blob.jpg",Reunião dos Discípulos
 https://index.akamaized.net/hls/live/2098925/templo02011/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/01-01-2027/1798822429973-blob.jpg",Morning Show (7h)
@@ -23,6 +21,8 @@ https://index.akamaized.net/hls/live/2098925/programas02012/master.m3u8
 https://index.akamaized.net/hls/live/2098925/tsespanhol0201/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/01-01-2027/1798830880701-blob.jpg",Reunião dos Discípulos - Inglês
 https://index.akamaized.net/hls/live/2098925/tsingles0201/master.m3u8
+#EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/01-01-2027/1798824262331-blob.jpg",Jejum Coletivo (7h)
+https://index.akamaized.net/hls/live/2098925/templo0201/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/01-01-2027/1798818488472-blob.jpg",Fala Que Eu Te Escuto (0h45)
 https://index.akamaized.net/hls/live/2098925/programas0201/master.m3u8
 #EXTINF:-1 tvg-logo="https://prod-cdn.univervideo.com/gudsho-upload-new_thumbnail_images/31-12-2026/1798746490769-blob.jpg",Sessão do Descarrego (18h)
