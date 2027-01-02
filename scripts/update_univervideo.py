@@ -1377,7 +1377,7 @@ def check_live_routes(timeout: float) -> None:
 def discover_channels(
     timeout: float,
     existing: list[Channel] | None = None,
-) -> tuple[list[Channel], bool]:
+) -> tuple[list[Channel], bool, list[tuple[str, str]]]:
     """Reúne canais contínuos e programas agendados das fontes oficiais.
 
     A página "Ao Vivo" (page builder) dá a ordem exibida no site; as listas
@@ -1387,6 +1387,14 @@ def discover_channels(
     O segundo valor indica descoberta completa (page builder + as três listas
     da API responderam). Só com descoberta completa o chamador pode remover
     entradas antigas que não pertençam mais à grade oficial.
+
+    O terceiro valor lista os slugs oficiais que *não* puderam virar canal —
+    nenhuma fonte publicou endereço HLS para eles agora e não há endereço
+    anterior registrado na playlist (ex.: programa recém-criado cujo fluxo
+    ainda não foi publicado). Sem esta lista a perda seria silenciosa: a
+    cobertura da grade oficial compara apenas endereços e acusaria tudo
+    certo. O chamador reporta esses slugs no resumo para que um canal
+    oficial ausente fique visível na execução do GitHub Actions.
     """
     existing = list(existing or [])
     previous_by_title, previous_by_logo = build_identity_indexes(existing)
@@ -1399,6 +1407,7 @@ def discover_channels(
     info: dict[str, dict[str, str]] = {}
     ordered: list[str] = []
     seen: set[str] = set()
+    unresolved: list[tuple[str, str]] = []
 
     def register(slug: str) -> None:
         if slug and slug not in seen:
@@ -1497,6 +1506,19 @@ def discover_channels(
         )
         if channel is not None:
             channels.append(channel)
+            continue
+        # build_channel só devolve None quando nenhuma fonte oficial (e nem
+        # a playlist anterior) tem endereço HLS para este slug. O nome vem
+        # das mesmas fontes usadas ali — nunca é inventado — e o slug entra
+        # no resumo para que um canal oficial ausente fique visível.
+        local = pagebuilder_by_slug.get(slug)
+        details = cache.get(slug)
+        title = clean_text(details.get("title")) if isinstance(details, dict) else ""
+        if not title and local is not None:
+            title = local.title
+        if not title:
+            title = clean_text(info.get(slug, {}).get("title"))
+        unresolved.append((slug, title or slug))
 
     # Canais 24h primeiro; depois os programas, na ordem exibida no site.
     channels.sort(
@@ -1509,7 +1531,7 @@ def discover_channels(
         and session_list_ok
         and bool(channels)
     )
-    return channels, complete
+    return channels, complete, unresolved
 
 
 # ---------------------------------------------------------------------------
@@ -2465,10 +2487,11 @@ def run(argv: list[str] | None = None) -> int:
         log(f"AVISO: conferência das rotas do site falhou: {type(exc).__name__}: {exc}")
 
     discovered: list[Channel] = []
+    discovered_unresolved: list[tuple[str, str]] = []
     discovery_ok = True
     discovery_complete = False
     try:
-        discovered, discovery_complete = discover_channels(
+        discovered, discovery_complete, discovered_unresolved = discover_channels(
             timeout=args.timeout, existing=existing
         )
     except FetchError as exc:
@@ -2856,6 +2879,27 @@ def run(argv: list[str] | None = None) -> int:
         f"Cobertura da grade oficial: {covered_urls}/{len(official_urls)} "
         "endereços oficiais na playlist final"
     )
+    # Slugs oficiais que nenhuma fonte conseguiu relacionar a um endereço
+    # HLS nesta execução. A cobertura acima compara apenas endereços, então
+    # sem este aviso um canal oficial sem fluxo publicado desapareceria em
+    # silêncio (caso real: programa recém-criado no CMS e ainda sem
+    # transmissão). Quando o mesmo canal já está na playlist pelo título,
+    # ele está representado e não é avisado.
+    if discovered_unresolved:
+        merged_slugs = {channel.slug for channel in merged if channel.slug}
+        merged_keys = {channel.key() for channel in merged if channel.key()}
+        unresolved_now = [
+            (slug, title)
+            for slug, title in discovered_unresolved
+            if slug not in merged_slugs and normalize_name(title) not in merged_keys
+        ]
+        if unresolved_now:
+            log(
+                f"AVISO: {len(unresolved_now)} canal(is) oficial(is) sem "
+                "endereço HLS em nenhuma fonte (fluxo ainda não publicado):"
+            )
+            for slug, title in unresolved_now:
+                log(f"  - {title} (slug: {slug})")
     log(f"Logos verificados: {len(logo_results)}")
     log(f"Logos válidos: {sum(1 for ok, _ in logo_results.values() if ok)}")
     log(f"Canais com tvg-logo: {len(merged) - len(without_logo)}/{len(merged)}")

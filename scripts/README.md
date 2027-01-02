@@ -237,6 +237,16 @@ API — nenhuma trouxe fluxo adicional:
   que é o que permite a poda de entradas antigas realmente abandonadas.
 * Cada `tvg-logo` é conferido (status HTTP + assinatura binária da imagem);
   em falha temporária o logo oficial é mantido.
+* Slugs oficiais que **nenhuma** fonte relaciona a um endereço HLS (ex.:
+  programa recém-criado no CMS e ainda sem transmissão, e sem endereço
+  anterior registrado na playlist) entram no **resumo** da execução como
+  `AVISO: N canal(is) oficial(is) sem endereço HLS em nenhuma fonte`,
+  com título e `slug`. Antes o canal simplesmente ficava de fora com um
+  aviso no meio do log, e a checagem de cobertura — que compara apenas
+  endereços — acusava tudo certo; agora uma ausência oficial é visível no
+  resumo que o GitHub Actions publica. O canal continua não sendo gravado
+  (não há endereço para publicar e nada é inventado) e, se já existir na
+  playlist pelo título, nem o aviso aparece.
 * Gravação atômica (arquivo temporário + `os.replace`).
 
 ### Conteúdo da página "Ao Vivo" (`br-ao-vivo`)
@@ -1423,3 +1433,73 @@ separadas à API, ao page builder e aos arquivos do site.
   execução atual provou cobertura e idempotência; criar um segundo script
   seria duplicata desnecessária. **Workflows em `.github/workflows/` não
   foram tocados.**
+
+### Execução de 02/01/2027 (04h55–05h25 UTC) — 62 canais, cobertura 17/17 e
+### melhoria no diagnóstico de canais oficiais sem fluxo
+
+* **Fontes reconsultadas fora do script (regras 1–6):**
+  * `watch-stream/tv-templo` devolveu `title: "TV Templo"`, `hls_url:
+    https://644398c.ha.azioncdn.net/primary/tvtemplo_480p.sdp/playlist.m3u8`
+    (o mesmo da referência do prompt) e o logotipo oficial no CDN; o master
+    responde **HTTP 200** `application/vnd.apple.mpegurl` com `#EXTM3U`.
+  * Listas da API: `stream/list?type=1` → **4 slugs** (Rede Aleluia,
+    Fala Que Eu Te Escuto, TV Templo, TV Universal), `stream/list` (sem
+    `type`) → **7**, `type=3` → **0** e `/live` (`sessionList`) → **17
+    itens/17 slugs**; os 17 consultados um a um em `watch-stream/<slug>`.
+  * **Cruzamento independente** dos menus de 10 países do page builder →
+    **36 páginas**, fileiras paginadas em duas dimensões → **12 endereços
+    HLS publicados hoje**, todos já na playlist (**0 ausentes**): TV Templo,
+    TV Universal, Rede Aleluia (Rádio), Unifé TV e os programas da página
+    `br-ao-vivo` (Fala Que Eu Te Escuto, Ensino da fé, The Love School,
+    Jejum Coletivo, Reunião dos Discípulos em pt/es/en e Morning Show).
+* **Execução do script (EXIT 0):** descoberta oficial de **17 canais**
+  (5 contínuos + 12 agendados), `Cobertura da grade oficial: 17/17
+  endereços oficiais na playlist final`; **62 canais**, **62 URLs testadas**
+  e **62 URLs distintas** (0 duplicadas), **62/62 tvg-logo** oficiais e
+  válidos, **62/62 canais da playlist anterior preservados** (0 removidos,
+  0 `[SUBSTITUIDO]`, 0 falhas temporárias). Dois fluxos oficiais seguem
+  publicados como **gravação** (`[GRAVADO]`) e **3** estavam **ao vivo**;
+  **7** programas agendados ainda sem sinal (URL oficial mantida) e **43**
+  fluxos com master publicado e variantes em 404.
+* **Verificação independente dos 62 links (regra 9, fora do script):**
+  requisição paralela de todas as URLs com UA/Referer do site — **55
+  devolvem `#EXTM3U` (HTTP 200)** e **7** retornam `HTTP 404`, sendo
+  exatamente os endereços **oficiais** dos programas que vão ao ar hoje
+  (Jejum Coletivo 7h, Morning Show 7h, Ensino da fé 9h30, The Love School
+  12h, Reunião dos Discípulos em pt/es/en) — publicados pelo CMS e mantidos
+  conforme a regra 16. Sonda individual dos 5 canais contínuos: **3 AO VIVO
+  com segmentos reproduzíveis** (TV Universal, Rede Aleluia (Rádio) e
+  Unifé TV), **Fala Que Eu Te Escuto (0h45)** com playlist fechada
+  (`#EXT-X-ENDLIST`, exibição encerrada) e **TV Templo** com o master
+  publicado mas a `chunklist` devolvendo **404 em três tentativas** — o
+  encoder da TV Templo está fora do ar neste instante; o endereço oficial
+  é preservado conforme as regras 14/16 e volta a tocar sozinho quando o
+  sinal regressar.
+* **Canal fora da grade oficial:** a **Canal Jejum**
+  (`canaldojejum/playlist.m3u8`) não aparece hoje em nenhuma fonte (nem
+  nas três listas da API, nem em nenhuma das 36 páginas) — continua
+  **preservada** na playlist, com o master HLS ainda publicado.
+* **Melhoria no `update_univervideo.py` (regra 20, mesmo arquivo):**
+  `discover_channels()` passou a devolver uma terceira lista com os slugs
+  oficiais que **nenhuma** fonte relacionou a um endereço HLS (nem a
+  playlist anterior), e `run()` os imprime no resumo como
+  `AVISO: N canal(is) oficial(is) sem endereço HLS em nenhuma fonte
+  (fluxo ainda não publicado)`, com título e `slug`. Antes esses slugs só
+  apareciam como aviso no meio do log e a checagem de cobertura — que
+  compara apenas endereços — acusava tudo certo, deixando uma ausência
+  oficial invisível no resumo publicado pelo GitHub Actions. Testado em
+  checkout limpo (`--playlist` apontando para arquivo novo): o resumo
+  listou **6 slugs** (Fala Que Eu Te Escuto, Sessão do Descarrego, Palavra
+  Amiga 23h/12h, Live FJU e Fogo & Poder), exatamente os que só têm
+  endereço na playlist existente. Nenhuma outra regra foi alterada.
+* **Validação estrutural:** **62 pares `#EXTINF`↔URL**, cabeçalho `#EXTM3U`,
+  **62/62 com `tvg-logo="https://…"`**, 62 URLs distintas, sem BOM e com
+  finais de linha LF — playlist estruturalmente válida. A única diferença
+  em relação ao commit anterior é a **reordenação** de duas entradas
+  (Canal Jejum, agora fora da grade oficial, e Fala Que Eu Te Escuto, que
+  saiu do ar) — nenhum canal foi adicionado, removido ou duplicado.
+* **Rotas do site:** `/pt/br-ao-vivo` segue respondendo **HTTP 404** (a
+  página está em `/pt/live`, 200) e o aviso correspondente continua sendo
+  emitido a cada execução; as fileiras continuam vindo do page builder
+  (`pageId 6ac2f10694f37355e8e5c860`).
+* **Workflows em `.github/workflows/` não foram tocados.**
