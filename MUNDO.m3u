@@ -69,27 +69,6 @@ https://live-hls-apps-aje-fa.getaj.net/AJE/index.m3u8
 #EXTINF:-1 tvg-id="61de96114757070008d33cae" tvg-logo="https://images.pluto.tv/channels/61de96114757070008d33cae/colorLogoPNG.png" group-title="News International",Euronews English
 https://jmp2.uk/plu-61de96114757070008d33cae.m3u8
 
-#EXTINF:-1 tvg-id="TVBrasil.br" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/TvBrasil2023.png/960px-TvBrasil2023.png" group-title="News Brazil",TV Brasil
-https://tvbrasil-stream.ebc.com.br/index.m3u8
-
-#EXTINF:-1 tvg-id="TVCamara.br" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/3/3d/TV_C%C3%A2mara_logo_2018.png" group-title="News Brazil",TV Câmara
-https://stream3.camara.gov.br/tv1/manifest.m3u8
-
-#EXTINF:-1 tvg-id="TVSenado.br" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/c/c4/TV_Senado_Logo.png" group-title="News Brazil",TV Senado
-https://cdn.vialuxinternet.com.br/tv_senado/index.m3u8
-
-#EXTINF:-1 tvg-id="TVJustica.br" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/b/bb/TV_Justi%C3%A7a_logo.png" group-title="News Brazil",TV Justiça
-https://cdn.vialuxinternet.com.br/tv_justica/index.m3u8
-
-#EXTINF:-1 tvg-id="Cultura.br" tvg-logo="https://cultura.uol.com.br/_img/tvcultura/header/logotipo-tvcultura.png" group-title="News Brazil",TV Cultura
-https://player-tvcultura.stream.uol.com.br/live/tvcultura.m3u8
-
-#EXTINF:-1 tvg-logo="https://canalgov.ebc.com.br/@@site-logo/Artboard%201@2x.png" group-title="News Brazil",Canal Gov
-https://canalgov-stream.ebc.com.br/index.m3u8
-
-#EXTINF:-1 tvg-logo="https://canaleducacao.ebc.com.br/@@site-logo/logo-canal.webp" group-title="News Brazil",Canal Educação
-https://canaleducacao-stream.ebc.com.br/index.m3u8
-
 #EXTINF:-1 tvg-id="RecordNews.br" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Record_News_Logo_2023.png/500px-Record_News_Logo_2023.png" group-title="News Brazil",Record News
 https://rnw-rn.otteravision.com/rnw/rn/rnw_rn.m3u8
 
@@ -105,8 +84,8 @@ https://cdn-6.nxplay.com.br/CNN_BRASIL/index.m3u8
 #EXTINF:-1 tvg-id="JovemPanNews.br" tvg-logo="https://images.pluto.tv/channels/6317ba014d4d040007227f72/colorLogoPNG.png" group-title="News Brazil",Jovem Pan News
 https://jmp2.uk/plu-6317ba014d4d040007227f72.m3u8
 
-#EXTINF:-1 tvg-id="BandSP.br" tvg-logo="https://iptv-epg.org/images/CW8Z8ayBzdd1-KfEzwddLdofc-NNP88FZBxHtfuRq_t64AC8oehbER7GJ7GC9HitMC0ELJyf2yd3iHA" group-title="TV Aberta Brasil",Band SP
-https://cdn-6.nxplay.com.br/BAND_SP_HD/index.m3u8
+#EXTINF:-1 tvg-id="Cultura.br" tvg-logo="https://cultura.uol.com.br/_img/tvcultura/header/logotipo-tvcultura.png" group-title="TV Aberta Brasil",TV Cultura
+https://player-tvcultura.stream.uol.com.br/live/tvcultura.m3u8
 
 #EXTINF:-1 tvg-id="SBT.br" tvg-logo="https://www.sbt.com.br/logos/logo-sbt.webp" group-title="TV Aberta Brasil",SBT
 https://cdn.live.br1.jmvstream.com/w/LVW-10801/LVW10801_Xvg4R0u57n/chunklist.m3u8
@@ -122,6 +101,27 @@ https://cdn-6.nxplay.com.br/REDETV_SP/index.m3u8
 
 #EXTINF:-1 tvg-id="TVGazeta.br" tvg-logo="https://iptv-epg.org/images/Bet2Q6EqVR25j4cOA987PVr9QJJlSPvI2HqZ8N4E3s6S7YmcR03PyqM6Y5-6C7SvqWydm6kaBPdsPd_9bAb1dWTtAtA_AVk82v-S2FGdTP3z" group-title="TV Aberta Brasil",TV Gazeta
 https://tv.nuvemplay.live/hls/40gtv/stream.m3u8
+
+#EXTINF:-1 tvg-id="BandSP.br" tvg-logo="https://iptv-epg.org/images/CW8Z8ayBzdd1-KfEzwddLdofc-NNP88FZBxHtfuRq_t64AC8oehbER7GJ7GC9HitMC0ELJyf2yd3iHA" group-title="TV Aberta Brasil",Band SP
+https://cdn-6.nxplay.com.br/BAND_SP_HD/index.m3u8
+
+#EXTINF:-1 tvg-id="TVBrasil.br" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/TvBrasil2023.png/960px-TvBrasil2023.png" group-title="TV Aberta Brasil",TV Brasil
+https://tvbrasil-stream.ebc.com.br/index.m3u8
+
+#EXTINF:-1 tvg-id="TVCamara.br" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/3/3d/TV_C%C3%A2mara_logo_2018.png" group-title="TV Aberta Brasil",TV Câmara
+https://stream3.camara.gov.br/tv1/manifest.m3u8
+
+#EXTINF:-1 tvg-id="TVSenado.br" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/c/c4/TV_Senado_Logo.png" group-title="TV Aberta Brasil",TV Senado
+https://cdn.vialuxinternet.com.br/tv_senado/index.m3u8
+
+#EXTINF:-1 tvg-id="TVJustica.br" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/b/bb/TV_Justi%C3%A7a_logo.png" group-title="TV Aberta Brasil",TV Justiça
+https://cdn.vialuxinternet.com.br/tv_justica/index.m3u8
+
+#EXTINF:-1 tvg-logo="https://canalgov.ebc.com.br/@@site-logo/Artboard%201@2x.png" group-title="TV Aberta Brasil",Canal Gov
+https://canalgov-stream.ebc.com.br/index.m3u8
+
+#EXTINF:-1 tvg-logo="https://canaleducacao.ebc.com.br/@@site-logo/logo-canal.webp" group-title="TV Aberta Brasil",Canal Educação
+https://canaleducacao-stream.ebc.com.br/index.m3u8
 
 #EXTINF:-1 tvg-id="RedeBrasil.br" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/b/b7/RBTV23.png" group-title="TV Aberta Brasil",Rede Brasil
 https://redebrasil.nuvemplay.live/hls/stream.m3u8
@@ -140,3 +140,9 @@ https://streamtv.novotempo.com/CDN-TV-PT/smil:tvnovotempo.smil/playlist.m3u8
 
 #EXTINF:-1 tvg-logo="https://redeseculo21.com.br/wp-content/uploads/2026/01/logo.png" group-title="TV Aberta Brasil",Rede Século 21
 https://cdn.live.br1.jmvstream.com/w/LVW-19954/LVW19954_V2nXt9iI2m/playlist.m3u8
+
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/8/85/Rede_Minas_logo.png" group-title="TV Aberta Brasil",Rede Minas
+https://8hzcavccys.zoeweb.tv/redeminas/ngrp:redeminas_all/playlist.m3u8
+
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/8/80/Logomarca_da_TV_A_Cr%C3%ADtica_-_2024.png" group-title="TV Aberta Brasil",TV A Crítica
+https://cdn.live.br1.jmvstream.com/w/LVW-20715/LVW20715_50E3x2MCm2/playlist.m3u8
